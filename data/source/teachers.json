@@ -1,0 +1,114 @@
+[
+ {
+  "slug": "principal",
+  "img": "assets/teachers/principal.jpg",
+  "name": "প্রফেসর মোঃ আব্দুল মান্নান চৌধুরী",
+  "post": "অধ্যক্ষ",
+  "tel": "01712612992",
+  "phone": "০১৭১২-৬১২৯৯২"
+ },
+ {
+  "slug": "bangla",
+  "img": "assets/teachers/bangla.jpg",
+  "name": "জনাব মোঃ জহিরুল হক",
+  "post": "প্রভাষক, বাংলা",
+  "tel": "01843984985",
+  "phone": "০১৮৪৩-৯৮৪৯৮৫"
+ },
+ {
+  "slug": "english",
+  "img": "assets/teachers/english.jpg",
+  "name": "জনাব জুয়েল কৈরী",
+  "post": "প্রভাষক, ইংরেজি",
+  "tel": "01751150574",
+  "phone": "০১৭৫১-১৫০৫৭৪"
+ },
+ {
+  "slug": "math",
+  "img": "assets/teachers/math.jpg",
+  "name": "জনাব গৌতম দেব রায়",
+  "post": "প্রভাষক, গণিত বিভাগ",
+  "tel": "01737994936",
+  "phone": "০১৭৩৭-৯৯৪৯৩৬"
+ },
+ {
+  "slug": "physics",
+  "img": "assets/teachers/physics.jpg",
+  "name": "জনাব সুব্রত চক্রবর্তী",
+  "post": "প্রভাষক, পদার্থবিদ্যা বিভাগ",
+  "tel": "01773710796",
+  "phone": "০১৭৭৩-৭১০৭৯৬"
+ },
+ {
+  "slug": "botany",
+  "img": "assets/teachers/botany.jpg",
+  "name": "জনাব সোলেমান হক সজল",
+  "post": "প্রভাষক, উদ্ভিদবিদ্যা বিভাগ",
+  "tel": "01568318132",
+  "phone": "০১৫৬৮-৩১৮১৩২"
+ },
+ {
+  "slug": "management",
+  "img": "assets/teachers/management.jpg",
+  "name": "জনাব জুয়েল সরকার",
+  "post": "সহকারী অধ্যাপক, ব্যবস্থাপনা বিভাগ",
+  "tel": "01790330583",
+  "phone": "০১৭৯০-৩৩০৫৮৩"
+ },
+ {
+  "slug": "accounting-one",
+  "img": "assets/teachers/accounting-one.jpg",
+  "name": "জনাব ফাতেমা তুজ জহরা",
+  "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ",
+  "tel": "01881017153",
+  "phone": "০১৮৮১-০১৭১৫৩"
+ },
+ {
+  "slug": "accounting-two",
+  "img": "assets/teachers/accounting-two.jpg",
+  "name": "জনাব নুরুজ্জামান পাভেল",
+  "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ",
+  "tel": "01728442267",
+  "phone": "০১৭২৮-৪৪২২৬৭"
+ },
+ {
+  "slug": "history-one",
+  "img": "assets/teachers/history-one.jpg",
+  "name": "জনাব মোঃ রবিউল হোসেন",
+  "post": "সহকারী অধ্যাপক, ইতিহাস",
+  "tel": "01609288558",
+  "phone": "০১৬০৯-২৮৮৫৫৮"
+ },
+ {
+  "slug": "political-one",
+  "img": "assets/teachers/political-one.jpg",
+  "name": "জনাব তানভীর হাসিব",
+  "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান বিভাগ",
+  "tel": "01713323216",
+  "phone": "০১৭১৩-৩২৩২১৬"
+ },
+ {
+  "slug": "history-two",
+  "img": "assets/teachers/history-two.jpg",
+  "name": "জনাব মাহবুবা আক্তার",
+  "post": "প্রভাষক, ইতিহাস",
+  "tel": "01624170920",
+  "phone": "০১৬২৪-১৭০৯২০"
+ },
+ {
+  "slug": "economics",
+  "img": "assets/teachers/economics.jpg",
+  "name": "জনাব খালেদা আক্তার",
+  "post": "প্রভাষক, অর্থনীতি",
+  "tel": "01531742538",
+  "phone": "০১৫৩১-৭৪২৫৩৮"
+ },
+ {
+  "slug": "political-two",
+  "img": "assets/teachers/political-two.jpg",
+  "name": "জনাব বাবুল শেখ",
+  "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান",
+  "tel": "01312743672",
+  "phone": "০১৩১২-৭৪৩৬৭২"
+ }
+]

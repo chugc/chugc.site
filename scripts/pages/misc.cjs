@@ -1,0 +1,148 @@
+'use strict';
+const { data, bn, escape } = require('../lib/core.cjs');
+const { icon } = require('../lib/icons.cjs');
+const L = require('../lib/layout.cjs');
+const K = require('../lib/components.cjs');
+const S = require('../lib/structure.cjs');
+
+const C = data.college;
+
+function search() {
+  const p = S.byId.search;
+  const main = `  <section class="section section--tight">
+    <div class="wrap-narrow search-hero">
+      <p class="kicker">অনুসন্ধান</p>
+      <h1 style="margin:10px 0 14px">সাইটে <span style="color:var(--emerald)">খুঁজুন</span></h1>
+      <p class="lead" style="margin-bottom:22px">বিষয়, অধ্যায়, শিক্ষক, পেজ বা যেকোনো তথ্য — বাংলা বা ইংরেজি নাম দিয়ে খুঁজুন।</p>
+      <form class="bigsearch" role="search" action="/search/" method="get">
+        ${icon('search')}
+        <label class="sr-only" for="q">খোঁজার শব্দ</label>
+        <input id="q" name="q" type="search" placeholder="যেমন: পদার্থবিজ্ঞান, রুটিন, অধ্যক্ষ…" autocomplete="off" autofocus>
+        <button class="btn" type="submit">খুঁজুন</button>
+      </form>
+      <div id="searchPageResults" class="search-results" aria-live="polite"></div>
+      <noscript><p class="search-empty">লাইভ অনুসন্ধানের জন্য JavaScript প্রয়োজন। নিচের সাইটম্যাপ থেকে সরাসরি পেজে যান, অথবা প্রতিটি পেজের মেনু ব্যবহার করুন।</p></noscript>
+      <div class="section-head" style="margin-top:44px"><p class="kicker">দ্রুত লিংক</p><h2 style="font-size:1.3rem">জনপ্রিয় পেজ</h2></div>
+      <div class="mapcols">
+${[['কলেজ পরিচিতি', '/about/'], ['ক্লাস রুটিন', '/routine/'], ['শিক্ষক পরিচিতি', '/teachers/'], ['বিষয় ও অধ্যায়', '/subjects/'], ['ভর্তি তথ্য', '/admission/'], ['HSC ২০২৭ পরীক্ষা', '/exam-2027/'], ['অধ্যায় ট্র্যাকার', '/tracker/'], ['MCQ অনুশীলন', '/practice/'], ['নোটিশ', '/notices/'], ['যোগাযোগ', '/contact/'], ['সাইটম্যাপ', '/sitemap/'], ['মতামত', '/feedback/']].map(([l, h]) => `<a class="chip" href="${h}">${escape(l)}</a>`).join('\n')}
+      </div>
+    </div>
+  </section>
+  <script>
+  (function(){
+    var input=document.getElementById('q'), out=document.getElementById('searchPageResults');
+    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];});}
+    function norm(s){return String(s).toLowerCase().replace(/[\\u09E6-\\u09EF]/g,function(c){return String(c.charCodeAt(0)-0x09E6);});}
+    function run(){
+      var q=input.value.trim();
+      if(!q){ out.innerHTML=''; return; }
+      var words=norm(q).split(/\\s+/).filter(Boolean);
+      var hits=(window.__CHUGC_INDEX__||[]).filter(function(it){ var h=norm(it.t+' '+(it.k||'')+' '+(it.d||'')); return words.every(function(w){return h.indexOf(w)>=0;}); }).slice(0,40);
+      if(!hits.length){ out.innerHTML='<p class="search-empty">“'+esc(q)+'” — কোনো ফলাফল পাওয়া যায়নি। অন্য শব্দ দিয়ে চেষ্টা করুন।</p>'; return; }
+      out.innerHTML=hits.map(function(it){return '<a class="search-hit" href="'+it.href+'"><strong>'+esc(it.t)+'</strong><span>'+esc(it.d||'')+'</span></a>';}).join('');
+    }
+    var params=new URLSearchParams(location.search);
+    if(params.get('q')) input.value=params.get('q');
+    document.addEventListener('DOMContentLoaded', run);
+    input.addEventListener('input',run);
+  })();
+  </script>`;
+  return L.document({
+    page: p,
+    title: 'সাইটে খুঁজুন',
+    description: 'চুনারুঘাট সরকারি কলেজ সাইটের বিষয়, অধ্যায়, শিক্ষক ও পেজ খুঁজুন।',
+    noindex: true,
+    main,
+  });
+}
+
+function notfound() {
+  const p = S.byId.notfound;
+  const main = `  <section class="section">
+    <div class="wrap-narrow" style="text-align:center;padding:40px 0">
+      <p class="kicker" style="justify-content:center">ত্রুটি ৪০৪</p>
+      <h1 style="margin:12px 0 10px">পাতাটি <span style="color:var(--emerald)">পাওয়া যাচ্ছে না</span></h1>
+      <p class="lead" style="margin-inline:auto">আপনি যে পেজটি খুঁজছেন সেটি সরানো হয়েছে, নাম বদলেছে বা কখনো ছিল না। নিচের লিংক থেকে ফিরে যান।</p>
+      <div class="pill-row" style="justify-content:center;margin:26px 0">
+        <a class="btn" href="/">${icon('building')} হোমে ফিরুন</a>
+        <a class="btn btn--ghost" href="/sitemap/">${icon('grid')} সাইটম্যাপ</a>
+        <a class="btn btn--ghost" href="/search/">${icon('search')} খুঁজুন</a>
+      </div>
+      <div class="mapcols" style="text-align:left;margin-top:34px">
+        <div><h3>একাডেমিক</h3><ul><li><a href="/departments/">বিভাগসমূহ</a></li><li><a href="/subjects/">বিষয় ও অধ্যায়</a></li><li><a href="/routine/">ক্লাস রুটিন</a></li><li><a href="/honours/">স্নাতক (সম্মান)</a></li></ul></div>
+        <div><h3>শিক্ষার্থী</h3><ul><li><a href="/study/">স্টাডি প্ল্যান</a></li><li><a href="/tracker/">ট্র্যাকার</a></li><li><a href="/practice/">MCQ অনুশীলন</a></li><li><a href="/exam-2027/">পরীক্ষা ২০২৭</a></li></ul></div>
+        <div><h3>তথ্য</h3><ul><li><a href="/about/">কলেজ পরিচিতি</a></li><li><a href="/teachers/">শিক্ষক</a></li><li><a href="/notices/">নোটিশ</a></li><li><a href="/contact/">যোগাযোগ</a></li></ul></div>
+      </div>
+    </div>
+  </section>`;
+  return L.document({ page: p, title: 'পাতা পাওয়া যায়নি', description: 'অনুরোধ করা পাতাটি পাওয়া যায়নি।', noindex: true, main });
+}
+
+function feedback() {
+  const p = S.byId.feedback;
+  const main = `${L.pageHero({
+    page: p,
+    title: 'মতামত ও <span style="color:var(--emerald)">সমস্যা জানান</span>',
+    lede: 'সাইটের ভুল তথ্য, অসম্পূর্ণ বিভাগ বা নতুন কোনো পরামর্শ থাকলে জানান। যোগাযোগের জন্য সাইট পরিচালক বা কলেজ অফিসের ঠিকানা ব্যবহার করুন।',
+  })}
+  <section class="section">
+    <div class="wrap grid grid-sidebar">
+      <div>
+        <div class="card">
+          <h2>সাইট পরিচালকের সঙ্গে যোগাযোগ</h2>
+          <p>সাইটে তথ্য সংশোধন বা পরামর্শ দিতে সরাসরি WhatsApp ব্যবহার করুন। কলেজের প্রাতিষ্ঠানিক বিষয়ে কলেজ অফিসে যোগাযোগ করুন।</p>
+          <p><strong>পাসওয়ার্ড বা ব্যক্তিগত তথ্য পাঠাবেন না।</strong></p>
+          <a class="btn" href="${escape(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp খুলুন</a>
+        </div>
+      </div>
+      <aside class="stack" style="--stack-gap:14px">
+        <div class="card"><h3 style="font-size:1rem">সরাসরি যোগাযোগ</h3><p class="small muted" style="margin-top:6px">সাইট পরিচালক</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="${escape(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp <span dir="ltr">${escape(C.credits.whatsapp)}</span></a></div>
+        <div class="card"><h3 style="font-size:1rem">কলেজ অফিস</h3><p class="small muted" style="margin-top:6px">প্রাতিষ্ঠানিক তথ্য সংশোধনের জন্য।</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="/contact/">${icon('phone')} যোগাযোগ পেজ</a></div>
+        ${K.callout('<strong>পাসওয়ার্ড, ফোন নম্বর বা ব্যক্তিগত তথ্য এখানে লিখবেন না।</strong> পাসওয়ার্ড কখনো কাউকে পাঠাবেন না।', { tone: 'danger', ic: 'shield' })}
+      </aside>
+    </div>
+  </section>
+`;
+  return L.document({
+    page: p,
+    title: 'মতামত ও সমস্যা',
+    description: 'সাইটের ভুল তথ্য, সমস্যা বা পরামর্শ জানানোর সরাসরি যোগাযোগের তথ্য।',
+    noindex: true,
+    main,
+  });
+}
+
+function sitemap() {
+  const page = { id: 'sitemap', path: '/sitemap/', labelBn: 'সাইটম্যাপ', icon: 'grid' };
+  const groups = [
+    { title: 'প্রতিষ্ঠান', items: ['about', 'history', 'campus', 'governance', 'teachers', 'contact', 'colophon'] },
+    { title: 'একাডেমিক', items: ['academics', 'departments', 'subjects', 'honours', 'routine'] },
+    { title: 'শিক্ষার্থী', items: ['admission', 'study', 'tracker', 'practice', 'exam'] },
+    { title: 'তথ্য ও সেবা', items: ['notices', 'feedback', 'search'] },
+  ];
+  const main = `  <section class="section section--tight">
+    <div class="wrap">
+      <p class="kicker">সাইটম্যাপ</p>
+      <h1 style="margin:10px 0 16px">সব <span style="color:var(--emerald)">পেজ</span></h1>
+      <p class="lead" style="margin-bottom:30px">${bn(S.allPages.length)}টি পেজ এবং ${bn(data.subjects.subjects.length)}টি বিষয় পেজের পূর্ণ তালিকা।</p>
+      <div class="mapcols">
+${groups.map((g) => `        <div><h3>${escape(g.title)}</h3><ul>${g.items.map((id) => { const pg = S.byId[id]; return `<li><a href="${pg.path}">${escape(pg.labelBn)}</a></li>`; }).join('')}</ul></div>`).join('\n')}
+      </div>
+      <div class="mapcols" style="margin-top:36px">
+${['common', 'science', 'humanities', 'commerce'].map((grp) => {
+  const subs = data.subjects.subjects.filter((s) => s.group === grp);
+  const label = { common: 'সাধারণ বিষয়', science: 'বিজ্ঞান বিভাগ', humanities: 'মানবিক বিভাগ', commerce: 'ব্যবসায় শিক্ষা' }[grp];
+  return `        <div><h3>${label}</h3><ul>${subs.map((s) => `<li><a href="/subjects/${s.id}/">${escape(s.nameBn)}</a> <span class="muted tiny">(${bn(s.chapters.length)})</span></li>`).join('')}</ul></div>`;
+}).join('\n')}
+        <div><h3>বিভাগ</h3><ul><li><a href="/departments/science/">বিজ্ঞান বিভাগ</a></li><li><a href="/departments/humanities/">মানবিক বিভাগ</a></li><li><a href="/departments/commerce/">ব্যবসায় শিক্ষা বিভাগ</a></li></ul></div>
+      </div>
+    </div>
+  </section>`;
+  return L.document({ page, title: 'সাইটম্যাপ', description: 'চুনারুঘাট সরকারি কলেজ সাইটের সব পেজ ও বিষয়ের তালিকা।', main });
+}
+
+const routes = () => [
+  { path: '/sitemap/', html: sitemap() },
+];
+
+module.exports = { search, notfound, feedback, sitemap, routes };
