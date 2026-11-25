@@ -22,4 +22,6 @@ Deploy the contents of `public/` to a static host at the domain root. The site u
 - `public/` contains the built pages and locally hosted fonts, images, CSS and JavaScript.
 - `tests/` contains Node's built-in test runner checks.
 
+For optional mobile browser regression tests, make `playwright-core` available via `NODE_PATH`, start the local server, and run `MOBILE_TEST_URL=http://127.0.0.1:8080 CHROMIUM_PATH=/path/to/chromium node --test tests/mobile.test.cjs`. The test checks mobile and tablet widths and common controls; it skips when the browser or configuration is not supplied.
+
 The site does not accept or store eShiksa, National University or other credentials. Chapter progress is stored locally in the visitor's browser; the site does not have a feedback backend or analytics. External portal links take users away from the site. The 2027 exam dates and AI-drafted practice questions are unverified and must not be treated as official.

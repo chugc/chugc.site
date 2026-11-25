@@ -1,0 +1,72 @@
+'use strict';
+// Optional real-browser regression checks. Set MOBILE_TEST_URL and CHROMIUM_PATH,
+// and install playwright-core outside the project (or make it available via NODE_PATH).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+let chromium;
+try { ({ chromium } = require('playwright-core')); } catch (_) { /* optional dependency */ }
+const base = process.env.MOBILE_TEST_URL;
+const executablePath = process.env.CHROMIUM_PATH;
+const enabled = Boolean(chromium && base && executablePath);
+const PUBLIC = path.join(__dirname, '..', 'public');
+function indexFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? indexFiles(path.join(dir, e.name)) : e.name === 'index.html' ? [path.join(dir, e.name)] : []);
+}
+
+test('mobile pages fit the viewport and interactive controls work', { skip: !enabled, timeout: 120000 }, async () => {
+  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true });
+  try {
+    const routes = indexFiles(PUBLIC).map((file) => {
+      const dir = path.relative(PUBLIC, path.dirname(file)).split(path.sep).join('/');
+      return dir ? `/${dir}/` : '/';
+    });
+    routes.push('/404.html');
+    for (const width of [320, 375, 390, 768]) {
+      const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(err.message));
+      for (const route of routes) {
+        await page.goto(new URL(route, base).href, { waitUntil: 'load' });
+        const dimensions = await page.evaluate(() => ({
+          inner: innerWidth,
+          scroll: document.documentElement.scrollWidth,
+          brandRight: document.querySelector('.brand__bn').getBoundingClientRect().right,
+          searchLeft: document.querySelector('[data-search-open]').getBoundingClientRect().left,
+        }));
+        assert.ok(dimensions.inner <= width + 1 && dimensions.scroll <= width + 1, `${width}px ${route} overflows: ${JSON.stringify(dimensions)}`);
+        assert.ok(dimensions.brandRight <= dimensions.searchLeft + 1, `${width}px ${route} brand overlaps the search button`);
+      }
+      assert.deepEqual(errors, [], `${width}px JavaScript errors`);
+      if (width === 375) {
+        await page.goto(new URL('/', base).href);
+        await page.locator('[data-nav-toggle]').click();
+        assert.equal(await page.locator('#drawer').getAttribute('data-open'), 'true');
+        await page.locator('[data-nav-close]').click();
+        assert.equal(await page.locator('#drawer').getAttribute('data-open'), 'false');
+        await page.locator('[data-search-open]').first().click();
+        await page.locator('#searchInput').fill('physics');
+        assert.ok(await page.locator('#searchResults a').count() > 0, 'search results appear');
+        await page.locator('[data-search-close]').first().click();
+        await page.goto(new URL('/routine/', base).href);
+        await page.locator('[data-routine-filter="মানবিক"]').click();
+        assert.equal(await page.locator('#routine-body tr[data-dept]:visible').count(), 10);
+        const scrollableTable = await page.locator('#routine-body .tablewrap').evaluate((el) => el.scrollWidth > el.clientWidth);
+        assert.ok(scrollableTable, 'wide timetable scrolls inside its container');
+        await page.goto(new URL('/study/', base).href);
+        await page.locator('#tab-arts').click();
+        assert.ok(await page.locator('#panel-arts').isVisible());
+        assert.ok(await page.locator('#panel-science').isHidden());
+        await page.goto(new URL('/subjects/', base).href);
+        await page.locator('[data-dir-filter="science"]').click();
+        assert.equal(await page.locator('#dir-list [data-group]:visible:not([data-group="science"])').count(), 0);
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+});
