@@ -1,0 +1,20 @@
+{
+  "name": "চুনারুঘাট সরকারি কলেজ",
+  "short_name": "চুসা.ক.",
+  "description": "চুনারুঘাট সরকারি কলেজের তথ্যসেবা — পরিচিতি, বিভাগ, রুটিন, শিক্ষক, ভর্তি ও শিক্ষার্থী কর্নার।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#0d3d2f",
+  "icons": [
+    {
+      "src": "/assets/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

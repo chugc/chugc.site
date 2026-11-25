@@ -1,0 +1,197 @@
+'use strict';
+// Structural + content tests for the built site.  node --test tests/
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const PUBLIC = path.resolve(__dirname, '..', 'public');
+const S = require('../scripts/lib/structure.cjs');
+const { data } = require('../scripts/lib/core.cjs');
+
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+const files = walk(PUBLIC);
+const pages = files.filter((f) => f.endsWith('.html'));
+const read = (f) => fs.readFileSync(f, 'utf8');
+const rel = (f) => path.relative(PUBLIC, f);
+const fileFor = (url) => (url.endsWith('/') ? path.join(PUBLIC, url, 'index.html') : path.join(PUBLIC, url));
+
+test('the build produced every declared page', () => {
+  assert.ok(pages.length >= 40, `only ${pages.length} pages`);
+  for (const p of S.allPages) {
+    if (p.id === 'notfound') continue;
+    assert.ok(fs.existsSync(fileFor(p.path)), `missing page for ${p.path}`);
+  }
+});
+
+test('every page is a complete, well-formed document', () => {
+  for (const f of pages) {
+    const s = read(f);
+    assert.match(s, /^<!DOCTYPE html>/, `${rel(f)} doctype`);
+    assert.match(s, /<html lang="bn"/, `${rel(f)} lang`);
+    assert.match(s, /<\/html>\s*$/, `${rel(f)} closing html`);
+    assert.ok(s.includes('<main id="main"'), `${rel(f)} main landmark`);
+    assert.match(s, /<h1[\s>]/, `${rel(f)} h1`);
+    assert.strictEqual((s.match(/<h1[\s>]/g) || []).length, 1, `${rel(f)} exactly one h1`);
+    assert.ok(s.includes('skip-link'), `${rel(f)} skip link`);
+    assert.ok(s.includes('<meta name="description"'), `${rel(f)} description`);
+  }
+});
+
+test('internal links and local assets resolve', () => {
+  const problems = [];
+  for (const f of pages) {
+    const s = read(f);
+    for (const m of s.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
+      const url = m[1];
+      if (['/manifest.webmanifest', '/robots.txt', '/sitemap.xml'].includes(url) || url.startsWith('/assets')) {
+        if (!fs.existsSync(path.join(PUBLIC, url))) problems.push(`${rel(f)} -> missing ${url}`);
+        continue;
+      }
+      if (!fs.existsSync(fileFor(url))) problems.push(`${rel(f)} -> broken ${url}`);
+    }
+  }
+  assert.deepStrictEqual(problems, []);
+});
+
+test('there are no off-site scripts, fonts or trackers', () => {
+  for (const f of pages) {
+    const s = read(f);
+    assert.doesNotMatch(s, /<script[^>]+src="https?:/, `${rel(f)} remote script`);
+    assert.doesNotMatch(s, /fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr|unpkg\.com/, `${rel(f)} CDN font/library`);
+    assert.doesNotMatch(s, /google-analytics|googletagmanager|fbq\(/, `${rel(f)} tracker`);
+  }
+});
+
+test('fonts are served locally and exist', () => {
+  for (const f of ['hind-siliguri-regular.woff2', 'hind-siliguri-semibold.woff2', 'hind-siliguri-bold.woff2', 'bengali-numerals.woff2']) {
+    assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/fonts', f)), `font ${f}`);
+    assert.ok(fs.statSync(path.join(PUBLIC, 'assets/fonts', f)).size > 1000, `font ${f} has content`);
+  }
+  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/fonts/OFL.txt')), 'font licence');
+});
+
+test('photographs referenced by the pages exist and are sized', () => {
+  for (const url of ['/assets/photos/campus.webp', '/assets/photos/college-profile.jpg', '/assets/photos/honours-bangla.jpg', '/assets/photos/honours-history.jpg']) {
+    const f = path.join(PUBLIC, url);
+    assert.ok(fs.existsSync(f), url);
+    assert.ok(fs.statSync(f).size > 2000, `${url} not empty`);
+  }
+});
+
+test('institutional facts are consistent everywhere', () => {
+  const home = read(path.join(PUBLIC, 'index.html'));
+  assert.ok(home.includes('১২৯৪১২'), 'EIIN present on the home page');
+  assert.ok(home.includes('১৮০২'), 'NU college code on the home page');
+  assert.ok(home.includes('চুনারুঘাট সরকারি কলেজ'), 'college name');
+  assert.ok(home.includes('১৯৬৯'), 'founding year');
+});
+
+test('routine table contains all five teaching days and three departments', () => {
+  const s = read(path.join(PUBLIC, 'routine', 'index.html'));
+  for (const day of ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার']) assert.ok(s.includes(day), day);
+  for (const dep of ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা']) assert.ok(s.includes(dep), dep);
+  assert.ok(s.includes('পদার্থবিজ্ঞান'), 'physics period');
+  assert.ok(s.includes('হিসাববিজ্ঞান'), 'accounting period');
+});
+
+test('every subject page lists its chapters and a tracker control', () => {
+  for (const subj of data.subjects.subjects) {
+    const s = read(path.join(PUBLIC, 'subjects', subj.id, 'index.html'));
+    for (const c of subj.chapters) {
+      const rendered = c.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+      assert.ok(s.includes(rendered), `${subj.id} chapter ${c.key}`);
+    }
+    assert.ok(s.includes(`data-subject="${subj.id}"`), `${subj.id} tracker inputs`);
+    assert.ok(s.includes('data-progress-for'), `${subj.id} progress bar`);
+  }
+});
+
+test('teacher page lists every teacher with a dialable number', () => {
+  const s = read(path.join(PUBLIC, 'teachers', 'index.html'));
+  const all = data.teachers.departments.flatMap((d) => d.teachers);
+  for (const t of all) assert.ok(s.includes(t.name), t.name);
+  for (const t of all) assert.ok(s.includes(`tel:${t.tel}`), `${t.name} tel link`);
+});
+
+test('exam page is clearly labelled as tentative', () => {
+  const s = read(path.join(PUBLIC, 'exam-2027', 'index.html'));
+  assert.ok(/চূড়ান্ত নয়/.test(s), 'tentative marker');
+  assert.ok(s.includes('৬ জুন') && s.includes('৭ জুলাই'), 'date range');
+});
+
+test('search index is generated and non-trivial', () => {
+  const s = read(path.join(PUBLIC, 'assets', 'js', 'search-index.js'));
+  const json = JSON.parse(s.replace(/^[\s\S]*?window\.__CHUGC_INDEX__ = /, '').replace(/;\s*$/, ''));
+  assert.ok(json.length > 400, `index has ${json.length} entries`);
+  assert.ok(json.some((i) => i.t.includes('পদার্থবিজ্ঞান')), 'subject entries');
+  assert.ok(json.some((i) => i.t.includes('অধ্যক্ষ') || i.t.includes('মান্নান')), 'teacher entries');
+});
+
+test('quiz data is embedded and answers stay within the option range', () => {
+  const s = read(path.join(PUBLIC, 'practice', 'index.html'));
+  const m = s.match(/<script type="application\/json" id="quiz-data">([\s\S]*?)<\/script>/);
+  assert.ok(m, 'quiz json');
+  const banks = JSON.parse(m[1]);
+  let n = 0;
+  for (const bank of Object.values(banks)) {
+    assert.ok(bank.questions.length > 0, `${bank.id} has questions`);
+    for (const q of bank.questions) {
+      n++;
+      assert.ok(q.options.length >= 2, 'options');
+      assert.ok(q.answer >= 0 && q.answer < q.options.length, `answer range in ${bank.id}`);
+      assert.ok(typeof q.q === 'string' && q.q.length > 4, 'prompt');
+    }
+  }
+  assert.ok(n > 150, `${n} questions`);
+});
+
+test('sitemap and robots are valid', () => {
+  const sm = read(path.join(PUBLIC, 'sitemap.xml'));
+  assert.match(sm, /<urlset/);
+  const count = (sm.match(/<loc>/g) || []).length;
+  assert.ok(count >= 40, `${count} urls`);
+  assert.ok(!sm.includes('/search/'), 'search is excluded');
+  const robots = read(path.join(PUBLIC, 'robots.txt'));
+  assert.match(robots, /Sitemap: https:\/\/chugc\.site\/sitemap\.xml/);
+});
+
+test('manifest is valid JSON with the site identity', () => {
+  const m = JSON.parse(read(path.join(PUBLIC, 'manifest.webmanifest')));
+  assert.strictEqual(m.name, 'চুনারুঘাট সরকারি কলেজ');
+  assert.strictEqual(m.start_url, '/');
+  assert.ok(m.icons.length);
+});
+
+test('privacy: no password fields and no credential-looking inputs', () => {
+  for (const f of pages) {
+    const s = read(f);
+    assert.doesNotMatch(s, /type="password"/i, `${rel(f)} has a password field`);
+  }
+});
+
+test('build is reproducible (--check passes)', () => {
+  const { execFileSync } = require('node:child_process');
+  execFileSync(process.execPath, [path.resolve(__dirname, '../scripts/build.cjs'), '--check'], { stdio: 'pipe' });
+});
+
+test('routine rows remain complete for department filtering', () => {
+  const html = read(path.join(PUBLIC, 'routine', 'index.html'));
+  const table = html.match(/<table class="data rt">([\s\S]*?)<\/table>/)[1];
+  const rows = [...table.matchAll(/<tr data-dept="([^"]+)">([\s\S]*?)<\/tr>/g)];
+  assert.strictEqual(rows.length, 30);
+  for (const [, department, row] of rows) {
+    assert.strictEqual((row.match(/<(?:td|th)\b/g) || []).length, 11, `${department}: full row with day, grade, department, seven periods and break`);
+    assert.doesNotMatch(row, /rowspan=/);
+  }
+});
+
+test('search chapter links point to real anchors', () => {
+  const index = read(path.join(PUBLIC, 'assets/js/search-index.js'));
+  const entries = JSON.parse(index.replace(/^[\s\S]*?window\.__CHUGC_INDEX__ = /, '').replace(/;\s*$/, ''));
+  for (const entry of entries.filter((i) => i.href.includes('#chapter-'))) {
+    const [url, id] = entry.href.split('#');
+    assert.ok(read(fileFor(url)).includes(`id="${id}"`), entry.href);
+  }
+});

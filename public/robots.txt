@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /search/
+Disallow: /feedback/
+
+Sitemap: https://chugc.site/sitemap.xml

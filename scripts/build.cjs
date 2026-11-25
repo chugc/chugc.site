@@ -1,0 +1,113 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Static build for chugc.site
+ *   node scripts/build.cjs           build into ./public (HTML colocated with assets)
+ *   node scripts/build.cjs --check   verify the built output is up to date
+ */
+const fs = require('node:fs');
+const path = require('node:path');
+const { ROOT, PUBLIC } = require('./lib/core.cjs');
+const S = require('./lib/structure.cjs');
+const { buildSearchIndex } = require('./lib/search.cjs');
+
+const pageBuilders = {
+  home: require('./pages/home.cjs'),
+  about: require('./pages/about.cjs'),
+  academics: require('./pages/academics.cjs'),
+  teachers: require('./pages/teachers.cjs'),
+  routine: require('./pages/routine.cjs'),
+  admission: require('./pages/admission.cjs'),
+  student: require('./pages/student.cjs'),
+  misc: require('./pages/misc.cjs'),
+};
+
+function routes() {
+  const list = [];
+  // single-page routes
+  for (const p of S.pages) {
+    if (p.id === 'search' || p.id === 'notfound') continue;
+    const builder = pick(p.id);
+    list.push({ path: p.path, html: builder() });
+  }
+  // generated subject + department pages, sitemap
+  for (const [id, fn] of Object.entries(pageBuilders)) {
+    if (typeof fn.routes === 'function') list.push(...fn.routes());
+  }
+  list.push({ path: '/search/', html: pageBuilders.misc.search() });
+  list.push({ path: '/404.html', html: pageBuilders.misc.notfound() });
+  return list;
+}
+
+function pick(id) {
+  const map = {
+    home: () => pageBuilders.home.build(),
+    about: () => pageBuilders.about.intro(),
+    history: () => pageBuilders.about.history(),
+    campus: () => pageBuilders.about.campus(),
+    governance: () => pageBuilders.about.governance(),
+    notices: () => pageBuilders.about.notices(),
+    contact: () => pageBuilders.about.contact(),
+    colophon: () => pageBuilders.about.colophon(),
+    feedback: () => pageBuilders.misc.feedback(),
+    academics: () => pageBuilders.academics.overview(),
+    departments: () => pageBuilders.academics.departmentsIndex(),
+    subjects: () => pageBuilders.academics.subjectsIndex(),
+    honours: () => pageBuilders.academics.honours(),
+    teachers: () => pageBuilders.teachers.page(),
+    routine: () => pageBuilders.routine.page(),
+    admission: () => pageBuilders.admission.page(),
+    study: () => pageBuilders.student.study(),
+    tracker: () => pageBuilders.student.tracker(),
+    practice: () => pageBuilders.student.practice(),
+    exam: () => pageBuilders.student.exam(),
+  };
+  if (!map[id]) throw new Error(`No builder for route: ${id}`);
+  return map[id];
+}
+
+function outFile(routePath) {
+  if (routePath === '/404.html') return path.join(PUBLIC, '404.html');
+  const clean = routePath.replace(/^\//, '').replace(/\/$/, '');
+  return path.join(PUBLIC, clean ? clean : '.', 'index.html');
+}
+
+function main() {
+  const check = process.argv.includes('--check');
+  const list = routes();
+  const seen = new Set();
+  const written = [];
+  let stale = 0;
+
+  for (const r of list) {
+    if (seen.has(r.path)) throw new Error(`Duplicate route: ${r.path}`);
+    seen.add(r.path);
+    const file = outFile(r.path);
+    const html = r.html.trimStart();
+    if (!html.startsWith('<!DOCTYPE html>')) throw new Error(`Route ${r.path} did not render a document`);
+    if (check) {
+      const prev = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+      if (prev !== html) { console.error(`STALE ${path.relative(ROOT, file)}`); stale++; }
+    } else {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, html);
+      written.push(path.relative(ROOT, file));
+    }
+  }
+
+  // assets generated from data
+  if (!check) {
+    buildSearchIndex(list);
+    require('./lib/extras.cjs').writeAll();
+    fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), require('./lib/extras.cjs').sitemap(list.map((r) => r.path)));
+    fs.writeFileSync(path.join(PUBLIC, 'robots.txt'), require('./lib/extras.cjs').robots());
+  }
+
+  if (check && stale) { console.error(`\n${stale} page(s) out of date. Run: node scripts/build.cjs`); process.exit(1); }
+  if (stale) return;
+  console.log(check ? `OK — ${list.length} pages up to date.` : `Built ${list.length} pages + assets.`);
+}
+
+main();
+
+module.exports = { routes, outFile };
