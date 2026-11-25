@@ -49,7 +49,7 @@
   --radius: 4px;
   --radius-lg: 10px;
   --font-bn: "Bengali Numerals", "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", "Bengali Numerals", "Hind Siliguri", serif;
   --wrap: 1240px;
   --gutter: clamp(18px, 4vw, 48px);
   --header-h: 118px;

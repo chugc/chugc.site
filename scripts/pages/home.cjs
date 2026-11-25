@@ -266,7 +266,7 @@ ${C.portals.map((p) => `        <div class="card card--hover">
 
 function closingCta() {
   return `  <section class="section section--forest">
-    <div class="wrap" style="display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:32px;align-items:center">
+    <div class="wrap closing-cta">
       <div>
         <p class="kicker" style="color:var(--gold-light)">শিক্ষার্থী কর্নার</p>
         <h2 style="margin:10px 0 12px">আজকের ছোট প্রচেষ্টা, আগামীকালের বড় প্রস্তুতি।</h2>
