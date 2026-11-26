@@ -5,7 +5,7 @@ const S = require('./structure.cjs');
 
 const C = data.college;
 
-const ASSET_V = 'v=6';
+const ASSET_V = 'v=7';
 const css = (p) => `<link rel="stylesheet" href="/assets/css/${p}?${ASSET_V}">`;
 
 function head({ title, description, page, canonical, ogType = 'website', noindex = false, jsonLd }) {
@@ -88,6 +88,7 @@ function header(page) {
           <span class="theme-moon">${icon('moon')}</span>
           <span class="theme-sun">${icon('sun')}</span>
         </button>
+        <button class="iconbtn motion-head" type="button" data-motion-toggle aria-pressed="false" aria-label="অ্যানিমেশন হালকা করুন" title="অ্যানিমেশন হালকা করুন" hidden>${icon('star')}</button>
         <button class="iconbtn burger" type="button" data-nav-toggle aria-expanded="false" aria-controls="drawer" aria-label="মেনু খুলুন">
           ${icon('menu')}
         </button>
@@ -118,6 +119,7 @@ ${g.items.map((p) => `      <a href="${escapeAttr(p.path)}"${page && page.path =
         <button class="iconbtn" type="button" data-nav-close aria-label="মেনু বন্ধ করুন">${icon('close')}</button>
       </div>
 ${body}
+      <button class="motion-menu" type="button" data-motion-toggle aria-pressed="false" hidden>${icon('star')} <span data-motion-label>অ্যানিমেশন হালকা করুন</span></button>
       <div class="drawer__foot">
         <p>${escape(C.identity.nameBn)}</p>
         <p class="tiny">${escape(C.identity.upazilaBn)}, ${escape(C.identity.districtBn)} · EIIN ${bn(C.identity.eiin)}</p>
@@ -207,6 +209,7 @@ function footer() {
     </div>
     <div class="wrap footer__bottom">
       <span>© <span data-year>২০২৬</span> ${escape(C.identity.nameBn)} · এই সাইটটি কলেজের শিক্ষার্থী ও শুভাকাঙ্ক্ষীদের উদ্যোগে তৈরি একটি তথ্যসেবা।</span>
+      <button class="motion-footer" type="button" data-motion-toggle aria-pressed="false" hidden>${icon('star')} <span data-motion-label>অ্যানিমেশন হালকা করুন</span></button>
       <span class="footer__credit">
         <span>তথ্য ও ধারণা: <b>${escape(C.credits.requestedBy)}</b></span>
         <span>ডিজাইন ও পরিচালনা: <b>${escape(C.credits.builtBy)}</b></span>

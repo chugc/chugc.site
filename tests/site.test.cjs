@@ -206,7 +206,8 @@ test('subject animations are locally available and clearly attributed', () => {
   for (const subject of data.subjects.subjects) {
     const html = read(path.join(PUBLIC, 'subjects', subject.id, 'index.html'));
     assert.ok(html.includes(`data-scene="${subject.id}"`), `${subject.id} scene`);
-    assert.ok(html.includes('data-scene-toggle'), `${subject.id} pause control`);
+    assert.ok(html.includes('data-motion-toggle'), `${subject.id} lightweight control`);
+    assert.ok(html.includes('class="scene-stage"'), `${subject.id} background stage`);
     assert.ok(html.includes('/assets/vendor/subject-scenes/subject-scene.js'), `${subject.id} script`);
   }
 });

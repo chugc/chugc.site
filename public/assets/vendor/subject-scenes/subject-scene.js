@@ -1,4 +1,4 @@
-/* Adapted for chugc.site: selector, placement, and pause control changed.
+/* Adapted for chugc.site: selector, background placement, motion modes, and visibility handling changed.
    Source: numb-netizen/Temp, AGPL-3.0; see LICENSE.txt in this directory.
    Decorative, subject-themed animated backgrounds for subject page headers.
    A page opts in with <header class="page-head" data-scene="chemistry">. The scene is
@@ -262,41 +262,41 @@
   if (!stage) return;
   stage.appendChild(wrap);
 
-  // CSS rules cannot stop SMIL motion, so pause it for reduced motion or the site pause setting.
+  // SMIL must be handled separately from CSS: respect accessibility settings,
+  // the legacy pause preference, and tab/viewport visibility. Lite mode keeps
+  // the moving parts but slows orbital SMIL and skips expensive paint effects.
   var svg = wrap.firstChild;
   if (!svg || typeof window === 'undefined') return;
   var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var inView = true;
+  var motions = Array.prototype.slice.call(svg.querySelectorAll('animateMotion'));
+  motions.forEach(function (item) { item.setAttribute('data-original-duration', item.getAttribute('dur')); });
   function isStill() {
-    return !!((reduce && reduce.matches) || document.documentElement.classList.contains('motion-paused'));
+    return !!((reduce && reduce.matches) || document.documentElement.classList.contains('motion-paused') || document.hidden || !inView);
   }
   function sync() {
-    if (!svg.pauseAnimations) return;
-    if (isStill()) svg.pauseAnimations(); else svg.unpauseAnimations();
-  }
-  // Pause control remains usable even without access to localStorage.
-  var toggle = head.querySelector('[data-scene-toggle]');
-  if (toggle) {
-    try { if (localStorage.getItem('chugc:scene-paused') === 'true') document.documentElement.classList.add('motion-paused'); } catch (_) {}
-    function updateToggle() {
-      var systemReduced = !!(reduce && reduce.matches);
-      var paused = document.documentElement.classList.contains('motion-paused');
-      toggle.hidden = false;
-      toggle.disabled = systemReduced;
-      toggle.setAttribute('aria-pressed', String(paused || systemReduced));
-      toggle.textContent = systemReduced ? 'ডিভাইস সেটিংসে অ্যানিমেশন বন্ধ' : paused ? 'অ্যানিমেশন চালু করুন' : 'অ্যানিমেশন বন্ধ করুন';
-    }
-    toggle.addEventListener('click', function () {
-      var paused = document.documentElement.classList.toggle('motion-paused');
-      try { localStorage.setItem('chugc:scene-paused', String(paused)); } catch (_) {}
-      sync(); updateToggle();
+    var lite = document.documentElement.classList.contains('motion-lite');
+    motions.forEach(function (item) {
+      var original = item.getAttribute('data-original-duration');
+      var seconds = parseFloat(original);
+      var next = lite && isFinite(seconds) ? (seconds * 1.7) + 's' : original;
+      if (item.getAttribute('dur') !== next) item.setAttribute('dur', next);
     });
-    if (reduce && reduce.addEventListener) reduce.addEventListener('change', updateToggle);
-    updateToggle();
+    if (svg.pauseAnimations) {
+      if (isStill()) svg.pauseAnimations(); else svg.unpauseAnimations();
+    }
   }
   sync();
   if (name === 'accounting' && svg.querySelector) typeOnCalculator(svg, isStill);
   if (reduce && reduce.addEventListener) reduce.addEventListener('change', sync);
+  document.addEventListener('visibilitychange', sync);
   if (window.MutationObserver) new MutationObserver(sync).observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      sync();
+    }, { rootMargin: '100px' }).observe(head);
+  }
 
   // Presses random keys: digits build an amount, = shows it formatted, C clears.
   function typeOnCalculator(svg, isStill) {
@@ -312,8 +312,9 @@
       return digit === '0' && !value ? String(1 + Math.floor(Math.random() * 9)) : digit;
     }
     function tick() {
-      setTimeout(tick, 260 + Math.random() * 520);
-      if (isStill() || document.hidden) return;
+      var lite = document.documentElement.classList.contains('motion-lite');
+      setTimeout(tick, lite ? 3000 : 800 + Math.random() * 600);
+      if (isStill()) return;
       var key = pick(), el = byKey[key];
       if (el) {
         el.classList.add('pressed');

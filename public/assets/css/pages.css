@@ -210,3 +210,41 @@
   .tablewrap { max-width: 100%; }
   .drawer__panel { width: min(360px, 92vw); overscroll-behavior: contain; padding-bottom: max(32px, env(safe-area-inset-bottom)); }
 }
+
+/* Slow, composited decoration; no image, script, or network dependency. */
+.motion-menu, .motion-footer {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--panel); color: var(--ink-soft); font-size: .84rem; text-align: left;
+}
+.motion-menu .icon, .motion-footer .icon { width: 16px; height: 16px; flex: none; }
+.motion-footer { background: transparent; color: #e8f1eb; border-color: rgba(255,255,255,.35); }
+.motion-menu[hidden], .motion-footer[hidden], .motion-head[hidden] { display: none; }
+.motion-menu:disabled, .motion-footer:disabled, .motion-head:disabled { opacity: .75; cursor: default; }
+.pagehead:not(.subject-pagehead) { position: relative; overflow: hidden; isolation: isolate; }
+.pagehead:not(.subject-pagehead)::after {
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  width: 180px; height: 180px; right: max(4%, calc((100% - 1150px) / 2)); top: -78px;
+  border: 1px solid var(--gold); border-radius: 34%; opacity: .16;
+  animation: header-orbit 26s linear infinite;
+}
+.pagehead:not(.subject-pagehead) > .wrap { z-index: 1; }
+.hero__media img { animation: hero-breathe 32s ease-in-out infinite alternate; }
+.hero__rule i { animation: rule-turn 18s linear infinite; }
+@keyframes hero-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
+@keyframes header-orbit { to { transform: rotate(360deg); } }
+@keyframes rule-turn { to { transform: rotate(405deg); } }
+.motion-lite .hero__media img { animation-duration: 48s; }
+.motion-lite .hero__rule i { animation-duration: 28s; }
+.motion-lite .pagehead:not(.subject-pagehead)::after { animation-duration: 40s; }
+.motion-offscreen .hero__media img, .motion-offscreen .hero__rule i,
+.pagehead.motion-offscreen::after { animation-play-state: paused; }
+.motion-paused .hero__media img, .motion-paused .hero__rule i,
+.motion-paused .pagehead:not(.subject-pagehead)::after { animation: none; }
+@media (max-width: 860px) {
+  .motion-head { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__media img, .hero__rule i, .pagehead:not(.subject-pagehead)::after { animation: none !important; }
+}
