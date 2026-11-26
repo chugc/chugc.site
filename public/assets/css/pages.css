@@ -262,3 +262,12 @@
 .archive-video { display: flex; align-items: flex-start; flex-direction: column; gap: 12px; }
 .archive-video .btn { margin-top: auto; }
 .meeting-notice .factrow { flex-wrap: wrap; }
+
+/* Source status appears before time-sensitive institutional information. */
+.status-notice { margin: 0 0 28px; padding: clamp(18px, 3vw, 26px); border: 1px solid #efdcb8; border-inline-start: 4px solid #b77c21; border-radius: var(--radius); background: #fdf5e6; }
+.status-notice h2 { font-size: 1.18rem; margin: 10px 0 8px; }
+.status-notice p { margin: 8px 0 12px; }
+.status-notice .pill-row { margin-top: 12px; }
+:root[data-theme="dark"] .status-notice { background: #251d10; border-color: #8a5a12; }
+.chapter-count-note { max-width: 90ch; margin: 16px 0 20px; }
+.teacher__post + .tag { display: inline-block; margin-top: 5px; }

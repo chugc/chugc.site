@@ -247,3 +247,32 @@ test('archive galleries and parents meeting retain sources and dates', () => {
   assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/photos/parents-meeting-notice-2026.jpg')));
   assert.ok(read(fileFor('/')).includes('/notices/#parents-meeting'));
 });
+
+test('institutional and preparation paths are distinct and count note matches source data', () => {
+  const home = read(fileFor('/'));
+  assert.ok(home.includes('কলেজের তথ্য ও প্রস্তুতি আলাদা পথে'));
+  assert.ok(home.includes('id="college-information"') && home.includes('id="preparation"'));
+  assert.ok(home.includes('HSC ২০২৭ খসড়া') && home.includes('চূড়ান্ত নয়'));
+  const totals = Object.fromEntries(['common', 'science', 'humanities', 'commerce'].map((group) => [group, data.subjects.subjects.filter((s) => s.group === group).reduce((sum, s) => sum + s.chapters.length, 0)]));
+  assert.deepStrictEqual(totals, { common: 159, science: 75, humanities: 75, commerce: 85 });
+  for (const url of ['/', '/academics/', '/departments/', '/subjects/', '/tracker/', '/study/']) {
+    const html = read(fileFor(url));
+    for (const text of ['সংখ্যার নোট:', '৩৯৪', '১৫৯', '৭৫', '৮৫', 'সাধারণ বিষয় আলাদা', 'যাচাইকৃত পাঠ্য অধ্যায়ের সংখ্যা নয়']) assert.ok(html.includes(text), `${url}: ${text}`);
+  }
+});
+
+test('time-sensitive college pages mark unverified data near the top with source or verification links', () => {
+  for (const url of ['/admission/', '/teachers/', '/routine/']) {
+    const html = read(fileFor(url));
+    assert.ok(html.includes('status-notice'), url);
+    assert.ok(html.includes('যাচাই বাকি'), url);
+    assert.ok(html.includes('/contact/'), url);
+  }
+  const teacher = read(fileFor('/teachers/'));
+  assert.ok(teacher.includes('মূল প্রকাশের তারিখ অজানা'));
+  assert.equal((teacher.match(/পুরোনো তথ্য · যাচাই বাকি/g) || []).length, data.teachers.departments.reduce((n, d) => n + d.teachers.length, 0) + 1);
+  const routine = read(fileFor('/routine/'));
+  assert.ok(routine.includes('প্রকাশের তারিখ জানা নেই'));
+  assert.ok(routine.includes('/assets/photos/class-routine.jpg'));
+  assert.ok(read(fileFor('/departments/science/')).includes('সংরক্ষিত রুটিন'));
+});

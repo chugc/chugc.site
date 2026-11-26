@@ -13,11 +13,12 @@ function page() {
   const main = `${L.pageHero({
     page: p,
     title: 'ক্লাস <span style="color:var(--emerald)">রুটিন</span>',
-    lede: 'একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস সময়সূচি — বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা বিভাগের জন্য।',
-    aside: `<div class="factrow"><span>ক্লাস</span><b>${bn(2)} শ্রেণি</b></div><div class="factrow"><span>দিন</span><b>রবি–বৃহঃ</b></div><div class="factrow"><span>শ্রেণি শুরু</span><b>৯:১০</b></div>`,
+    lede: 'উৎসে সংরক্ষিত একাদশ ও দ্বাদশের সাপ্তাহিক সময়সূচি — প্রকাশের তারিখ ও বর্তমান কার্যকারিতা যাচাই করা হয়নি।',
+    aside: `<div class="factrow"><span>ক্লাস</span><b>${bn(2)} শ্রেণি</b></div><div class="factrow"><span>দিন</span><b>রবি–বৃহঃ</b></div><div class="factrow"><span>উৎসে শ্রেণি শুরু</span><b>৯:১০</b></div>`,
   })}
   <section class="section">
     <div class="wrap">
+      <div class="status-notice" role="note"><span class="tag tag--warning">সংরক্ষিত রুটিন · বর্তমান কি না যাচাই বাকি</span><h2>এই সময়সূচি পুরোনো হতে পারে</h2><p>উৎস রিপোজিটরির রুটিন-ছবি থেকে নেওয়া; প্রকাশের তারিখ জানা নেই এবং বর্তমানে কার্যকর কি না নিশ্চিত নয়। ক্লাস, ছুটি ও বিশেষ কর্মসূচির আগে কলেজের সর্বশেষ রুটিনের সঙ্গে মিলিয়ে নিন।</p><div class="pill-row"><a class="chip" href="/assets/photos/class-routine.jpg" target="_blank" rel="noopener noreferrer">সংরক্ষিত উৎসের ছবি</a><a class="chip" href="/contact/">কলেজ অফিসে যাচাই</a><a class="chip" href="/notices/">নোটিশ ও উৎস</a></div></div>
       <div class="tabs" role="group" aria-label="বিভাগ অনুযায়ী রুটিন ফিল্টার">
         <button type="button" aria-pressed="true" data-routine-filter="all">সব বিভাগ</button>
         <button type="button" aria-pressed="false" data-routine-filter="বিজ্ঞান">বিজ্ঞান</button>
@@ -56,7 +57,7 @@ ${d.classes.map((cls) => cls.departments.map((dep) => `              <tr><th sco
         </div>
       </div></details>`).join('\n')}
 
-      <div style="margin-top:22px">${K.callout('শুক্রবার ও শনিবার সাপ্তাহিক ছুটি। সরকারি ছুটির দিনে ক্লাস হয় না।', { title: 'ছুটি', ic: 'calendar' })}</div>
+      <div style="margin-top:22px">${K.callout('সাপ্তাহিক ও সরকারি ছুটির সময়সূচি পরিবর্তিত হতে পারে। কলেজের সর্বশেষ নির্দেশনা দেখুন।', { title: 'ছুটি যাচাই করুন', ic: 'calendar' })}</div>
     </div>
   </section>`;
   return L.document({

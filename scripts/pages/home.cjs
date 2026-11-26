@@ -65,8 +65,21 @@ ${data.notices.quickLinks.map((q) => `      <a href="${escape(q.href)}"${q.exter
   </div>`;
 }
 
+function pathways() {
+  return `  <section class="section section--tight" aria-labelledby="pathways-title">
+    <div class="wrap">
+      <p class="kicker">কোথায় যেতে চান</p>
+      <h2 id="pathways-title" style="margin:10px 0 18px">কলেজের তথ্য ও প্রস্তুতি আলাদা পথে</h2>
+      <div class="grid grid-2">
+        <div class="card"><p class="kicker">সবার জন্য · প্রতিষ্ঠান</p><h3 style="margin:8px 0">কলেজের তথ্য</h3><p>কলেজ পরিচিতি, ভর্তি, শিক্ষক, সংরক্ষিত রুটিন, নোটিশ ও গ্যালারি। কিছু তথ্য পুরোনো; বর্তমান তথ্য কলেজ অফিসে নিশ্চিত করুন।</p><div class="pill-row"><a class="chip" href="/about/">পরিচিতি</a><a class="chip" href="/admission/">ভর্তি</a><a class="chip" href="/teachers/">শিক্ষক</a><a class="chip" href="/routine/">ক্লাস রুটিন</a><a class="chip" href="/notices/">নোটিশ</a></div><p style="margin:12px 0 0"><a class="link-more" href="#college-information">প্রাতিষ্ঠানিক তথ্য ${icon('arrow')}</a></p></div>
+        <div class="card"><p class="kicker">শিক্ষার্থী সেবা · প্রস্তুতি</p><h3 style="margin:8px 0">পড়াশোনা ও HSC ২০২৭</h3><p>বিষয় তালিকা, ট্র্যাকার ও অনুশীলন বিভিন্ন শিক্ষার্থীর জন্য; HSC ২০২৭ পরীক্ষার তারিখের তালিকা আলাদা ও খসড়া, চূড়ান্ত নয়।</p><div class="pill-row"><a class="chip" href="/subjects/">বিষয়</a><a class="chip" href="/tracker/">ট্র্যাকার</a><a class="chip" href="/study/">স্টাডি প্ল্যান</a><a class="chip" href="/practice/">অনুশীলন</a><a class="chip" href="/exam-2027/">HSC ২০২৭ খসড়া</a></div><p style="margin:12px 0 0"><a class="link-more" href="#preparation">প্রস্তুতি অংশ ${icon('arrow')}</a></p></div>
+      </div>
+    </div>
+  </section>`;
+}
+
 function intro() {
-  return `  <section class="section section--tight" aria-labelledby="intro-title">
+  return `  <section class="section section--tight" id="college-information" aria-labelledby="intro-title">
     <div class="wrap">
       ${K.sectionHead({
         kicker: 'আমাদের সম্পর্কে',
@@ -78,7 +91,7 @@ function intro() {
         { value: bn(1969), label: 'প্রতিষ্ঠার উদ্যোগ' },
         { value: bn(3), label: 'শিক্ষাস্তর: HSC, ডিগ্রি, সম্মান' },
         { value: bn(4), label: 'স্নাতক (সম্মান) বিভাগ' },
-        { value: bn(17), label: 'HSC বিষয় · ' + bn(totalChapters) + ' অধ্যায়' },
+        { value: bn(C.identity.nuCollegeCode), label: 'জাতীয় বিশ্ববিদ্যালয় কোড' },
       ])}
     </div>
   </section>`;
@@ -123,15 +136,16 @@ function aboutSplit() {
 }
 
 function departments() {
-  return `  <section class="section" aria-labelledby="dept-title">
+  return `  <section class="section" id="preparation" aria-labelledby="dept-title">
     <div class="wrap">
       ${K.sectionHead({
-        kicker: 'একাডেমিক বিভাগ',
+        kicker: 'শিক্ষার্থী প্রস্তুতি · HSC বিষয়',
         title: 'তিন বিভাগ, <span style="color:var(--emerald)">এক অভিন্ন লক্ষ্য</span>',
         lede: 'প্রতিটি বিভাগের বিষয়, অধ্যায় ও প্রস্তুতির রুটিন আলাদাভাবে সাজানো।',
         action: K.linkMore('/departments/', 'সব বিভাগ'),
       })}
 ${K.departmentCards()}
+      ${K.chapterCountNote()}
     </div>
   </section>`;
 }
@@ -228,11 +242,11 @@ ${items.map((it) => `          <div class="timeline__item">
         </figure>
         <div class="card" style="margin-top:16px">
           <h3 style="font-size:1rem">একাডেমিক তথ্য</h3>
-          <p class="small muted" style="margin-top:6px">উচ্চমাধ্যমিকের ${bn(17)} বিষয়ের ${bn(totalChapters)} অধ্যায়, কলেজের ক্লাস রুটিন এবং সাপ্তাহিক পড়ার পরিকল্পনা।</p>
+          <p class="small muted" style="margin-top:6px">কলেজের সংরক্ষিত ক্লাস রুটিন এবং আলাদা শিক্ষার্থী প্রস্তুতির পরিকল্পনা।</p>
           <div class="pill-row" style="margin-top:12px">
             <a class="chip" href="/routine/">ক্লাস রুটিন</a>
             <a class="chip" href="/study/">স্টাডি প্ল্যান</a>
-            <a class="chip" href="/exam-2027/">পরীক্ষার তারিখ</a>
+            <a class="chip" href="/exam-2027/">HSC ২০২৭ খসড়া</a>
           </div>
         </div>
       </div>
@@ -285,8 +299,8 @@ function closingCta() {
 
 function build() {
   const main = [
-    hero(), intro(), aboutSplit(), departments(), notices(), subjectsSection(),
-    principalMessage(), timeline(), portals(), closingCta(),
+    hero(), pathways(), intro(), aboutSplit(), notices(), principalMessage(),
+    timeline(), portals(), departments(), subjectsSection(), closingCta(),
   ].join('\n\n');
   return L.document({
     page: S.byId.home,
