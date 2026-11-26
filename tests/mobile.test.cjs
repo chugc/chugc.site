@@ -63,9 +63,28 @@ test('mobile pages fit the viewport and interactive controls work', { skip: !ena
         await page.goto(new URL('/subjects/', base).href);
         await page.locator('[data-dir-filter="science"]').click();
         assert.equal(await page.locator('#dir-list [data-group]:visible:not([data-group="science"])').count(), 0);
+        const subjects = require('../data/subjects.json').subjects;
+        for (const subject of subjects) {
+          await page.goto(new URL(`/subjects/${subject.id}/`, base).href);
+          assert.equal(await page.locator('.scene-stage svg').count(), 1, `${subject.id} scene`);
+          assert.equal(await page.locator('.subject-scene').getAttribute('aria-hidden'), 'true');
+        }
+        await page.goto(new URL('/subjects/physics/', base).href);
+        await page.locator('[data-scene-toggle]').click();
+        assert.equal(await page.locator('[data-scene-toggle]').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused()));
+        await page.goto(new URL('/subjects/chemistry/', base).href);
+        assert.equal(await page.locator('[data-scene-toggle]').getAttribute('aria-pressed'), 'true', 'pause preference persists');
+        await page.locator('[data-scene-toggle]').click();
+        assert.ok(!(await page.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused())));
       }
       await page.close();
     }
+    const reduced = await browser.newPage({ viewport: { width: 375, height: 844 }, reducedMotion: 'reduce' });
+    await reduced.goto(new URL('/subjects/physics/', base).href);
+    assert.ok(await reduced.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused()));
+    assert.ok(await reduced.locator('[data-scene-toggle]').isDisabled());
+    await reduced.close();
   } finally {
     await browser.close();
   }

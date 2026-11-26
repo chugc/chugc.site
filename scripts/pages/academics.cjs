@@ -190,7 +190,7 @@ function subjectPages() {
     const deptPage = { bangla: 'humanities', english: 'humanities', science: 'science', humanities: 'humanities', commerce: 'commerce' }[s.department];
     const chapters = s.chapters.map((c) => `            <label class="chapter" id="chapter-${escapeAttr(c.key)}"><input type="checkbox" data-subject="${escapeAttr(s.id)}" data-key="${escapeAttr(c.key)}"><span>${escape(c.name)}</span></label>`).join('\n');
     const main = `${L.crumbs([{ labelBn: 'হোম', path: '/' }, { labelBn: 'বিষয়', path: '/subjects/' }, { labelBn: s.nameBn, path }])}
-  <div class="pagehead">
+  <div class="pagehead subject-pagehead" data-scene="${escapeAttr(s.id)}">
     <div class="wrap pagehead__grid">
       <div>
         <p class="kicker">বিষয় · ${escape(dept ? dept.name : s.departmentBn)}</p>
@@ -198,6 +198,8 @@ function subjectPages() {
         <p class="lead">${escape(s.nameEn)} — ${bn(s.chapters.length)}টি অধ্যায়। প্রতিটি অধ্যায় শেষ হলে টিক দিন; অগ্রগতি এই ব্রাউজারেই সংরক্ষিত থাকবে।</p>
       </div>
       <div class="pagehead__aside">
+        <div class="scene-stage" aria-hidden="true"></div>
+        <button class="scene-toggle" type="button" data-scene-toggle aria-pressed="false" hidden>অ্যানিমেশন বন্ধ করুন</button>
         <div class="factrow"><span>বিভাগ</span><b>${deptPage ? `<a href="/departments/${deptPage}/">${escape(dept ? dept.name : s.departmentBn)}</a>` : escape(dept ? dept.name : s.departmentBn)}</b></div>
         <div class="factrow"><span>মোট অধ্যায়</span><b>${bn(s.chapters.length)}</b></div>
         <div class="factrow"><span>ট্র্যাকার</span><b><a href="/tracker/">সব বিষয়</a></b></div>

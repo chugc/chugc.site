@@ -195,3 +195,27 @@ test('search chapter links point to real anchors', () => {
     assert.ok(read(fileFor(url)).includes(`id="${id}"`), entry.href);
   }
 });
+
+test('subject animations are locally available and clearly attributed', () => {
+  const scenes = read(path.join(PUBLIC, 'assets/vendor/subject-scenes/subject-scene.js'));
+  const styles = read(path.join(PUBLIC, 'assets/vendor/subject-scenes/subject-scene.css'));
+  assert.match(styles, /prefers-reduced-motion/);
+  assert.match(scenes, /pauseAnimations/);
+  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/vendor/subject-scenes/LICENSE.txt')));
+  assert.match(read(path.join(PUBLIC, 'assets/vendor/subject-scenes/NOTICE.txt')), /numb-netizen\/Temp/);
+  for (const subject of data.subjects.subjects) {
+    const html = read(path.join(PUBLIC, 'subjects', subject.id, 'index.html'));
+    assert.ok(html.includes(`data-scene="${subject.id}"`), `${subject.id} scene`);
+    assert.ok(html.includes('data-scene-toggle'), `${subject.id} pause control`);
+    assert.ok(html.includes('/assets/vendor/subject-scenes/subject-scene.js'), `${subject.id} script`);
+  }
+});
+
+test('new information distinguishes source reports and indexed historical notices', () => {
+  const page = read(path.join(PUBLIC, 'notices/index.html'));
+  assert.ok(page.includes('আমার সকাল ২৪'));
+  assert.ok(page.includes('স্বাধীনভাবে যাচাই করা হয়নি'));
+  assert.ok(page.includes('সরাসরি যাচাই করা যায়নি'));
+  assert.ok(page.includes('২০২৬ সালের পুরোনো বিজ্ঞপ্তি'));
+  assert.ok(page.includes('https://amarsokal24.com/'));
+});

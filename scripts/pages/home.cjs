@@ -146,6 +146,7 @@ function notices() {
           action: K.linkMore('/notices/', 'সব নোটিশ'),
         })}
 ${K.noticeList(data.notices.notices.slice(0, 3))}
+        <div class="card" style="margin-top:16px"><h3 style="font-size:1rem">সাম্প্রতিক তথ্যের উৎস</h3><p class="small muted">কলেজ সম্পর্কিত সংবাদ ও সূচিবদ্ধ পুরোনো নোটিশ দেখুন; সংবাদে প্রকাশিত তথ্য বোর্ডের মূল ফলাফলের সঙ্গে যাচাই করা হয়নি।</p><a class="link-more" href="/notices/#recent-sources">সূত্রসহ দেখুন ${icon('arrow')}</a></div>
       </div>
       <aside>
         <div class="card" style="background:var(--forest);color:#e8f1eb;border-color:transparent">
@@ -251,15 +252,15 @@ function portals() {
 ${C.portals.map((p) => `        <div class="card card--hover">
           <div class="card__head">
             <span class="card__icon">${icon(p.kind === 'student' ? 'graduation' : p.kind === 'official' ? 'globe' : 'shield')}</span>
-            ${p.status === 'reported-down' ? '<span class="badge badge--danger">প্রবেশে সমস্যা</span>' : p.status === 'live' ? '<span class="badge badge--ok">চালু</span>' : '<span class="badge">তথ্যসূত্র</span>'}
+            <span class="badge">তথ্যসূত্র</span>
           </div>
           <h3>${escape(p.titleBn)}</h3>
           <p class="tiny" style="font-family:var(--font-serif);letter-spacing:.03em;color:var(--gold)">${escape(p.domain)}</p>
           <p>${escape(p.noteBn)}</p>
-          <div class="card__foot"><a class="link-more" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">${p.status === 'reported-down' ? 'ঠিকানা দেখুন' : 'খুলুন'} ${icon('external')}</a></div>
+          <div class="card__foot"><a class="link-more" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">খুলুন ${icon('external')}</a></div>
         </div>`).join('\n')}
       </div>
-      <p class="table-note">মূল ওয়েবসাইটের “প্রবেশে সমস্যা” তথ্যটি সাইট পরিচালকের জানানো অবস্থা, স্বয়ংক্রিয় বা সার্বক্ষণিক uptime পরীক্ষা নয়।</p>
+      <p class="table-note">বাইরের পোর্টালগুলোর কার্যকারিতা স্বয়ংক্রিয়ভাবে যাচাই করা হয় না।</p>
     </div>
   </section>`;
 }

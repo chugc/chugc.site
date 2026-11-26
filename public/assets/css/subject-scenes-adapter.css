@@ -1,0 +1,39 @@
+/* Placement adapter for the AGPL-licensed Temp subject scenes.
+   Scenes are decorative and separate from the heading for readable text. */
+.scene-stage {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+}
+.scene-stage:empty { display: none; }
+.scene-stage .subject-scene,
+:root[data-theme="light"] .scene-stage .subject-scene {
+  position: relative;
+  inset: auto;
+  width: min(100%, 300px);
+  height: 180px;
+  opacity: .8;
+}
+.scene-stage .subject-scene svg { width: 100%; height: 100%; overflow: hidden; }
+.scene-toggle {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink-soft);
+  font-size: .83rem;
+}
+.scene-toggle[hidden] { display: none; }
+.scene-toggle:disabled { opacity: .8; cursor: default; }
+@media (max-width: 1080px) {
+  .subject-pagehead .pagehead__aside { grid-template-columns: minmax(0, 1fr); }
+  .scene-stage { min-height: 155px; }
+  .scene-stage .subject-scene, :root[data-theme="light"] .scene-stage .subject-scene { height: 155px; }
+}
