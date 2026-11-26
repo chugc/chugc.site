@@ -11,6 +11,7 @@ const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 
 const data = {
   college: readJson(path.join(DATA, 'college.json')),
+  archiveGallery: readJson(path.join(DATA, 'archive-gallery.json')),
   teachers: readJson(path.join(DATA, 'teachers.json')),
   subjects: readJson(path.join(DATA, 'subjects.json')),
   classRoutine: readJson(path.join(DATA, 'source', 'class-routine.json')),

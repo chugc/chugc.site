@@ -51,6 +51,26 @@ test('mobile pages fit the viewport and interactive controls work', { skip: !ena
         await page.locator('#searchInput').fill('physics');
         assert.ok(await page.locator('#searchResults a').count() > 0, 'search results appear');
         await page.locator('[data-search-close]').first().click();
+        // Gallery must not contact the archive without a click; test the image UI with a local fixture.
+        let archiveRequests = 0;
+        await page.route('https://web.archive.org/**', async (route) => {
+          archiveRequests++;
+          if (archiveRequests === 1) await route.fulfill({ status: 200, contentType: 'image/webp', body: fs.readFileSync(path.join(PUBLIC, 'assets/photos/campus.webp')) });
+          else await route.abort();
+        });
+        await page.goto(new URL('/gallery/', base).href);
+        assert.equal(archiveRequests, 0, 'no third-party image loaded by default');
+        const photos = page.locator('[data-archive-photo]');
+        await photos.nth(0).locator('[data-photo-load]').click();
+        await photos.nth(0).locator('[data-photo-status]').getByText('সংরক্ষিত ছবি লোড হয়েছে।').waitFor();
+        assert.equal(archiveRequests, 1);
+        await photos.nth(0).locator('[data-photo-load]').click();
+        await photos.nth(0).locator('[data-photo-load]').click();
+        assert.equal(archiveRequests, 1, 'showing a loaded photo does not re-fetch');
+        await photos.nth(1).locator('[data-photo-load]').click();
+        await photos.nth(1).locator('[data-photo-status]').getByText(/ছবি লোড করা যায়নি/).waitFor();
+        assert.equal(await photos.nth(1).locator('.archive-card__frame img').count(), 0, 'failed image removed');
+        await page.unroute('https://web.archive.org/**');
         await page.goto(new URL('/routine/', base).href);
         await page.locator('[data-routine-filter="মানবিক"]').click();
         assert.equal(await page.locator('#routine-body tr[data-dept]:visible').count(), 10);

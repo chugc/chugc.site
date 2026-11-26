@@ -116,7 +116,7 @@ ${items.map((it) => `          <div class="timeline__item"><div class="timeline_
   return L.document({
     page,
     title: 'ইতিহাস ও ঐতিহ্য',
-    description: '১৮৬৯ থেকে বর্তমান: চুনারুঘাট সরকারি কলেজের প্রতিষ্ঠা, পাঠদান সূচনা, সরকারিকরণ ও শিক্ষা কার্যক্রমের ইতিহাস।',
+    description: '১৯৬৯ থেকে বর্তমান: চুনারুঘাট সরকারি কলেজের প্রতিষ্ঠা, পাঠদান সূচনা, সরকারিকরণ ও শিক্ষা কার্যক্রমের ইতিহাস।',
     main,
   });
 }
@@ -219,6 +219,38 @@ ${council.map((m) => `          <div class="card"><div class="card__head"><span 
   });
 }
 
+function gallery() {
+  const page = S.byId.gallery;
+  const G = data.archiveGallery;
+  const main = `${L.pageHero({
+    page,
+    title: 'ফটো ও <span style="color:var(--emerald)">ভিডিও গ্যালারি</span>',
+    lede: 'ক্যাম্পাসের ছবি এবং পুরোনো কলেজ ওয়েবসাইটে সংরক্ষিত ছবি ও শিক্ষামূলক ভিডিওর সংগ্রহ।',
+  })}
+  <section class="section">
+    <div class="wrap">
+      <div class="pill-row"><a class="chip" href="#photos">ফটো গ্যালারি</a><a class="chip" href="#videos">ভিডিও গ্যালারি</a><a class="chip" href="/notices/#parents-meeting">অভিভাবক সমাবেশের বিজ্ঞপ্তি</a></div>
+      <h2 id="photos" style="margin:36px 0 12px">ফটো গ্যালারি</h2>
+      <p class="lead">ক্যাম্পাসের ছবির পাশাপাশি ১৪ এপ্রিল ২০২৬-এ সংরক্ষিত পুরোনো অফিসিয়াল মূল পৃষ্ঠার ছবিগুলোর লিংক। পুরোনো ছবিগুলো আর্কাইভে থাকলে আপনার অনুরোধে লোড হবে; না খুললে মূল পৃষ্ঠাটি দেখুন। ফাইলের নাম থেকে কোনো অনুষ্ঠান বা তারিখ অনুমান করা হয়নি।</p>
+      <div class="archive-grid" style="margin-top:20px">
+        <figure class="archive-card"><a href="/assets/photos/campus.webp"><img class="archive-card__image" src="/assets/photos/campus.webp" width="1000" height="400" loading="lazy" alt="চুনারুঘাট সরকারি কলেজের ভবন ও ক্যাম্পাস"></a><figcaption class="archive-card__body"><h3>আমাদের ক্যাম্পাস</h3><p>সাইটে সংরক্ষিত ক্যাম্পাসের ছবি।</p></figcaption></figure>
+${G.photos.map((photo, i) => `        <figure class="archive-card" data-archive-photo="${escape(photo.url)}" data-photo-alt="${escape(photo.captioned ? photo.titleBn + ' — পুরোনো সাইটের ক্যাপশন অনুযায়ী' : 'পুরোনো কলেজ ওয়েবসাইটের মূল পৃষ্ঠার ছবি ' + bn(i + 1))}">
+          <div class="archive-card__frame"><span data-photo-placeholder>পুরোনো আর্কাইভের ছবি</span></div>
+          <figcaption class="archive-card__body"><h3>${escape(photo.titleBn)}</h3><p>${photo.captioned ? 'পুরোনো সাইটের ক্যাপশন; ছবির নির্দিষ্ট তারিখ স্বাধীনভাবে যাচাই করা হয়নি।' : 'পুরোনো মূল পৃষ্ঠায় থাকা ছবি; বিষয়বস্তু ও ছবির তারিখ যাচাই করা যায়নি।'}</p><button type="button" class="btn btn--ghost btn--sm" data-photo-load hidden>ছবি লোড করুন</button><p class="tiny muted" role="status" data-photo-status>ছবি দেখতে আর্কাইভের সংযোগ প্রয়োজন।</p><a class="link-more" href="${escape(photo.url)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">আর্কাইভে মূল ছবি ${icon('external')}</a></figcaption>
+        </figure>`).join('\n')}
+      </div>
+      <p class="small muted" style="margin-top:16px">ছবির উৎস: <a href="${escape(G.homepage)}" target="_blank" rel="noopener noreferrer">কলেজ সাইটের সংরক্ষিত মূল পৃষ্ঠা</a>। সংরক্ষণের তারিখ মানেই প্রতিটি ছবির প্রকাশ বা তোলার তারিখ নয়। ছবির অধিকার মূল স্বত্বাধিকারীদের।</p>
+      <h2 id="videos" style="margin:48px 0 12px">ভিডিও গ্যালারি</h2>
+      <p class="lead">পুরোনো সাইটের ভিডিও তালিকায় থাকা শিক্ষামূলক ভিডিও। দেখতে YouTube খুলবে; ভিডিওগুলোর বর্তমান প্রাপ্যতা যাচাই করা যায়নি। পৃষ্ঠা ২ ও ৩-এর তালিকা ১৫ নভেম্বর ২০২৫-এর সংরক্ষণ থেকে।</p>
+      <div class="archive-video-grid" style="margin-top:20px">
+${G.videos.map((v, i) => `        <article class="archive-video card"><span class="tag">ভিডিও ${bn(i + 1)} · আর্কাইভ তালিকা ${bn(v.sourcePage)}</span><h3>${escape(v.titleBn)}</h3><a class="btn btn--ghost btn--sm" href="https://www.youtube.com/watch?v=${escape(v.id)}" target="_blank" rel="noopener noreferrer">YouTube-এ দেখুন ${icon('external')}</a></article>`).join('\n')}
+      </div>
+      <p class="small muted" style="margin-top:16px">উৎস: সংরক্ষিত ভিডিও তালিকা — ${G.videoSources.map((url, i) => `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">পৃষ্ঠা ${bn(i + 1)}</a>`).join(' · ')}। এই সাইট স্বয়ংক্রিয়ভাবে YouTube লোড করে না।</p>
+    </div>
+  </section>`;
+  return L.document({ page, title: 'ফটো ও ভিডিও গ্যালারি', description: 'চুনারুঘাট সরকারি কলেজের ক্যাম্পাস, সংরক্ষিত ছবি ও পুরোনো ওয়েবসাইটের ভিডিও গ্যালারি।', main });
+}
+
 function notices() {
   const page = S.byId.notices;
   const A = C.archive;
@@ -230,7 +262,20 @@ function notices() {
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
-        <h2 style="margin-bottom:16px">সাইটের আপডেট</h2>
+        <section class="card meeting-notice" id="parents-meeting" aria-labelledby="meeting-title">
+          <p class="kicker">রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি · নং ২০২৬/৬৫ · ১৭ নভেম্বর ২০২৬</p>
+          <h2 id="meeting-title" style="margin:10px 0 12px">অভিভাবক সমাবেশ–২০২৬</h2>
+          <p>উৎস রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি অনুযায়ী সমাবেশের সময়সূচি:</p>
+          <div class="stack" style="--stack-gap:10px;margin:16px 0">
+            <div class="factrow"><span>বিজ্ঞান ও ব্যবসায় শিক্ষা</span><b>২৯ নভেম্বর ২০২৬, রবিবার</b></div>
+            <div class="factrow"><span>মানবিক</span><b>৩০ নভেম্বর ২০২৬, সোমবার</b></div>
+          </div>
+          <p><strong>সময়:</strong> সকাল ১১টা · <strong>স্থান:</strong> ০২ নং হলরুম</p>
+          <p class="small muted">এটি সংরক্ষিত সময়সূচি, বর্তমান বা সংশোধিত নির্দেশনা হিসেবে ধরে নেবেন না। উপস্থিতির আগে কলেজ অফিসে নিশ্চিত করুন।</p>
+          <figure class="photoband"><a href="/assets/photos/parents-meeting-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/parents-meeting-notice-2026.jpg" width="1376" height="768" loading="lazy" alt="বিজ্ঞপ্তি নং ২০২৬/৬৫, অভিভাবক সমাবেশ ২০২৬-এর সময়সূচি"></a><figcaption>রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
+          <p class="small" style="margin-top:12px"><a href="https://github.com/chugc/Web-Linked-Structure/blob/578bfd188e74508fc4e39f805d4374769f4ec7b5/site/index.html" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন ${icon('external')}</a></p>
+        </section>
+        <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
 ${K.noticeList(data.notices.notices)}
         <h2 id="recent-sources" style="margin:44px 0 12px">সাম্প্রতিক তথ্য ও সূত্র</h2>
         <p class="small muted">অনুসন্ধানের তারিখ: ${escape(data.recentSources.checkedDateBn)}। ${escape(data.recentSources.caveatBn)}</p>
@@ -243,6 +288,7 @@ ${data.recentSources.reports.map((r) => `          <div class="card"><span class
         <div class="stack" style="--stack-gap:12px">
 ${A.notices.map((n) => `          <div class="card"><span class="tag">${escape(n.dateBn)} · পুরোনো প্রকাশনা</span><h3 style="font-size:1.05rem">${escape(n.titleBn)}</h3><p>${escape(n.summaryBn)}</p><a class="link-more" href="${escape(n.url)}" target="_blank" rel="noopener noreferrer">সংরক্ষিত উৎস ${icon('external')}</a></div>`).join('\n')}
         </div>
+        <div class="card" style="margin-top:16px"><h3>১৪ এপ্রিল ২০২৬-এর মূল পৃষ্ঠায় থাকা অন্যান্য বিজ্ঞপ্তির শিরোনাম</h3><p class="small muted">এই তালিকা সংরক্ষিত মূল পৃষ্ঠা থেকে; প্রকাশের সঠিক তারিখ ও বিস্তারিত যাচাই করা যায়নি। পুরোনো বিজ্ঞপ্তি বর্তমান নির্দেশনা নয়।</p><ul><li>২০২৪ সালের বিএ পাস ২য় বর্ষের পরীক্ষার প্রবেশপত্র ডাউনলোড সংক্রান্ত বিজ্ঞপ্তি</li><li>বাংলা নববর্ষ ১৪৩৩ উপলক্ষ্যে গৃহীত কর্মসূচি</li><li>বার্ষিক ক্রীড়া প্রতিযোগিতার সংশোধিত সময়সূচি</li><li>একাদশ ও দ্বাদশ শ্রেণির ক্লাস রুটিন</li><li>আর্থিকভাবে অসচ্ছল, প্রান্তিক, সুবিধাবঞ্চিত অথচ মেধাবী শিক্ষার্থীর শিক্ষাবৃত্তি তথ্য ছক</li><li>তথ্য প্রদানকারী কর্মকর্তা</li></ul><a href="${escape(A.homepageUrl)}" target="_blank" rel="noopener noreferrer">সংরক্ষিত মূল পৃষ্ঠা দেখুন ${icon('external')}</a></div>
         <div id="archive-warning" style="margin-top:20px">${K.callout('<strong>উপবৃত্তি বা ভর্তির নামে অপরিচিত ব্যক্তির টাকা দাবি যাচাই করুন।</strong> কলেজের নাম ব্যবহার করে টাকা দাবি করলে সঙ্গে সঙ্গে কলেজ অফিসে জানান; কোনো ব্যক্তিগত নম্বরে টাকা পাঠাবেন না।', { tone: 'danger', ic: 'warning' })}</div>
       </div>
       <aside class="stack" style="--stack-gap:14px">
@@ -388,4 +434,4 @@ function colophon() {
   });
 }
 
-module.exports = { intro, history, campus, governance, notices, contact, colophon };
+module.exports = { intro, history, campus, governance, gallery, notices, contact, colophon };
