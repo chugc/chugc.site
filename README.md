@@ -13,7 +13,7 @@ node --test tests/site.test.cjs       # Structural and content checks
 python3 -m http.server 8080 --bind 0.0.0.0 --directory public
 ```
 
-Deploy the contents of `public/` to a static host at the domain root. The site uses root-relative links. Static output is checked in for hosts that do not run a build.
+Deploy the contents of `public/` to a static host at the domain root. The site uses root-relative links. Static output is checked in for hosts that do not run a build. For Cloudflare Workers Builds, `wrangler.jsonc` configures the `main` Worker, the `public/` assets directory, custom 404 pages, and the required Preview configuration. Production deploys use `npx wrangler deploy`; branch previews use `npx wrangler preview`. Changes to page sources should be built and checked in before deployment.
 
 ## Structure
 
@@ -26,7 +26,7 @@ For optional mobile browser regression tests, make `playwright-core` available v
 
 ## Subject animations and sources
 
-Subject scenes are adapted from [numb-netizen/Temp](https://github.com/numb-netizen/Temp) at revision `5498a64cd68a78492ed91ff7de718111f954531d`. The imported scene files are licensed under GNU AGPL v3; their unminified source, adaptation notice and license are in `public/assets/vendor/subject-scenes/`. Placement changes are in `public/assets/css/subject-scenes-adapter.css`. The animation pauses when reduced motion is requested and can also be stopped with its control.
+Subject scenes are adapted from [numb-netizen/Temp](https://github.com/numb-netizen/Temp) at revision `5498a64cd68a78492ed91ff7de718111f954531d`. The imported scene files are licensed under GNU AGPL v3; their unminified source, adaptation notice and license are in `public/assets/vendor/subject-scenes/`. Placement changes are in `public/assets/css/subject-scenes-adapter.css`. Animations honor the operating system’s reduced-motion preference. The lightweight animation control slows movement and disables some paint-heavy effects while keeping the scenes moving; offscreen scenes are paused to save resources.
 
 `data/recent-sources.json` records the research date, links and verification limits. A newspaper report is explicitly attributed and not presented as board-verified results. Indexed historical notice titles are not treated as current circulars.
 

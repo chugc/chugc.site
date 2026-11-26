@@ -206,7 +206,8 @@ test('subject animations are locally available and clearly attributed', () => {
   for (const subject of data.subjects.subjects) {
     const html = read(path.join(PUBLIC, 'subjects', subject.id, 'index.html'));
     assert.ok(html.includes(`data-scene="${subject.id}"`), `${subject.id} scene`);
-    assert.ok(html.includes('data-scene-toggle'), `${subject.id} pause control`);
+    assert.ok(html.includes('data-motion-toggle'), `${subject.id} lightweight control`);
+    assert.ok(html.includes('class="scene-stage"'), `${subject.id} background stage`);
     assert.ok(html.includes('/assets/vendor/subject-scenes/subject-scene.js'), `${subject.id} script`);
   }
 });
@@ -218,4 +219,14 @@ test('new information distinguishes source reports and indexed historical notice
   assert.ok(page.includes('সরাসরি যাচাই করা যায়নি'));
   assert.ok(page.includes('২০২৬ সালের পুরোনো বিজ্ঞপ্তি'));
   assert.ok(page.includes('https://amarsokal24.com/'));
+});
+
+test('Cloudflare config serves static pages and enables branch previews', () => {
+  const text = read(path.join(__dirname, '../wrangler.jsonc'));
+  const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
+  assert.strictEqual(config.name, 'main');
+  assert.strictEqual(config.assets.directory, './public');
+  assert.strictEqual(config.assets.not_found_handling, '404-page');
+  assert.deepStrictEqual(config.previews, {});
+  assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });

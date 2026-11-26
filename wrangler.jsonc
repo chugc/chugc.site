@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers serves the generated static site from this directory.
+  "name": "main",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  // Required by the Cloudflare Workers Builds preview command.
+  "previews": {}
+}

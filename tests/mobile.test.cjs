@@ -70,20 +70,43 @@ test('mobile pages fit the viewport and interactive controls work', { skip: !ena
           assert.equal(await page.locator('.subject-scene').getAttribute('aria-hidden'), 'true');
         }
         await page.goto(new URL('/subjects/physics/', base).href);
-        await page.locator('[data-scene-toggle]').click();
-        assert.equal(await page.locator('[data-scene-toggle]').getAttribute('aria-pressed'), 'true');
-        assert.ok(await page.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused()));
+        assert.equal(await page.locator('.scene-stage').evaluate((el) => getComputedStyle(el).position), 'absolute');
+        await page.locator('.scene-toggle').click();
+        assert.equal(await page.locator('.scene-toggle').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.locator('html').evaluate((el) => el.classList.contains('motion-lite')));
+        assert.ok(!(await page.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused())), 'lite mode keeps SMIL moving');
+        assert.equal(await page.locator('.scene-stage animateMotion').first().getAttribute('dur'), '4.42s');
+        await page.locator('footer').scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => document.querySelector('.scene-stage svg').animationsPaused());
+        await page.locator('.scene-toggle').scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => !document.querySelector('.scene-stage svg').animationsPaused());
         await page.goto(new URL('/subjects/chemistry/', base).href);
-        assert.equal(await page.locator('[data-scene-toggle]').getAttribute('aria-pressed'), 'true', 'pause preference persists');
-        await page.locator('[data-scene-toggle]').click();
-        assert.ok(!(await page.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused())));
+        assert.equal(await page.locator('.scene-toggle').getAttribute('aria-pressed'), 'true', 'lite preference persists');
+        assert.ok(await page.locator('.subject-scene [class*="sc-"]').first().evaluate((el) => getComputedStyle(el).animationName !== 'none'), 'scene retains animation');
+        await page.goto(new URL('/', base).href);
+        await page.locator('[data-nav-toggle]').click();
+        assert.equal(await page.locator('.motion-menu').getAttribute('aria-pressed'), 'true');
+        await page.locator('.motion-menu').click();
+        assert.equal(await page.locator('.motion-menu').getAttribute('aria-pressed'), 'false');
+        assert.ok(await page.locator('.hero__media img').evaluate((el) => getComputedStyle(el).animationName === 'hero-breathe'));
       }
       await page.close();
     }
+    const legacy = await browser.newPage({ viewport: { width: 375, height: 844 } });
+    await legacy.goto(new URL('/', base).href);
+    await legacy.evaluate(() => { localStorage.removeItem('chugc:motion-mode'); localStorage.setItem('chugc:scene-paused', 'true'); });
+    await legacy.goto(new URL('/subjects/physics/', base).href);
+    assert.ok(await legacy.locator('html').evaluate((el) => el.classList.contains('motion-paused')), 'old pause preference is preserved');
+    assert.ok(await legacy.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused()));
+    await legacy.locator('.scene-toggle').click();
+    assert.ok(await legacy.locator('html').evaluate((el) => el.classList.contains('motion-lite')));
+    await legacy.close();
     const reduced = await browser.newPage({ viewport: { width: 375, height: 844 }, reducedMotion: 'reduce' });
     await reduced.goto(new URL('/subjects/physics/', base).href);
     assert.ok(await reduced.locator('.scene-stage svg').evaluate((svg) => svg.animationsPaused()));
-    assert.ok(await reduced.locator('[data-scene-toggle]').isDisabled());
+    assert.ok(await reduced.locator('.scene-toggle').isDisabled());
+    await reduced.goto(new URL('/', base).href);
+    assert.equal(await reduced.locator('.hero__media img').evaluate((el) => getComputedStyle(el).animationName), 'none');
     await reduced.close();
   } finally {
     await browser.close();

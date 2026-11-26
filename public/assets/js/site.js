@@ -10,6 +10,56 @@
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------------- lightweight motion preference ---------------- */
+  var MOTION_KEY = 'chugc:motion-mode';
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var motionMode = 'normal';
+  try {
+    var existingMode = localStorage.getItem(MOTION_KEY);
+    if (existingMode === 'lite' || existingMode === 'paused') motionMode = existingMode;
+    else if (!existingMode && localStorage.getItem('chugc:scene-paused') === 'true') {
+      // Preserve the old explicit pause preference until the visitor changes it.
+      motionMode = 'paused';
+      localStorage.setItem(MOTION_KEY, 'paused');
+      localStorage.removeItem('chugc:scene-paused');
+    }
+  } catch (e) {}
+  function renderMotionMode() {
+    var reduced = !!(motionQuery && motionQuery.matches);
+    root.classList.toggle('motion-lite', motionMode === 'lite');
+    root.classList.toggle('motion-paused', motionMode === 'paused');
+    $$('[data-motion-toggle]').forEach(function (button) {
+      var text = reduced ? 'ডিভাইস সেটিংসে অ্যানিমেশন বন্ধ' : motionMode === 'paused' ? 'হালকা অ্যানিমেশন চালু করুন' : motionMode === 'lite' ? 'স্বাভাবিক অ্যানিমেশন চালু করুন' : 'অ্যানিমেশন হালকা করুন';
+      var label = $('[data-motion-label]', button);
+      if (label) label.textContent = text;
+      button.hidden = false;
+      button.disabled = reduced;
+      button.setAttribute('aria-pressed', String(motionMode === 'lite'));
+      button.setAttribute('aria-label', text);
+      button.title = text;
+    });
+  }
+  $$('[data-motion-toggle]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      motionMode = motionMode === 'lite' ? 'normal' : 'lite';
+      try { localStorage.setItem(MOTION_KEY, motionMode); } catch (e) {}
+      renderMotionMode();
+    });
+  });
+  if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener('change', function () {
+    reduceMotion = motionQuery.matches;
+    renderMotionMode();
+  });
+  renderMotionMode();
+
+  // Do not spend frames animating decorative headers outside the viewport.
+  if ('IntersectionObserver' in window) {
+    var motionObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('motion-offscreen', !entry.isIntersecting); });
+    }, { rootMargin: '100px' });
+    $$('.hero, .pagehead').forEach(function (element) { motionObserver.observe(element); });
+  }
+
   /* ---------------- theme ---------------- */
   var THEME_KEY = 'chugc:theme';
   function setTheme(t) {
