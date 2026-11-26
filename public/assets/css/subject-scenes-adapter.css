@@ -8,9 +8,9 @@
   inset: 0 max(2%, calc((100% - 1240px) / 2)) 0 auto;
   width: min(47%, 480px);
   height: 100%;
-  opacity: .13;
+  opacity: .25;
 }
-:root[data-theme="dark"] .scene-stage .subject-scene { opacity: .17; }
+:root[data-theme="dark"] .scene-stage .subject-scene { opacity: .3; }
 .scene-stage .subject-scene svg { width: 100%; height: 100%; overflow: hidden; }
 .scene-toggle {
   display: inline-flex; align-items: center; gap: 7px;
@@ -30,6 +30,6 @@
 .motion-offscreen .subject-scene *, .motion-offscreen.subject-pagehead .subject-scene * { animation-play-state: paused; }
 @media (max-width: 760px) {
   .scene-stage .subject-scene,
-  :root[data-theme="light"] .scene-stage .subject-scene { inset: 0 -6% auto auto; width: min(80%, 340px); height: 220px; opacity: .1; }
-  :root[data-theme="dark"] .scene-stage .subject-scene { opacity: .13; }
+  :root[data-theme="light"] .scene-stage .subject-scene { inset: 0 -6% auto auto; width: min(80%, 340px); height: 220px; opacity: .2; }
+  :root[data-theme="dark"] .scene-stage .subject-scene { opacity: .24; }
 }
