@@ -21,11 +21,12 @@
 <link rel="apple-touch-icon" href="/assets/icons/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/hind-siliguri-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/base.css?v=7">
-<link rel="stylesheet" href="/assets/css/pages.css?v=7">
+<link rel="stylesheet" href="/assets/css/base.css?v=8">
+<link rel="stylesheet" href="/assets/css/pages.css?v=8">
 
-<script src="/assets/js/search-index.js?v=7" defer></script>
-<script src="/assets/js/site.js?v=7" defer></script>
+<script src="/assets/js/search-index.js?v=8" defer></script>
+<script src="/assets/js/site.js?v=8" defer></script>
+
 
 </head>
 <body class="page-notices">
@@ -77,6 +78,7 @@
         <a href="/admission/">ভর্তি</a>
         <a href="/study/">শিক্ষার্থী কর্নার</a>
         <a href="/notices/" aria-current="page">নোটিশ</a>
+        <a href="/gallery/">গ্যালারি</a>
         <a href="/contact/">যোগাযোগ</a>
         <div class="mainnav__end">
           <a class="mainnav__cta" href="https://chugc.eshiksaems.com/" target="_blank" rel="noopener noreferrer">eShiksa পোর্টাল <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a>
@@ -123,6 +125,9 @@
       <p class="drawer__label">নোটিশ</p>
       <a href="/notices/" aria-current="page"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span>নোটিশ ও আর্কাইভ</span></a>
       <hr>
+      <p class="drawer__label">গ্যালারি</p>
+      <a href="/gallery/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-grid"/></svg><span>ফটো ও ভিডিও গ্যালারি</span></a>
+      <hr>
       <p class="drawer__label">যোগাযোগ</p>
       <a href="/contact/"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-message"/></svg><span>যোগাযোগ</span></a>
       <hr>
@@ -165,7 +170,20 @@
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
-        <h2 style="margin-bottom:16px">সাইটের আপডেট</h2>
+        <section class="card meeting-notice" id="parents-meeting" aria-labelledby="meeting-title">
+          <p class="kicker">রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি · নং ২০২৬/৬৫ · ১৭ নভেম্বর ২০২৬</p>
+          <h2 id="meeting-title" style="margin:10px 0 12px">অভিভাবক সমাবেশ–২০২৬</h2>
+          <p>উৎস রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি অনুযায়ী সমাবেশের সময়সূচি:</p>
+          <div class="stack" style="--stack-gap:10px;margin:16px 0">
+            <div class="factrow"><span>বিজ্ঞান ও ব্যবসায় শিক্ষা</span><b>২৯ নভেম্বর ২০২৬, রবিবার</b></div>
+            <div class="factrow"><span>মানবিক</span><b>৩০ নভেম্বর ২০২৬, সোমবার</b></div>
+          </div>
+          <p><strong>সময়:</strong> সকাল ১১টা · <strong>স্থান:</strong> ০২ নং হলরুম</p>
+          <p class="small muted">এটি সংরক্ষিত সময়সূচি, বর্তমান বা সংশোধিত নির্দেশনা হিসেবে ধরে নেবেন না। উপস্থিতির আগে কলেজ অফিসে নিশ্চিত করুন।</p>
+          <figure class="photoband"><a href="/assets/photos/parents-meeting-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/parents-meeting-notice-2026.jpg" width="1376" height="768" loading="lazy" alt="বিজ্ঞপ্তি নং ২০২৬/৬৫, অভিভাবক সমাবেশ ২০২৬-এর সময়সূচি"></a><figcaption>রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
+          <p class="small" style="margin-top:12px"><a href="https://github.com/chugc/Web-Linked-Structure/blob/578bfd188e74508fc4e39f805d4374769f4ec7b5/site/index.html" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></p>
+        </section>
+        <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
     <div class="notice-list">
       <a class="notice" href="/routine/">
         <span class="notice__date"><b class="bn-num">২৫</b>নভেম্বর ২০২৬</span>
@@ -216,6 +234,7 @@
           <div class="card"><span class="tag">৩১ ডিসেম্বর ২০২৩ · পুরোনো প্রকাশনা</span><h3 style="font-size:1.05rem">উপবৃত্তির নামে অর্থ দাবি সম্পর্কে সতর্কতা</h3><p>উপবৃত্তি দেওয়ার নামে বিকাশ বা অন্য মাধ্যমে টাকা দাবি সম্পর্কে সতর্ক করা হয়েছিল। এটি পুরোনো লেখা — বর্তমান আবেদনের নির্দেশনা নয়।</p><a class="link-more" href="https://web.archive.org/web/20260118170916/https://chugc.edu.bd/?p=984" target="_blank" rel="noopener noreferrer">সংরক্ষিত উৎস <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
           <div class="card"><span class="tag">৩ ফেব্রুয়ারি ২০২৬ · পুরোনো প্রকাশনা</span><h3 style="font-size:1.05rem">২০২৫–২৬ শিক্ষাবর্ষের একাদশ শ্রেণির উপবৃত্তি ফরমের উল্লেখ</h3><p>সংরক্ষিত মূল পৃষ্ঠার ডাউনলোড তালিকায় এই তারিখে ফরমের উল্লেখ ছিল। ফরমটি এখনো কার্যকর — এমন দাবি করা হচ্ছে না।</p><a class="link-more" href="https://web.archive.org/web/20260414142643/https://chugc.edu.bd/" target="_blank" rel="noopener noreferrer">সংরক্ষিত উৎস <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
         </div>
+        <div class="card" style="margin-top:16px"><h3>১৪ এপ্রিল ২০২৬-এর মূল পৃষ্ঠায় থাকা অন্যান্য বিজ্ঞপ্তির শিরোনাম</h3><p class="small muted">এই তালিকা সংরক্ষিত মূল পৃষ্ঠা থেকে; প্রকাশের সঠিক তারিখ ও বিস্তারিত যাচাই করা যায়নি। পুরোনো বিজ্ঞপ্তি বর্তমান নির্দেশনা নয়।</p><ul><li>২০২৪ সালের বিএ পাস ২য় বর্ষের পরীক্ষার প্রবেশপত্র ডাউনলোড সংক্রান্ত বিজ্ঞপ্তি</li><li>বাংলা নববর্ষ ১৪৩৩ উপলক্ষ্যে গৃহীত কর্মসূচি</li><li>বার্ষিক ক্রীড়া প্রতিযোগিতার সংশোধিত সময়সূচি</li><li>একাদশ ও দ্বাদশ শ্রেণির ক্লাস রুটিন</li><li>আর্থিকভাবে অসচ্ছল, প্রান্তিক, সুবিধাবঞ্চিত অথচ মেধাবী শিক্ষার্থীর শিক্ষাবৃত্তি তথ্য ছক</li><li>তথ্য প্রদানকারী কর্মকর্তা</li></ul><a href="https://web.archive.org/web/20260414142643/https://chugc.edu.bd/" target="_blank" rel="noopener noreferrer">সংরক্ষিত মূল পৃষ্ঠা দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
         <div id="archive-warning" style="margin-top:20px"><div class="callout callout--danger"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-warning"/></svg><div><strong>উপবৃত্তি বা ভর্তির নামে অপরিচিত ব্যক্তির টাকা দাবি যাচাই করুন।</strong> কলেজের নাম ব্যবহার করে টাকা দাবি করলে সঙ্গে সঙ্গে কলেজ অফিসে জানান; কোনো ব্যক্তিগত নম্বরে টাকা পাঠাবেন না।</div></div></div>
       </div>
       <aside class="stack" style="--stack-gap:14px">
@@ -254,6 +273,7 @@
           <li><a href="/about/history/">ইতিহাস ও ঐতিহ্য</a></li>
           <li><a href="/about/governance/">শিক্ষক পরিষদ</a></li>
           <li><a href="/teachers/">শিক্ষক পরিচিতি</a></li>
+          <li><a href="/gallery/">ফটো ও ভিডিও গ্যালারি</a></li>
         </ul>
       </div>
       <div>

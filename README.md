@@ -31,3 +31,9 @@ Subject scenes are adapted from [numb-netizen/Temp](https://github.com/numb-neti
 `data/recent-sources.json` records the research date, links and verification limits. A newspaper report is explicitly attributed and not presented as board-verified results. Indexed historical notice titles are not treated as current circulars.
 
 The site does not accept or store eShiksa, National University or other credentials. Chapter progress is stored locally in the visitor's browser; the site does not have a feedback backend or analytics. External portal links take users away from the site. The 2027 exam dates and AI-drafted practice questions are unverified and must not be treated as official.
+
+### পুরোনো সাইটের গ্যালারি ও বিজ্ঞপ্তি
+
+`data/archive-gallery.json`-এ কলেজের ১৪ এপ্রিল ২০২৬-এর সংরক্ষিত মূল পৃষ্ঠার ১০টি ছবির URL এবং সংরক্ষিত ভিডিও তালিকার শিরোনাম/YouTube ID রাখা হয়েছে। ভিডিও তালিকার দ্বিতীয় ও তৃতীয় পৃষ্ঠা ১৫ নভেম্বর ২০২৫-এর capture; পুরোনো পৃষ্ঠায় না থাকা তথ্য অনুমান করা হয়নি। Wayback ছবির ফাইল এখানে ডাউনলোড বা দৃশ্যগতভাবে যাচাই করা যায়নি: গ্যালারিতে ব্যবহারকারী চাইলে তবেই সেগুলি আর্কাইভ থেকে লোডের চেষ্টা হয়; মূল উৎসের লিংক ও ব্যর্থতার বার্তা রয়েছে। YouTube লিংক ক্লিক করলে বাইরের সাইট খুলবে, ভিডিওর বর্তমান প্রাপ্যতা নিশ্চিত নয়। ক্যাম্পাসের বিদ্যমান ছবি স্থানীয়। ছবির স্বত্ব মূল অধিকারীদের।
+
+অভিভাবক সমাবেশের বিজ্ঞপ্তি ও ছবি `chugc/Web-Linked-Structure`-এর সংরক্ষিত কপি থেকে নেওয়া; ইভেন্টের ২০২৬ সালের নির্দিষ্ট সময়সূচি ও কলেজ অফিসে নিশ্চিত করার পরামর্শ নোটিশ পৃষ্ঠায় রয়েছে। আর্কাইভের capture date প্রকাশের বা সর্বশেষ হালনাগাদের তারিখ নয়।

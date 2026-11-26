@@ -15,6 +15,7 @@ const pages = [
   { id: 'about', path: '/about/', nav: 'কলেজ পরিচিতি', labelBn: 'কলেজ পরিচিতি', shortBn: 'পরিচিতি', icon: 'info', kicker: 'প্রতিষ্ঠান' },
   { id: 'history', path: '/about/history/', nav: 'কলেজ পরিচিতি', labelBn: 'ইতিহাস ও ঐতিহ্য', shortBn: 'ইতিহাস', icon: 'clock', kicker: 'প্রতিষ্ঠান', parent: 'about' },
   { id: 'campus', path: '/about/campus/', nav: 'কলেজ পরিচিতি', labelBn: 'ক্যাম্পাস ও ডিসিপ্লিন', shortBn: 'ক্যাম্পাস', icon: 'building', kicker: 'প্রতিষ্ঠান', parent: 'about' },
+  { id: 'gallery', path: '/gallery/', nav: 'গ্যালারি', labelBn: 'ফটো ও ভিডিও গ্যালারি', shortBn: 'গ্যালারি', icon: 'grid', kicker: 'প্রতিষ্ঠান' },
   { id: 'governance', path: '/about/governance/', nav: 'কলেজ পরিচিতি', labelBn: 'শিক্ষক পরিষদ', shortBn: 'পরিষদ', icon: 'users', kicker: 'প্রতিষ্ঠান', parent: 'about' },
 
   { id: 'academics', path: '/academics/', nav: 'একাডেমিক', labelBn: 'একাডেমিক কার্যক্রম', shortBn: 'একাডেমিক', icon: 'graduation', kicker: 'একাডেমিক' },
@@ -43,7 +44,7 @@ const pages = [
 ];
 
 // canonical main navigation order
-const NAV_ORDER = ['হোম', 'কলেজ পরিচিতি', 'একাডেমিক', 'রুটিন', 'শিক্ষক', 'ভর্তি', 'শিক্ষার্থী কর্নার', 'নোটিশ', 'যোগাযোগ'];
+const NAV_ORDER = ['হোম', 'কলেজ পরিচিতি', 'একাডেমিক', 'রুটিন', 'শিক্ষক', 'ভর্তি', 'শিক্ষার্থী কর্নার', 'নোটিশ', 'গ্যালারি', 'যোগাযোগ'];
 
 const byId = Object.fromEntries(pages.map((p) => [p.id, p]));
 const byPath = Object.fromEntries(pages.map((p) => [p.path, p]));

@@ -248,3 +248,17 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__media img, .hero__rule i, .pagehead:not(.subject-pagehead)::after { animation: none !important; }
 }
+
+/* Archival media: responsive cards and no automatic third-party requests. */
+.archive-grid, .archive-video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.archive-card { margin: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.archive-card__frame, .archive-card__image { display: block; width: 100%; aspect-ratio: 16 / 10; }
+.archive-card__frame { display: grid; place-items: center; background: var(--paper-alt); color: var(--muted); text-align: center; padding: 12px; }
+.archive-card__frame img { width: 100%; height: 100%; object-fit: contain; }
+.archive-card__image { object-fit: cover; }
+.archive-card__body { padding: 16px; }
+.archive-card__body h3, .archive-video h3 { font-size: 1.02rem; margin: 0 0 8px; }
+.archive-card__body p { font-size: .86rem; margin: 8px 0; }
+.archive-video { display: flex; align-items: flex-start; flex-direction: column; gap: 12px; }
+.archive-video .btn { margin-top: auto; }
+.meeting-notice .factrow { flex-wrap: wrap; }

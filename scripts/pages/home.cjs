@@ -145,6 +145,7 @@ function notices() {
           title: 'সাম্প্রতিক <span style="color:var(--emerald)">আপডেট ও তথ্য</span>',
           action: K.linkMore('/notices/', 'সব নোটিশ'),
         })}
+<div class="card" style="margin-bottom:16px"><span class="tag">সংরক্ষিত বিজ্ঞপ্তি · ১৭ নভেম্বর ২০২৬</span><h3>অভিভাবক সমাবেশ–২০২৬</h3><p>বিজ্ঞান ও ব্যবসায় শিক্ষা: ২৯ নভেম্বর; মানবিক: ৩০ নভেম্বর ২০২৬। সকাল ১১টা, ০২ নং হলরুম। সর্বশেষ তথ্য কলেজ অফিসে নিশ্চিত করুন।</p><a class="link-more" href="/notices/#parents-meeting">সময়সূচি ও মূল বিজ্ঞপ্তি ${icon('arrow')}</a></div>
 ${K.noticeList(data.notices.notices.slice(0, 3))}
         <div class="card" style="margin-top:16px"><h3 style="font-size:1rem">সাম্প্রতিক তথ্যের উৎস</h3><p class="small muted">কলেজ সম্পর্কিত সংবাদ ও সূচিবদ্ধ পুরোনো নোটিশ দেখুন; সংবাদে প্রকাশিত তথ্য বোর্ডের মূল ফলাফলের সঙ্গে যাচাই করা হয়নি।</p><a class="link-more" href="/notices/#recent-sources">সূত্রসহ দেখুন ${icon('arrow')}</a></div>
       </div>
@@ -190,9 +191,9 @@ function principalMessage() {
           <figcaption><b>${escape(p.name)}</b>অধ্যক্ষ, ${escape(C.identity.nameBn)}</figcaption>
         </figure>
         <div>
-          <h2 id="principal-title" style="margin-bottom:16px">“শিক্ষার উদ্দেশ্য কেবল পরীক্ষায় পাস নয় — সঠিক মানুষ হয়ে ওঠা।”</h2>
-          <blockquote>জ্ঞান, দক্ষতা ও মানবিক মূল্যবোধ — এই তিনটি একসঙ্গে গড়ে ওঠে তখনই, যখন শিক্ষার্থী নিজের আগ্রহ নিয়ে শেখে। আমরা চাই প্রতিটি শিক্ষার্থী তার সীমাবদ্ধতা নয়, সম্ভাবনাকে দেখে এগিয়ে যাক।</blockquote>
-          <p class="muted">${escape(C.about.missionBn[2])} এই লক্ষ্যে কলেজের প্রতিটি বিভাগ ও শিক্ষক পাশে আছে। সাইটের এই তথ্যসেবা সেই পথচলাকে সহজ করতে পারে — কিন্তু শ্রেণিকক্ষের সংলাপ, শিক্ষকের নির্দেশনা ও নিজের অধ্যবসায়ের বিকল্প নেই।</p>
+          <h2 id="principal-title" style="margin-bottom:16px">সংরক্ষিত ওয়েবসাইটে অধ্যক্ষের বার্তা</h2>
+          <p>১৪ এপ্রিল ২০২৬-এর সংরক্ষিত মূল পৃষ্ঠায় শিক্ষার্থীদের মেধা, সৃজনশীলতা, নেতৃত্ব, শৃঙ্খলা ও মানবিক মূল্যবোধের বিকাশের কথা তুলে ধরা হয়েছে। এটি সংরক্ষিত বার্তার সারাংশ; বর্তমান পদবি ও বক্তব্য কলেজ অফিসে যাচাই করুন।</p>
+          <p><a href="${escape(C.archive.homepageUrl)}" target="_blank" rel="noopener noreferrer">সংরক্ষিত মূল পৃষ্ঠা ${icon('external')}</a></p>
           <div style="margin-top:12px">${K.linkMore('/teachers/', 'শিক্ষক পরিচিতি')}</div>
         </div>
       </div>

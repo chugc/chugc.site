@@ -24,7 +24,7 @@ function search() {
       <noscript><p class="search-empty">লাইভ অনুসন্ধানের জন্য JavaScript প্রয়োজন। নিচের সাইটম্যাপ থেকে সরাসরি পেজে যান, অথবা প্রতিটি পেজের মেনু ব্যবহার করুন।</p></noscript>
       <div class="section-head" style="margin-top:44px"><p class="kicker">দ্রুত লিংক</p><h2 style="font-size:1.3rem">জনপ্রিয় পেজ</h2></div>
       <div class="mapcols">
-${[['কলেজ পরিচিতি', '/about/'], ['ক্লাস রুটিন', '/routine/'], ['শিক্ষক পরিচিতি', '/teachers/'], ['বিষয় ও অধ্যায়', '/subjects/'], ['ভর্তি তথ্য', '/admission/'], ['HSC ২০২৭ পরীক্ষা', '/exam-2027/'], ['অধ্যায় ট্র্যাকার', '/tracker/'], ['MCQ অনুশীলন', '/practice/'], ['নোটিশ', '/notices/'], ['যোগাযোগ', '/contact/'], ['সাইটম্যাপ', '/sitemap/'], ['মতামত', '/feedback/']].map(([l, h]) => `<a class="chip" href="${h}">${escape(l)}</a>`).join('\n')}
+${[['কলেজ পরিচিতি', '/about/'], ['ক্লাস রুটিন', '/routine/'], ['শিক্ষক পরিচিতি', '/teachers/'], ['বিষয় ও অধ্যায়', '/subjects/'], ['ভর্তি তথ্য', '/admission/'], ['HSC ২০২৭ পরীক্ষা', '/exam-2027/'], ['অধ্যায় ট্র্যাকার', '/tracker/'], ['MCQ অনুশীলন', '/practice/'], ['নোটিশ', '/notices/'], ['গ্যালারি', '/gallery/'], ['যোগাযোগ', '/contact/'], ['সাইটম্যাপ', '/sitemap/'], ['মতামত', '/feedback/']].map(([l, h]) => `<a class="chip" href="${h}">${escape(l)}</a>`).join('\n')}
       </div>
     </div>
   </section>
@@ -118,7 +118,7 @@ function sitemap() {
     { title: 'প্রতিষ্ঠান', items: ['about', 'history', 'campus', 'governance', 'teachers', 'contact', 'colophon'] },
     { title: 'একাডেমিক', items: ['academics', 'departments', 'subjects', 'honours', 'routine'] },
     { title: 'শিক্ষার্থী', items: ['admission', 'study', 'tracker', 'practice', 'exam'] },
-    { title: 'তথ্য ও সেবা', items: ['notices', 'feedback', 'search'] },
+    { title: 'তথ্য ও সেবা', items: ['notices', 'gallery', 'feedback', 'search'] },
   ];
   const main = `  <section class="section section--tight">
     <div class="wrap">

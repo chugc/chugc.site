@@ -230,3 +230,20 @@ test('Cloudflare config serves static pages and enables branch previews', () => 
   assert.deepStrictEqual(config.previews, {});
   assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });
+
+test('archive galleries and parents meeting retain sources and dates', () => {
+  const gallery = require('../data/archive-gallery.json');
+  const html = read(fileFor('/gallery/'));
+  const notice = read(fileFor('/notices/'));
+  assert.strictEqual(gallery.photos.length, 10);
+  assert.strictEqual(gallery.videos.length, 15);
+  assert.strictEqual(new Set(gallery.videos.map((v) => v.id)).size, gallery.videos.length);
+  for (const photo of gallery.photos) assert.ok(html.includes(photo.url), photo.url);
+  for (const video of gallery.videos) assert.ok(html.includes(`youtube.com/watch?v=${video.id}`), video.id);
+  assert.ok(!/<img[^>]+src="https:\/\/(?:web\.archive\.org|.*youtube)/.test(html), 'no automatic third-party media');
+  assert.ok(html.includes('১৫ নভেম্বর ২০২৫') && html.includes('প্রাপ্যতা যাচাই করা যায়নি'));
+  for (const text of ['২০২৬/৬৫', '১৭ নভেম্বর ২০২৬', '২৯ নভেম্বর ২০২৬', '৩০ নভেম্বর ২০২৬', '০২ নং হলরুম']) assert.ok(notice.includes(text), text);
+  assert.ok(notice.includes('/assets/photos/parents-meeting-notice-2026.jpg'));
+  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/photos/parents-meeting-notice-2026.jpg')));
+  assert.ok(read(fileFor('/')).includes('/notices/#parents-meeting'));
+});
