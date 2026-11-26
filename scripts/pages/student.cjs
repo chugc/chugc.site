@@ -75,6 +75,7 @@ ${panels}
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('check')}</span></div><h3>অধ্যায় ট্র্যাকার</h3><p>${bn(totalChapters)}টি অধ্যায়ের মধ্যে কোনটি শেষ — ব্রাউজারে সংরক্ষিত অগ্রগতি দেখুন।</p><div class="card__foot"><a class="link-more" href="/tracker/">ট্র্যাকার খুলুন ${icon('arrow')}</a></div></div>
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('chart')}</span></div><h3>MCQ অনুশীলন</h3><p>ICT ও বাংলা বিষয়ের বহুনির্বাচনি প্রশ্নে নিজেকে যাচাই করুন।</p><div class="card__foot"><a class="link-more" href="/practice/">অনুশীলন শুরু ${icon('arrow')}</a></div></div>
       </div>
+      ${K.chapterCountNote()}
     </div>
   </section>
 `;
@@ -120,8 +121,9 @@ ${s.chapters.map((c) => `              <label class="chapter"><input type="check
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
+        ${K.chapterCountNote()}
         <div class="card" style="margin-bottom:26px" data-overall>
-          <div class="card__head"><h2 style="font-size:1.1rem">সামগ্রিক অগ্রগতি</h2><span class="progress__label" data-overall-label>০ / ${bn(totalChapters)} অধ্যায় · ০%</span></div>
+          <div class="card__head"><h2 style="font-size:1.1rem">সব তালিকার অগ্রগতি</h2><span class="progress__label" data-overall-label>০ / ${bn(totalChapters)} অধ্যায় · ০%</span></div>
           <div class="progress"><span class="progress__track"><span class="progress__bar" data-overall-fill style="width:0%"></span></span></div>
           <div class="badge-row" style="margin-top:14px">
             <button class="btn btn--ghost btn--sm" type="button" data-reset-progress>${icon('close')} সব টিক মুছুন</button>

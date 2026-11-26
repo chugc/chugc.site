@@ -34,6 +34,13 @@ function noticeRow(n) {
 }
 const noticeList = (items) => `    <div class="notice-list">\n${items.map(noticeRow).join('\n')}\n    </div>`;
 
+/* List entries include subject-group items and common subjects; they are not
+   each student's prescribed syllabus or necessarily textbook chapters. */
+function chapterCountNote() {
+  const count = (group) => data.subjects.subjects.filter((s) => s.group === group).reduce((n, s) => n + s.chapters.length, 0);
+  return `<p class="table-note chapter-count-note"><strong>সংখ্যার নোট:</strong> সব ${bn(totalChapters)}টি তালিকা-এন্ট্রির মধ্যে সাধারণ বিষয় ${bn(count('common'))}, বিজ্ঞান ${bn(count('science'))}, মানবিক ${bn(count('humanities'))} ও ব্যবসায় শিক্ষা ${bn(count('commerce'))}। বিভাগকার্ডে শুধু বিভাগীয় বিষয়ের সংখ্যা দেখানো হয়; সাধারণ বিষয় আলাদা। এটি একজন শিক্ষার্থীর সিলেবাস বা যাচাইকৃত পাঠ্য অধ্যায়ের সংখ্যা নয়।</p>`;
+}
+
 /* ---------- department cards ---------- */
 function departmentCards() {
   return `    <div class="dept-grid">
@@ -44,7 +51,7 @@ ${deptOrder.map((d, i) => {
   return `      <a class="dept reveal ${i === 0 ? 'is-in' : ''}" href="/departments/${d.id}/">
         <div class="dept__top">
           <span class="card__icon">${icon(d.icon)}</span>
-          <span class="dept__count">${bn(subs.length)} বিষয় · ${bn(count)} অধ্যায়</span>
+          <span class="dept__count">${bn(subs.length)} বিষয় · ${bn(count)} তালিকা-এন্ট্রি</span>
         </div>
         <h3>${escape(d.nameBn)} বিভাগ</h3>
         <p>${dept ? escape(dept.teachers.length + ' জন শিক্ষক') : ''} · বিষয়, অধ্যায় ও রুটিন দেখুন।</p>
@@ -90,6 +97,7 @@ function teacherCard(t, { principal = false } = {}) {
         <div>
           <div class="teacher__name">${escape(t.name)}</div>
           <div class="teacher__post">${escape(t.post)}</div>
+          <span class="tag tag--warning">পুরোনো তথ্য · যাচাই বাকি</span>
           ${t.tel ? `<a class="teacher__tel" href="tel:${escapeAttr(t.tel)}">${icon('phone')}<span dir="ltr">${escape(t.phone)}</span></a>` : ''}
         </div>
       </div>`;
@@ -150,6 +158,6 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 }
 
 module.exports = {
-  sectionHead, linkMore, statBand, noticeList, departmentCards, subjectDirectory,
+  sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
   quickFacts, callout, teacherCard, classRoutineTable, examTable, examCard, C,
 };
