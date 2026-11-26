@@ -13,7 +13,7 @@ node --test tests/site.test.cjs       # Structural and content checks
 python3 -m http.server 8080 --bind 0.0.0.0 --directory public
 ```
 
-Deploy the contents of `public/` to a static host at the domain root. The site uses root-relative links. Static output is checked in for hosts that do not run a build.
+Deploy the contents of `public/` to a static host at the domain root. The site uses root-relative links. Static output is checked in for hosts that do not run a build. For Cloudflare Workers Builds, `wrangler.jsonc` configures the `main` Worker, the `public/` assets directory, custom 404 pages, and the required Preview configuration. Production deploys use `npx wrangler deploy`; branch previews use `npx wrangler preview`. Changes to page sources should be built and checked in before deployment.
 
 ## Structure
 

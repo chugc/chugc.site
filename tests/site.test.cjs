@@ -220,3 +220,13 @@ test('new information distinguishes source reports and indexed historical notice
   assert.ok(page.includes('২০২৬ সালের পুরোনো বিজ্ঞপ্তি'));
   assert.ok(page.includes('https://amarsokal24.com/'));
 });
+
+test('Cloudflare config serves static pages and enables branch previews', () => {
+  const text = read(path.join(__dirname, '../wrangler.jsonc'));
+  const config = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
+  assert.strictEqual(config.name, 'main');
+  assert.strictEqual(config.assets.directory, './public');
+  assert.strictEqual(config.assets.not_found_handling, '404-page');
+  assert.deepStrictEqual(config.previews, {});
+  assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
+});
