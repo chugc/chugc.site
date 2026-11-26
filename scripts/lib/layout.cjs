@@ -37,7 +37,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="c
 <link rel="preload" href="/assets/fonts/hind-siliguri-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${css('base.css')}
 ${css('pages.css')}
-${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}">` : ''}
+${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}&amp;scene=2">` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n` : ''}<script src="/assets/js/search-index.js?${ASSET_V}" defer></script>
 <script src="/assets/js/site.js?${ASSET_V}" defer></script>
 ${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
