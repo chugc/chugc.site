@@ -5,7 +5,7 @@ const S = require('./structure.cjs');
 
 const C = data.college;
 
-const ASSET_V = 'v=5';
+const ASSET_V = 'v=6';
 const css = (p) => `<link rel="stylesheet" href="/assets/css/${p}?${ASSET_V}">`;
 
 function head({ title, description, page, canonical, ogType = 'website', noindex = false, jsonLd }) {
@@ -37,8 +37,10 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="c
 <link rel="preload" href="/assets/fonts/hind-siliguri-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${css('base.css')}
 ${css('pages.css')}
+${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}">` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n` : ''}<script src="/assets/js/search-index.js?${ASSET_V}" defer></script>
 <script src="/assets/js/site.js?${ASSET_V}" defer></script>
+${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
 </head>
 <body class="page-${page ? page.id.replace(/[^a-z0-9]+/gi, '-') : 'home'}">
 ${sprite()}

@@ -17,6 +17,7 @@ const data = {
   studyRoutines: readJson(path.join(DATA, 'study-routines.json')),
   exams: readJson(path.join(DATA, 'exam-calendar-2027.json')),
   notices: readJson(path.join(DATA, 'notices.json')),
+  recentSources: readJson(path.join(DATA, 'recent-sources.json')),
   ictMcq: readJson(path.join(DATA, 'mcq', 'ict-chapter-mcq.json')),
   banglaMcq: readJson(path.join(DATA, 'mcq', 'bangla-1-mcq.json')),
   topologyMcq: readJson(path.join(DATA, 'mcq', 'ict-topology-cable.json')),

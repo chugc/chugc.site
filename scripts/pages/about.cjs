@@ -232,6 +232,12 @@ function notices() {
       <div>
         <h2 style="margin-bottom:16px">সাইটের আপডেট</h2>
 ${K.noticeList(data.notices.notices)}
+        <h2 id="recent-sources" style="margin:44px 0 12px">সাম্প্রতিক তথ্য ও সূত্র</h2>
+        <p class="small muted">অনুসন্ধানের তারিখ: ${escape(data.recentSources.checkedDateBn)}। ${escape(data.recentSources.caveatBn)}</p>
+        <div class="stack" style="--stack-gap:12px">
+${data.recentSources.reports.map((r) => `          <div class="card"><span class="tag">সংবাদপ্রতিবেদন · ${escape(r.dateBn)}</span><h3 style="font-size:1.05rem">${escape(r.titleBn)}</h3><p>${escape(r.summaryBn)}</p><a class="link-more" href="${escape(r.url)}" target="_blank" rel="noopener noreferrer">${escape(r.publisherBn)}-এর প্রতিবেদন ${icon('external')}</a></div>`).join('\n')}
+          <div class="card"><h3 style="font-size:1.05rem">কলেজের সূচিবদ্ধ পুরোনো নোটিশ</h3><p>অনুসন্ধানে কলেজের নোটিশ তালিকায় নিচের শিরোনাম পাওয়া গেছে। এগুলো ২০২৬ সালের পুরোনো বিজ্ঞপ্তি; বিস্তারিত ও বর্তমান কার্যকারিতা সরাসরি যাচাই করা যায়নি।</p><ul>${data.recentSources.indexedNotices.map((n) => `<li>${escape(n.dateBn)} — ${escape(n.titleBn)}</li>`).join('')}</ul><a class="link-more" href="https://chugc.edu.bd/?page_id=17" target="_blank" rel="noopener noreferrer">কলেজের নোটিশ তালিকা ${icon('external')}</a></div>
+        </div>
         <h2 id="archive" style="margin:44px 0 12px">পুরোনো সাইটের সংরক্ষিত তথ্য</h2>
         <p>${escape(C.identity.nameBn)}-এর পুরোনো অফিসিয়াল সাইট <span style="font-family:var(--font-serif)">chugc.edu.bd</span> ${escape(A.captureDateBn)} তারিখে সংরক্ষণ (archive) করা হয়েছিল। নিচের তথ্যগুলো সেই সংরক্ষিত পৃষ্ঠা থেকে — এগুলো বর্তমান নির্দেশনা নয়।</p>
         <div class="stack" style="--stack-gap:12px">
@@ -352,7 +358,7 @@ function colophon() {
           <h2 style="margin-bottom:10px">যা এই সাইট করে না</h2>
           <ul>
             <li>কোনো পাসওয়ার্ড বা ব্যক্তিগত তথ্য চায় না, সংরক্ষণ করে না।</li>
-            <li>কোনো ট্র্যাকার, বিজ্ঞাপন বা তৃতীয় পক্ষের স্ক্রিপ্ট নেই।</li>
+            <li>কোনো অ্যানালিটিক্স, বিজ্ঞাপন বা বাইরের সার্ভার থেকে লোড করা স্ক্রিপ্ট নেই। বিষয়ভিত্তিক অ্যানিমেশনের কোড স্থানীয়ভাবে সংরক্ষিত।</li>
             <li>অধ্যায় ট্র্যাকিং আপনার ব্রাউজারে (localStorage) থাকে; কুইজের ফলাফল এই সেশনে দেখানো হয় — কোনো সার্ভারে যায় না।</li>
             <li>কোনো সরকারি সনদ, মার্কশিট বা আইনি নথি তৈরি বা যাচাই করে না।</li>
           </ul>
@@ -364,6 +370,7 @@ function colophon() {
         <div>
           <h2 style="margin-bottom:10px">কৃতিত্ব</h2>
           <p>তথ্য ও ধারণা: <strong>${escape(C.credits.requestedBy)}</strong> · ডিজাইন ও পরিচালনা: <strong>${escape(C.credits.builtBy)}</strong></p>
+          <p>বিষয়ভিত্তিক অ্যানিমেশন <a href="https://github.com/numb-netizen/Temp" target="_blank" rel="noopener noreferrer">numb-netizen/Temp</a> থেকে অভিযোজিত; <a href="/assets/vendor/subject-scenes/LICENSE.txt">GNU AGPL v3 লাইসেন্স</a>।</p>
           <p class="tiny muted">ফটোগ্রাফির অধিকার মূল স্বত্বাধিকারীর; কোনো উন্মুক্ত লাইসেন্স বা কলেজের অনুমোদন দাবি করা হচ্ছে না।</p>
         </div>
       </div>

@@ -1,0 +1,15 @@
+Subject scene animations
+
+Upstream: https://github.com/numb-netizen/Temp
+Revision: 5498a64cd68a78492ed91ff7de718111f954531d
+Upstream source files:
+https://github.com/numb-netizen/Temp/blob/5498a64cd68a78492ed91ff7de718111f954531d/site/assets/subject-scene.js
+https://github.com/numb-netizen/Temp/blob/5498a64cd68a78492ed91ff7de718111f954531d/site/assets/subject-scene.css
+
+License: GNU Affero General Public License, version 3. See LICENSE.txt.
+The JavaScript has been modified to attach the scenes to this site's subject
+headers and provide a pause control. The original CSS is included unmodified.
+The placement adapter is /assets/css/subject-scenes-adapter.css. All are
+served in source form alongside this notice. The site's build source is at
+https://github.com/chugc/chugc.site/ (availability depends on the repository's
+visibility settings).

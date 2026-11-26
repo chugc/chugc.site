@@ -24,4 +24,10 @@ Deploy the contents of `public/` to a static host at the domain root. The site u
 
 For optional mobile browser regression tests, make `playwright-core` available via `NODE_PATH`, start the local server, and run `MOBILE_TEST_URL=http://127.0.0.1:8080 CHROMIUM_PATH=/path/to/chromium node --test tests/mobile.test.cjs`. The test checks mobile and tablet widths and common controls; it skips when the browser or configuration is not supplied.
 
+## Subject animations and sources
+
+Subject scenes are adapted from [numb-netizen/Temp](https://github.com/numb-netizen/Temp) at revision `5498a64cd68a78492ed91ff7de718111f954531d`. The imported scene files are licensed under GNU AGPL v3; their unminified source, adaptation notice and license are in `public/assets/vendor/subject-scenes/`. Placement changes are in `public/assets/css/subject-scenes-adapter.css`. The animation pauses when reduced motion is requested and can also be stopped with its control.
+
+`data/recent-sources.json` records the research date, links and verification limits. A newspaper report is explicitly attributed and not presented as board-verified results. Indexed historical notice titles are not treated as current circulars.
+
 The site does not accept or store eShiksa, National University or other credentials. Chapter progress is stored locally in the visitor's browser; the site does not have a feedback backend or analytics. External portal links take users away from the site. The 2027 exam dates and AI-drafted practice questions are unverified and must not be treated as official.
