@@ -86,7 +86,22 @@ jobs:
       - name: Runtime sandbox smoke test
         if: runner.os == 'Linux'
         run: xvfb-run -a env CHUGC_SMOKE=1 ./node_modules/.bin/electron . --no-sandbox
-      - run: npm run ${{ matrix.build }}
+      - name: Build Windows packages
+        if: runner.os == 'Windows'
+        run: npm run ${{ matrix.build }}
+      - name: Build Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -o pipefail
+          set +e
+          npm run dist:linux 2>&1 | tee "$RUNNER_TEMP/desktop-build.log"
+          result=${PIPESTATUS[0]}
+          set -e
+          if [ "$result" -ne 0 ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < <(tail -25 "$RUNNER_TEMP/desktop-build.log" | cut -c1-800)
+            exit "$result"
+          fi
       - name: Verify Debian, Fedora and portable Linux packages
         if: runner.os == 'Linux'
         shell: bash
