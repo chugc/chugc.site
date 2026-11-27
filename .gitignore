@@ -3,3 +3,9 @@ dist/
 .DS_Store
 *.log
 .arena/
+# Android signing material must never be committed.
+*.jks
+*.keystore
+*.p12
+*.pfx
+__pycache__/
