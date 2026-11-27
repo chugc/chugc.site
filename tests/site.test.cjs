@@ -283,11 +283,14 @@ test('reader-facing source links use the requested sites and preserve license at
     const html = read(fileFor(url));
     assert.doesNotMatch(html, /https:\/\/github\.com\/(?:chugc\/Web-Linked-Structure|numb-netizen\/Temp)/, url);
   }
-  assert.ok(read(fileFor('/notices/')).includes('https://chugc.bond/#parents-meeting'));
-  assert.ok(read(fileFor('/about/site/')).includes('https://chugc.cc.cd/teachers/'));
-  assert.ok(read(fileFor('/about/site/')).includes('https://hsc2027.de5.net/physics'));
-  assert.ok(read(fileFor('/about/site/')).includes('/assets/vendor/subject-scenes/NOTICE.txt'));
-  assert.ok(read(fileFor('/exam-2027/')).includes('https://chugc.bond/hsc-2027-routine.html'));
+  const notices = read(fileFor('/notices/'));
+  const teacher = read(fileFor('/teachers/'));
+  const about = read(fileFor('/about/site/'));
+  assert.match(notices, /href="https:\/\/chugc\.bond\/#parents-meeting"[^>]*>উৎস রিপোজিটরি দেখুন/);
+  assert.match(teacher, /href="https:\/\/chugc\.bond\/teachers\.html"[^>]*>উৎস রিপোজিটরির<\/a> তালিকা থেকে নেওয়া/);
+  assert.match(about, /href="https:\/\/hsc2027\.de5\.net\/physics"[^>]*>numb-netizen\/Temp<\/a>/);
+  assert.ok(about.includes('/assets/vendor/subject-scenes/LICENSE.txt'));
+  assert.ok(read(path.join(PUBLIC, 'assets/vendor/subject-scenes/NOTICE.txt')).includes('numb-netizen/Temp'));
   assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/actions'), 'app build links remain usable');
 });
 

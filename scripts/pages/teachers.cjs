@@ -29,7 +29,7 @@ ${d.teachers.map((t) => K.teacherCard(t)).join('\n')}
   })}
   <section class="section">
     <div class="wrap">
-      <p class="small muted">শিক্ষক ও পরিষদের তথ্য <a href="https://chugc.bond/teachers.html" target="_blank" rel="noopener noreferrer">chugc.bond-এর শিক্ষক পরিচিতি</a> থেকে নেওয়া। পদবি ও যোগাযোগ সময়ের সঙ্গে পরিবর্তিত হতে পারে।</p>
+      <p class="small muted">শিক্ষক ও পরিষদের তথ্য <a href="https://chugc.bond/teachers.html" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরির</a> তালিকা থেকে নেওয়া। পদবি ও যোগাযোগ সময়ের সঙ্গে পরিবর্তিত হতে পারে।</p>
       <div style="margin-bottom:30px">
         <p class="kicker">অধ্যক্ষ</p>
         <div class="teacher-grid" style="margin-top:12px">
