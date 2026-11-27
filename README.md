@@ -2,6 +2,10 @@
 
 A Bengali-first, institution-focused static site with a linked academic and student-resource layer. It is an **unofficial** information site, not a college or government service. Content was consolidated from the [Web-Linked-Structure repository](https://github.com/chugc/Web-Linked-Structure); historical information and draft material are labelled on the site. Verify current notices, personnel, admission requirements and routines with the college and relevant education board.
 
+## Copyright and third-party licenses
+
+See [COPYRIGHT.md](COPYRIGHT.md) for the rights-reservation notice and its scope. Previously granted AGPL rights in the subject scenes remain in effect, and bundled fonts and other third-party materials retain their own licenses and owners' rights. This is an unofficial site; the notice does not imply institutional endorsement.
+
 ## Build and test
 
 Node.js 18 or newer is required. No npm packages or external build service are needed.
