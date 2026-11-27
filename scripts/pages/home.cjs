@@ -271,7 +271,7 @@ ${C.portals.map((p) => `        <div class="card card--hover">
           </div>
           <h3>${escape(p.titleBn)}</h3>
           <p class="tiny" style="font-family:var(--font-serif);letter-spacing:.03em;color:var(--gold)">${escape(p.domain)}</p>
-          <p>${escape(p.noteBn)}</p>
+          <p>${escape(p.noteBn)}</p>${p.id === 'main-site' ? `\n          ${K.domainStatus()}` : ''}
           <div class="card__foot"><a class="link-more" href="${escape(p.url)}" target="_blank" rel="noopener noreferrer">খুলুন ${icon('external')}</a></div>
         </div>`).join('\n')}
       </div>

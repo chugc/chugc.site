@@ -332,3 +332,33 @@ test('installable app links, icons and offline protections are present', () => {
   assert.match(worker, /data-offline-copy/);
   for (const file of pages) assert.ok(read(file).includes('id="offline-banner" hidden'), `${rel(file)} offline status`);
 });
+
+test('direct college-domain links carry the reported status and renewal appeal', () => {
+  const direct = [];
+  for (const f of pages) {
+    const html = read(f);
+    for (const match of html.matchAll(/href="(https?:\/\/chugc\.edu\.bd(?:[/?#][^"]*)?)"/gi)) {
+      direct.push(rel(f));
+      const context = html.slice(Math.max(0, match.index - 700), match.index + match[0].length + 700);
+      assert.match(context, /class="small muted domain-status"/, `${rel(f)}: status near ${match[1]}`);
+      assert.ok(context.includes(data.domainStatus.statusAsReported), `${rel(f)}: reported status`);
+      assert.ok(context.includes('ব্যবহারকারীর নিজস্ব যাচাই'), `${rel(f)}: source attribution`);
+      assert.ok(context.includes('href="/domain-renewal/"'), `${rel(f)}: appeal link`);
+    }
+  }
+  assert.deepStrictEqual(direct.sort(), ['exam-2027/index.html', 'index.html', 'notices/index.html']);
+  const appeal = read(fileFor('/domain-renewal/'));
+  for (const text of [data.domainStatus.statusAsReported, data.domainStatus.validTillDisplayed, data.domainStatus.registrantAsDisplayed, 'যাচাইয়ের নির্দিষ্ট তারিখ জানানো হয়নি', 'অবস্থা পরিবর্তিত হতে পারে', 'আনুষ্ঠানিক নোটিশ নয়', 'Not Available', 'নবায়ন', 'পুনরায় চালু']) assert.ok(appeal.includes(text), text);
+  assert.ok(appeal.includes(`href="${data.domainStatus.lookupUrl}"`));
+  assert.ok(read(path.join(PUBLIC, 'sitemap.xml')).includes('/domain-renewal/'));
+  assert.ok(read(path.join(PUBLIC, 'assets/js/search-index.js')).includes('/domain-renewal/'));
+});
+
+test('the supplied BTCL screenshot is not included in public files', () => {
+  const crypto = require('node:crypto');
+  const screenshotHash = '73bd5d7800d0538b8f9e67ec0b19acfa2cbcbe4cbe5a29ec3828a0909619f1cd';
+  for (const f of files) {
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+    assert.notStrictEqual(hash, screenshotHash, `${rel(f)} must not include the supplied screenshot`);
+  }
+});

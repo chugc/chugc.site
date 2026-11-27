@@ -125,13 +125,33 @@ function app() {
   return L.document({ page, title: 'অ্যাপ ও ইনস্টল', description: 'চুনারুঘাট সরকারি কলেজের তথ্যসাইট অ্যাপের মতো ইনস্টল, অফলাইনে ব্যবহার এবং Android ও ডেস্কটপ build সম্পর্কে তথ্য।', main });
 }
 
+function domainRenewal() {
+  const page = S.byId['domain-renewal'];
+  const status = data.domainStatus;
+  const main = `${L.pageHero({ page, title: 'কলেজের ডোমেইন <span style="color:var(--emerald)">নবায়নের দাবি</span>', lede: 'চুনারুঘাট সরকারি কলেজের মূল ডোমেইন নবায়ন ও ওয়েবসাইট পুনরায় চালুর জন্য কলেজ কর্তৃপক্ষের কাছে অনানুষ্ঠানিক আবেদন।' })}
+  <section class="section"><div class="wrap-narrow stack" style="--stack-gap:20px">
+    <div class="card"><p class="kicker">ডোমেইনের অবস্থা</p><h2 style="margin:10px 0">${escape(status.domain)}</h2>
+      <p>ব্যবহারকারীর সরবরাহ করা BTCL যাচাই অনুযায়ী ডোমেইনটির অবস্থা <strong>“${escape(status.statusAsReported)}”</strong> দেখানো হয়েছে। নিবন্ধকের নাম দেখানো হয়েছে <strong>${escape(status.registrantAsDisplayed)}</strong> এবং মেয়াদ দেখানো হয়েছে <strong>${escape(status.validTillDisplayed)}</strong> পর্যন্ত।</p>
+      <p>যাচাইয়ের নির্দিষ্ট তারিখ জানানো হয়নি। এই তথ্য স্বাধীনভাবে বা স্বয়ংক্রিয়ভাবে যাচাই করা হয়নি এবং অবস্থা পরিবর্তিত হতে পারে। BTCL-এ দেখানো “Not Available” বার্তাকে ডোমেইন নিবন্ধনের জন্য খালি আছে বলে বোঝায় না।</p>
+      <a class="link-more" href="${escape(status.lookupUrl)}" target="_blank" rel="noopener noreferrer">BTCL-এ যাচাই করুন ${icon('external')}</a>
+    </div>
+    <div class="card"><p class="kicker">কর্তৃপক্ষের প্রতি আবেদন</p><h2 style="margin:10px 0">নবায়ন ও পুনরায় চালুর অনুরোধ</h2>
+      <p>কলেজের গুরুত্বপূর্ণ নোটিশ, একাডেমিক তথ্য ও যোগাযোগের জন্য মূল ওয়েবসাইট সহজলভ্য থাকা জরুরি। তাই চুনারুঘাট সরকারি কলেজ কর্তৃপক্ষের কাছে অনুরোধ, ডোমেইনের বর্তমান অবস্থা যাচাই করে প্রয়োজনীয় নবায়নের ব্যবস্থা করুন এবং মূল ওয়েবসাইট পুনরায় চালু করুন।</p>
+      <p>সম্ভব হলে শিক্ষার্থী, অভিভাবক ও সংশ্লিষ্টদের জন্য অগ্রগতি এবং চালু হওয়ার পর নির্ভরযোগ্য ঠিকানাটি জানানো হোক।</p>
+      <p class="small muted">এটি এই অনানুষ্ঠানিক তথ্যসাইটের একটি আবেদন; এটি কলেজের আনুষ্ঠানিক নোটিশ নয়।</p>
+      <a class="btn btn--ghost" href="/contact/">কলেজের যোগাযোগ তথ্য ${icon('arrow')}</a>
+    </div>
+  </div></section>`;
+  return L.document({ page, title: 'ডোমেইন নবায়নের দাবি', description: 'চুনারুঘাট সরকারি কলেজের মূল ডোমেইন নবায়ন ও ওয়েবসাইট পুনরায় চালুর অনানুষ্ঠানিক আবেদন।', main });
+}
+
 function sitemap() {
   const page = { id: 'sitemap', path: '/sitemap/', labelBn: 'সাইটম্যাপ', icon: 'grid' };
   const groups = [
     { title: 'প্রতিষ্ঠান', items: ['about', 'history', 'campus', 'governance', 'teachers', 'contact', 'colophon'] },
     { title: 'একাডেমিক', items: ['academics', 'departments', 'subjects', 'honours', 'routine'] },
     { title: 'শিক্ষার্থী', items: ['admission', 'study', 'tracker', 'practice', 'exam'] },
-    { title: 'তথ্য ও সেবা', items: ['notices', 'gallery', 'app', 'feedback', 'search'] },
+    { title: 'তথ্য ও সেবা', items: ['notices', 'domain-renewal', 'gallery', 'app', 'feedback', 'search'] },
   ];
   const main = `  <section class="section section--tight">
     <div class="wrap">
@@ -158,4 +178,4 @@ const routes = () => [
   { path: '/sitemap/', html: sitemap() },
 ];
 
-module.exports = { search, notfound, feedback, sitemap, app, routes };
+module.exports = { search, notfound, feedback, sitemap, app, domainRenewal, routes };

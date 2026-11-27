@@ -47,6 +47,7 @@ function pick(id) {
     campus: () => pageBuilders.about.campus(),
     governance: () => pageBuilders.about.governance(),
     notices: () => pageBuilders.about.notices(),
+    'domain-renewal': () => pageBuilders.misc.domainRenewal(),
     gallery: () => pageBuilders.about.gallery(),
     app: () => pageBuilders.misc.app(),
     contact: () => pageBuilders.about.contact(),

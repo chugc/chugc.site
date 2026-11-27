@@ -35,6 +35,7 @@ const pages = [
   { id: 'exam', path: '/exam-2027/', nav: 'শিক্ষার্থী কর্নার', labelBn: 'HSC ২০২৭ পরীক্ষা', shortBn: 'পরীক্ষা ২০২৭', icon: 'calendar', kicker: 'শিক্ষার্থী', parent: 'study' },
 
   { id: 'notices', path: '/notices/', nav: 'নোটিশ', labelBn: 'নোটিশ ও আর্কাইভ', shortBn: 'নোটিশ', icon: 'file', kicker: 'তথ্য' },
+  { id: 'domain-renewal', path: '/domain-renewal/', nav: 'নোটিশ', labelBn: 'ডোমেইন নবায়নের দাবি', shortBn: 'ডোমেইন নবায়ন', icon: 'globe', kicker: 'সচেতনতা', parent: 'notices' },
   { id: 'app', path: '/app/', nav: 'অ্যাপ', labelBn: 'অ্যাপ ও ইনস্টল', shortBn: 'অ্যাপ', icon: 'grid', kicker: 'অ্যাপ' },
   { id: 'contact', path: '/contact/', nav: 'যোগাযোগ', labelBn: 'যোগাযোগ', shortBn: 'যোগাযোগ', icon: 'message', kicker: 'তথ্য' },
 
