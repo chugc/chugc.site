@@ -3,6 +3,7 @@
   "version": "0.1.0-beta.1",
   "private": true,
   "description": "Unofficial Chunarughat Government College information app",
+  "homepage": "https://main.chugc.workers.dev/",
   "author": "CHUGC site contributors",
   "main": "main.cjs",
   "scripts": {
