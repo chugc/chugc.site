@@ -90,6 +90,12 @@ const quickFacts = () => `      <div class="factrow"><span>প্রতিষ্
 const callout = (text, { tone = '', title = '', ic = 'info' } = {}) =>
   `<div class="callout${tone ? ' callout--' + tone : ''}">${icon(ic)}<div>${title ? `<strong>${escape(title)}</strong>` : ''}${text}</div></div>`;
 
+/* Reported domain registration status; this is not a live uptime check. */
+function domainStatus() {
+  const status = data.domainStatus;
+  return `<p class="small muted domain-status">${escape(status.reportSourceBn)}: ডোমেইন “${escape(status.statusAsReported)}”; মেয়াদ দেখানো হয়েছে ${escape(status.validTillDisplayed)} পর্যন্ত। এটি স্বয়ংক্রিয় বা বর্তমান অবস্থার নিশ্চয়তা নয়। <a href="/domain-renewal/">নবায়নের দাবি ও বিস্তারিত</a>।</p>`;
+}
+
 /* ---------- teacher card ---------- */
 function teacherCard(t, { principal = false } = {}) {
   return `      <div class="teacher${principal ? ' teacher--principal' : ''}">
@@ -158,5 +164,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, teacherCard, classRoutineTable, examTable, examCard, C,
+  quickFacts, callout, domainStatus, teacherCard, classRoutineTable, examTable, examCard, C,
 };

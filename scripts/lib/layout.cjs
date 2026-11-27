@@ -181,6 +181,7 @@ function footer() {
           <li><a href="/about/governance/">শিক্ষক পরিষদ</a></li>
           <li><a href="/teachers/">শিক্ষক পরিচিতি</a></li>
           <li><a href="/gallery/">ফটো ও ভিডিও গ্যালারি</a></li>
+          <li><a href="/domain-renewal/">ডোমেইন নবায়নের দাবি</a></li>
           <li><a href="/app/">অ্যাপ ও ইনস্টল</a></li>
         </ul>
       </div>
