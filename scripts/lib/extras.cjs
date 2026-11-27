@@ -18,6 +18,8 @@ const MANIFEST = {
   background_color: '#fbfaf6',
   theme_color: '#0d3d2f',
   icons: [
+    { src: '/assets/icons/app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/assets/icons/app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: '/assets/icons/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
   ],
 };

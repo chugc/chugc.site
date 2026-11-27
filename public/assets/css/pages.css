@@ -271,3 +271,6 @@
 :root[data-theme="dark"] .status-notice { background: #251d10; border-color: #8a5a12; }
 .chapter-count-note { max-width: 90ch; margin: 16px 0 20px; }
 .teacher__post + .tag { display: inline-block; margin-top: 5px; }
+
+#offline-banner { padding: 12px max(18px, calc((100% - 1240px) / 2)); background: #fff0ce; color: #553807; font-size: .88rem; font-weight: 600; }
+:root[data-theme="dark"] #offline-banner { background: #38290e; color: #ffe4a8; }

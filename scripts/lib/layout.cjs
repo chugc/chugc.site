@@ -5,7 +5,7 @@ const S = require('./structure.cjs');
 
 const C = data.college;
 
-const ASSET_V = 'v=9';
+const ASSET_V = 'v=10';
 const css = (p) => `<link rel="stylesheet" href="/assets/css/${p}?${ASSET_V}">`;
 
 function head({ title, description, page, canonical, ogType = 'website', noindex = false, jsonLd }) {
@@ -32,7 +32,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="c
 <meta property="og:locale" content="bn_BD">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/icons/app-192.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/hind-siliguri-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${css('base.css')}
@@ -40,10 +40,12 @@ ${css('pages.css')}
 ${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}&amp;scene=2">` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n` : ''}<script src="/assets/js/search-index.js?${ASSET_V}" defer></script>
 <script src="/assets/js/site.js?${ASSET_V}" defer></script>
+<script src="/assets/js/app.js?${ASSET_V}" defer></script>
 ${page && page.id === 'gallery' ? `<script src="/assets/js/archive-gallery.js?${ASSET_V}" defer></script>` : ''}
 ${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
 </head>
 <body class="page-${page ? page.id.replace(/[^a-z0-9]+/gi, '-') : 'home'}">
+<div id="offline-banner" hidden role="status">অফলাইন কপি দেখানো হচ্ছে — নোটিশ, শিক্ষক, ভর্তি ও রুটিন পুরোনো হতে পারে। ইন্টারনেট চালু করে পেজটি রিফ্রেশ করুন।</div>
 ${sprite()}
 <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>`;
 }
@@ -179,6 +181,7 @@ function footer() {
           <li><a href="/about/governance/">শিক্ষক পরিষদ</a></li>
           <li><a href="/teachers/">শিক্ষক পরিচিতি</a></li>
           <li><a href="/gallery/">ফটো ও ভিডিও গ্যালারি</a></li>
+          <li><a href="/app/">অ্যাপ ও ইনস্টল</a></li>
         </ul>
       </div>
       <div>

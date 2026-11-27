@@ -24,7 +24,7 @@ function search() {
       <noscript><p class="search-empty">লাইভ অনুসন্ধানের জন্য JavaScript প্রয়োজন। নিচের সাইটম্যাপ থেকে সরাসরি পেজে যান, অথবা প্রতিটি পেজের মেনু ব্যবহার করুন।</p></noscript>
       <div class="section-head" style="margin-top:44px"><p class="kicker">দ্রুত লিংক</p><h2 style="font-size:1.3rem">জনপ্রিয় পেজ</h2></div>
       <div class="mapcols">
-${[['কলেজ পরিচিতি', '/about/'], ['ক্লাস রুটিন', '/routine/'], ['শিক্ষক পরিচিতি', '/teachers/'], ['বিষয় ও অধ্যায়', '/subjects/'], ['ভর্তি তথ্য', '/admission/'], ['HSC ২০২৭ পরীক্ষা', '/exam-2027/'], ['অধ্যায় ট্র্যাকার', '/tracker/'], ['MCQ অনুশীলন', '/practice/'], ['নোটিশ', '/notices/'], ['গ্যালারি', '/gallery/'], ['যোগাযোগ', '/contact/'], ['সাইটম্যাপ', '/sitemap/'], ['মতামত', '/feedback/']].map(([l, h]) => `<a class="chip" href="${h}">${escape(l)}</a>`).join('\n')}
+${[['কলেজ পরিচিতি', '/about/'], ['ক্লাস রুটিন', '/routine/'], ['শিক্ষক পরিচিতি', '/teachers/'], ['বিষয় ও অধ্যায়', '/subjects/'], ['ভর্তি তথ্য', '/admission/'], ['HSC ২০২৭ পরীক্ষা', '/exam-2027/'], ['অধ্যায় ট্র্যাকার', '/tracker/'], ['MCQ অনুশীলন', '/practice/'], ['নোটিশ', '/notices/'], ['গ্যালারি', '/gallery/'], ['অ্যাপ', '/app/'], ['যোগাযোগ', '/contact/'], ['সাইটম্যাপ', '/sitemap/'], ['মতামত', '/feedback/']].map(([l, h]) => `<a class="chip" href="${h}">${escape(l)}</a>`).join('\n')}
       </div>
     </div>
   </section>
@@ -112,13 +112,26 @@ function feedback() {
   });
 }
 
+function app() {
+  const page = S.byId.app;
+  const main = `${L.pageHero({ page, title: 'অ্যাপ ও <span style="color:var(--emerald)">ইনস্টল</span>', lede: 'চুনারুঘাট সরকারি কলেজের অনানুষ্ঠানিক তথ্যসাইট ফোন বা কম্পিউটারে অ্যাপের মতো ব্যবহার করুন।' })}
+  <section class="section"><div class="wrap">
+    <div class="card"><p class="kicker">ইনস্টলযোগ্য ওয়েব অ্যাপ</p><h2 style="margin:10px 0">এই সাইট ইনস্টল করুন</h2><p>প্রথমবার ইন্টারনেট দিয়ে সাইট খুলুন। Chrome বা Edge-এ মেনু থেকে <strong>Install app / অ্যাপ ইনস্টল</strong> বা <strong>Add to Home screen</strong> বেছে নিন। iPhone বা iPad-এ Safari-এর Share মেনুতে <strong>Add to Home Screen</strong> চাপুন। ব্রাউজার ও ডিভাইসভেদে অপশন ভিন্ন হতে পারে।</p><button class="btn" id="install-app" type="button" hidden>অ্যাপ ইনস্টল করুন</button><p class="small muted">বোতাম না দেখালে ব্রাউজারের মেনু ব্যবহার করুন। HTTPS ও সমর্থিত ব্রাউজার প্রয়োজন।</p></div>
+    <div class="grid grid-2" style="margin-top:20px"><div class="card"><p class="kicker">Android</p><h3>Android অ্যাপ</h3><p>Android WebView অ্যাপের সোর্স ও পরীক্ষামূলক build ব্যবস্থা রিপোজিটরিতে রয়েছে। প্রস্তুত APK-এর উপস্থিতি build-এর ওপর নির্ভর করে; debug APK স্থায়ী স্বাক্ষরযুক্ত release নয়।</p><a class="link-more" href="https://github.com/chugc/chugc.site/actions" target="_blank" rel="noopener noreferrer">বিল্ড ও আর্টিফ্যাক্ট দেখুন ${icon('external')}</a></div>
+    <div class="card"><p class="kicker">Windows ও Linux</p><h3>ডেস্কটপ অ্যাপ</h3><p>ডেস্কটপ অ্যাপের সোর্স ও পরীক্ষামূলক build ব্যবস্থা রিপোজিটরিতে রয়েছে। build সফল হলে GitHub Actions-এ আর্টিফ্যাক্ট দেখা যাবে; ডাউনলোডে GitHub লগইন লাগতে পারে।</p><a class="link-more" href="https://github.com/chugc/chugc.site/actions" target="_blank" rel="noopener noreferrer">বিল্ড ও আর্টিফ্যাক্ট দেখুন ${icon('external')}</a></div></div>
+    <div style="margin-top:24px">${K.callout('প্রথমবার অনলাইনে খোলার পর ব্রাউজারে সংরক্ষিত মূল পেজগুলো অফলাইনে পাওয়া যেতে পারে। অফলাইনের নোটিশ, ভর্তি, শিক্ষক ও রুটিন পুরোনো হতে পারে। YouTube, বাইরের ছবি ও পোর্টালে ইন্টারনেট লাগে। ব্রাউজারের ডেটা মুছলে অফলাইন কপি ও স্থানীয় ট্র্যাকারের অগ্রগতি মুছে যেতে পারে।', { title: 'অফলাইন ও গোপনীয়তা', tone: 'warn', ic: 'info' })}</div>
+    <p class="small muted" style="margin-top:18px">ওয়েব অ্যাপ, Android ও ডেস্কটপের স্থানীয় ডেটা আলাদা থাকে; একটির ট্র্যাকার অন্যটিতে স্বয়ংক্রিয়ভাবে যায় না। এই অ্যাপ কলেজের আনুষ্ঠানিক অ্যাপ নয়।</p>
+  </div></section>`;
+  return L.document({ page, title: 'অ্যাপ ও ইনস্টল', description: 'চুনারুঘাট সরকারি কলেজের তথ্যসাইট অ্যাপের মতো ইনস্টল, অফলাইনে ব্যবহার এবং Android ও ডেস্কটপ build সম্পর্কে তথ্য।', main });
+}
+
 function sitemap() {
   const page = { id: 'sitemap', path: '/sitemap/', labelBn: 'সাইটম্যাপ', icon: 'grid' };
   const groups = [
     { title: 'প্রতিষ্ঠান', items: ['about', 'history', 'campus', 'governance', 'teachers', 'contact', 'colophon'] },
     { title: 'একাডেমিক', items: ['academics', 'departments', 'subjects', 'honours', 'routine'] },
     { title: 'শিক্ষার্থী', items: ['admission', 'study', 'tracker', 'practice', 'exam'] },
-    { title: 'তথ্য ও সেবা', items: ['notices', 'gallery', 'feedback', 'search'] },
+    { title: 'তথ্য ও সেবা', items: ['notices', 'gallery', 'app', 'feedback', 'search'] },
   ];
   const main = `  <section class="section section--tight">
     <div class="wrap">
@@ -145,4 +158,4 @@ const routes = () => [
   { path: '/sitemap/', html: sitemap() },
 ];
 
-module.exports = { search, notfound, feedback, sitemap, routes };
+module.exports = { search, notfound, feedback, sitemap, app, routes };

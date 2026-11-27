@@ -48,6 +48,7 @@ function pick(id) {
     governance: () => pageBuilders.about.governance(),
     notices: () => pageBuilders.about.notices(),
     gallery: () => pageBuilders.about.gallery(),
+    app: () => pageBuilders.misc.app(),
     contact: () => pageBuilders.about.contact(),
     colophon: () => pageBuilders.about.colophon(),
     feedback: () => pageBuilders.misc.feedback(),
@@ -103,6 +104,8 @@ function main() {
     fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), require('./lib/extras.cjs').sitemap(list.map((r) => r.path)));
     fs.writeFileSync(path.join(PUBLIC, 'robots.txt'), require('./lib/extras.cjs').robots());
   }
+
+  require('./lib/pwa.cjs').writeOrCheck(check);
 
   if (check && stale) { console.error(`\n${stale} page(s) out of date. Run: node scripts/build.cjs`); process.exit(1); }
   if (stale) return;
