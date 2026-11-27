@@ -4,7 +4,7 @@ A Bengali-first, institution-focused static site with a linked academic and stud
 
 ## Copyright and third-party licenses
 
-See [COPYRIGHT.md](COPYRIGHT.md) for the rights-reservation notice and its scope. Previously granted AGPL rights in the subject scenes remain in effect, and bundled fonts and other third-party materials retain their own licenses and owners' rights. This is an unofficial site; the notice does not imply institutional endorsement.
+See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md) for the rights-reservation notice and its scope. Previously granted AGPL rights in the subject scenes remain in effect, and bundled fonts and other third-party materials retain their own licenses and owners' rights. This is an unofficial site; the notice does not imply institutional endorsement.
 
 ## Build and test
 
