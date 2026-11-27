@@ -263,17 +263,17 @@ function notices() {
     <div class="wrap grid grid-sidebar">
       <div>
         <section class="card meeting-notice" id="parents-meeting" aria-labelledby="meeting-title">
-          <p class="kicker">রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি · নং ২০২৬/৬৫ · ১৭ নভেম্বর ২০২৬</p>
+          <p class="kicker">সংরক্ষিত বিজ্ঞপ্তি · নং ২০২৬/৬৫ · ১৭ নভেম্বর ২০২৬</p>
           <h2 id="meeting-title" style="margin:10px 0 12px">অভিভাবক সমাবেশ–২০২৬</h2>
-          <p>উৎস রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি অনুযায়ী সমাবেশের সময়সূচি:</p>
+          <p>উৎস সাইটে সংরক্ষিত বিজ্ঞপ্তি অনুযায়ী সমাবেশের সময়সূচি:</p>
           <div class="stack" style="--stack-gap:10px;margin:16px 0">
             <div class="factrow"><span>বিজ্ঞান ও ব্যবসায় শিক্ষা</span><b>২৯ নভেম্বর ২০২৬, রবিবার</b></div>
             <div class="factrow"><span>মানবিক</span><b>৩০ নভেম্বর ২০২৬, সোমবার</b></div>
           </div>
           <p><strong>সময়:</strong> সকাল ১১টা · <strong>স্থান:</strong> ০২ নং হলরুম</p>
           <p class="small muted">এটি সংরক্ষিত সময়সূচি, বর্তমান বা সংশোধিত নির্দেশনা হিসেবে ধরে নেবেন না। উপস্থিতির আগে কলেজ অফিসে নিশ্চিত করুন।</p>
-          <figure class="photoband"><a href="/assets/photos/parents-meeting-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/parents-meeting-notice-2026.jpg" width="1376" height="768" loading="lazy" alt="বিজ্ঞপ্তি নং ২০২৬/৬৫, অভিভাবক সমাবেশ ২০২৬-এর সময়সূচি"></a><figcaption>রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
-          <p class="small" style="margin-top:12px"><a href="https://github.com/chugc/Web-Linked-Structure/blob/578bfd188e74508fc4e39f805d4374769f4ec7b5/site/index.html" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন ${icon('external')}</a></p>
+          <figure class="photoband"><a href="/assets/photos/parents-meeting-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/parents-meeting-notice-2026.jpg" width="1376" height="768" loading="lazy" alt="বিজ্ঞপ্তি নং ২০২৬/৬৫, অভিভাবক সমাবেশ ২০২৬-এর সময়সূচি"></a><figcaption>সংরক্ষিত বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
+          <p class="small" style="margin-top:12px"><a href="https://chugc.bond/#parents-meeting" target="_blank" rel="noopener noreferrer">chugc.bond-এ বিজ্ঞপ্তি দেখুন ${icon('external')}</a></p>
         </section>
         <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
 ${K.noticeList(data.notices.notices)}
@@ -394,7 +394,7 @@ function colophon() {
           <h2 style="margin-bottom:10px">তথ্যের উৎস</h2>
           <ul>
             <li>কলেজের প্রকাশিত <strong>পরিচিতি পুস্তিকা</strong> — প্রতিষ্ঠার ইতিহাস, লক্ষ্য, শিক্ষক-তালিকা, রুটিন ও কোর্স তালিকা।</li>
-            <li>কলেজের <strong>শিক্ষক পরিচিতি</strong> ও ভিজিল্যান্স টিম তালিকা।</li>
+            <li>কলেজের <strong>শিক্ষক পরিচিতি</strong> ও ভিজিল্যান্স টিম তালিকা; দেখুন <a href="https://chugc.bond/teachers.html" target="_blank" rel="noopener noreferrer">chugc.bond</a> ও <a href="https://chugc.cc.cd/teachers/" target="_blank" rel="noopener noreferrer">chugc.cc.cd</a>।</li>
             <li><strong>সিলেট শিক্ষা বোর্ড</strong> ও সংবাদভিত্তিক সম্ভাব্য HSC ২০২৭ পরীক্ষার তারিখ তালিকা (স্পষ্টভাবে “চূড়ান্ত নয়” হিসেবে চিহ্নিত)।</li>
             <li>পুরোনো অফিসিয়াল সাইটের <strong>ওয়েব আর্কাইভ</strong> সংস্করণ (আর্কাইভ পেজে উল্লেখিত)।</li>
             <li>পাঠ্যপুস্তকভিত্তিক বহুনির্বাচনি অনুশীলন — স্পষ্টভাবে “শিক্ষকের যাচাই বাকি” বা “AI-খসড়া” যেখানে প্রযোজ্য।</li>
@@ -416,7 +416,7 @@ function colophon() {
         <div>
           <h2 style="margin-bottom:10px">কৃতিত্ব</h2>
           <p>তথ্য ও ধারণা: <strong>${escape(C.credits.requestedBy)}</strong> · ডিজাইন ও পরিচালনা: <strong>${escape(C.credits.builtBy)}</strong></p>
-          <p>বিষয়ভিত্তিক অ্যানিমেশন <a href="https://github.com/numb-netizen/Temp" target="_blank" rel="noopener noreferrer">numb-netizen/Temp</a> থেকে অভিযোজিত; <a href="/assets/vendor/subject-scenes/LICENSE.txt">GNU AGPL v3 লাইসেন্স</a>।</p>
+          <p>বিষয়ভিত্তিক অ্যানিমেশন numb-netizen/Temp থেকে অভিযোজিত; <a href="https://hsc2027.de5.net/physics" target="_blank" rel="noopener noreferrer">HSC2027.de5.net-এ দেখুন</a>। <a href="/assets/vendor/subject-scenes/LICENSE.txt">GNU AGPL v3 লাইসেন্স</a> ও <a href="/assets/vendor/subject-scenes/NOTICE.txt">মূল উৎসের বিবরণ</a>।</p>
           <p class="tiny muted">ফটোগ্রাফির অধিকার মূল স্বত্বাধিকারীর; কোনো উন্মুক্ত লাইসেন্স বা কলেজের অনুমোদন দাবি করা হচ্ছে না।</p>
         </div>
       </div>

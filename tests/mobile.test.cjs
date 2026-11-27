@@ -132,3 +132,32 @@ test('mobile pages fit the viewport and interactive controls work', { skip: !ena
     await browser.close();
   }
 });
+
+test('subtle interface motion preserves the layout and respects motion preferences', { skip: !enabled, timeout: 30000 }, async () => {
+  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'], headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'no-preference' });
+    await page.goto(new URL('/', base).href);
+    const card = page.locator('.card').filter({ has: page.locator('.card__icon .icon') }).first();
+    const icon = card.locator('.card__icon .icon').first();
+    await card.scrollIntoViewIfNeeded();
+    assert.equal(await icon.evaluate((el) => getComputedStyle(el).transform), 'none');
+    const before = await card.boundingBox();
+    await card.hover();
+    await page.waitForFunction((el) => getComputedStyle(el).transform !== 'none', await icon.elementHandle());
+    const after = await card.boundingBox();
+    assert.equal(after.width, before.width, 'interaction does not change card width');
+    assert.equal(after.height, before.height, 'interaction does not change card height');
+    await page.locator('.motion-head').click();
+    assert.ok(await page.locator('html').evaluate((el) => el.classList.contains('motion-lite')));
+    await card.hover();
+    assert.equal(await icon.evaluate((el) => getComputedStyle(el).transform), 'none', 'light mode avoids extra UI transforms');
+    await page.close();
+    const reduced = await browser.newPage({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+    await reduced.goto(new URL('/', base).href);
+    const reducedCard = reduced.locator('.card').filter({ has: reduced.locator('.card__icon .icon') }).first();
+    await reducedCard.hover();
+    assert.equal(await reducedCard.locator('.card__icon .icon').first().evaluate((el) => getComputedStyle(el).transform), 'none');
+    await reduced.close();
+  } finally { await browser.close(); }
+});
