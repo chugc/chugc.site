@@ -175,7 +175,7 @@ function subjectsIndex() {
       <div class="dir" id="dir-list" style="margin-top:18px">
 ${data.subjects.subjects.map((s) => `        <a class="dir__item" href="/subjects/${s.id}/" data-group="${escapeAttr(s.group)}"><span class="card__icon" style="width:38px;height:38px;border-radius:6px">${icon(s.icon)}</span><span><strong>${escape(s.nameBn)}</strong><small>${escape(s.nameEn)} · ${escape(s.departmentBn)}</small></span><span class="dir__meta">${bn(s.chapters.length)} অধ্যায়</span></a>`).join('\n')}
       </div>
-      <div style="margin-top:28px">${K.callout('অধ্যায়ের নাম <a href="https://chugc.bond/#structure" target="_blank" rel="noopener noreferrer">chugc.bond</a>-এর বিষয় তালিকা থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। নিজের নিবন্ধিত বিষয় ও শিক্ষকের নির্দেশনা অনুসরণ করুন।', { title: 'সতর্কতা', tone: 'warn', ic: 'info' })}</div>
+      <div style="margin-top:28px">${K.callout('অধ্যায়ের নাম উৎস রিপোজিটরি থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। নিজের নিবন্ধিত বিষয় ও শিক্ষকের নির্দেশনা অনুসরণ করুন।', { title: 'সতর্কতা', tone: 'warn', ic: 'info' })}</div>
     </div>
   </section>`;
   return L.document({
@@ -226,7 +226,7 @@ function subjectPages() {
         <div class="chapter-list" role="group" aria-label="${escapeAttr(s.nameBn)} অধ্যায় তালিকা">
 ${chapters}
         </div>
-        <p class="table-note">অধ্যায়ের তালিকা <a href="https://chugc.bond/tracker.html" target="_blank" rel="noopener noreferrer">chugc.bond</a> থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। টিক শুধু আপনার ব্রাউজারে সংরক্ষিত হয়।</p>
+        <p class="table-note">অধ্যায়ের তালিকা উৎস রিপোজিটরি থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। টিক শুধু আপনার ব্রাউজারে সংরক্ষিত হয়।</p>
       </div>
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">এই বিভাগের অন্য বিষয়</h3><div class="pill-row" style="margin-top:10px">${data.subjects.subjects.filter((o) => o.group === s.group && o.id !== s.id).map((o) => `<a class="chip" href="/subjects/${o.id}/">${escape(o.nameBn)}</a>`).join('')}</div></div>
