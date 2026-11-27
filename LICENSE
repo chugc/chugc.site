@@ -1,0 +1,21 @@
+COPYRIGHT AND LICENSE NOTICE
+
+Copyright © Chunarughat Govt. College. All rights reserved to the extent of the rights owned or controlled by Chunarughat Govt. College in this repository.
+
+Except where an applicable license, permission, law, or GitHub's terms permits otherwise, prior permission is required to copy, modify, redistribute, publish, host, sell, or commercially use protected material in this repository.
+
+Visitors may use the published website and install official app releases for personal use, and may share links to them. These permissions do not grant permission to republish the website or redistribute the apps. While this repository is public, viewing and forking it on GitHub is governed by GitHub's applicable terms. Mandatory rights under applicable law are not restricted by this notice.
+
+IMPORTANT EXCEPTIONS
+
+This notice does not claim ownership of material owned by others, override existing licenses or permissions, or revoke previously granted rights. In particular:
+
+* The subject-scene files in public/assets/vendor/subject-scenes/ were incorporated from an earlier AGPL-3.0 release. Their existing license and attribution are retained in that directory. This notice does not restrict the rights granted under the AGPL for those files and any other material to which that license applies. A subsequent change to the upstream repository's license does not revoke earlier grants.
+* Fonts in public/assets/fonts/ are subject to the SIL Open Font License notices in that directory. Other third-party dependencies, content, photographs, trademarks, and materials are subject to their respective licenses and owners' rights.
+* Earlier versions and copies remain subject to any licenses and permissions already granted for them.
+
+See COPYRIGHT.md and the notices accompanying individual components for further details. This is an unofficial site; the name in this notice does not imply that the college has endorsed it.
+
+NO WARRANTY
+
+The material is provided "as is", without warranty of any kind, to the extent permitted by applicable law.
