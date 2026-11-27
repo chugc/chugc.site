@@ -39,7 +39,7 @@ function hero() {
           <span class="hero__latin">Chunarughat Government College</span>
         </h1>
         <div class="hero__rule" aria-hidden="true"><i></i></div>
-        <p class="hero__lede">উচ্চমাধ্যমিক থেকে স্নাতক (সম্মান) — বিভাগ, বিষয়, ক্লাস রুটিন, শিক্ষক পরিচিতি ও শিক্ষার্থী সেবা এক জায়গায়। এটি একটি অনানুষ্ঠানিক তথ্যভিত্তিক সাইট; সর্বশেষ তথ্য কলেজ অফিসে যাচাই করুন।</p>
+        <p class="hero__lede">উচ্চমাধ্যমিক থেকে স্নাতক (সম্মান) — বিভাগ, বিষয়, ক্লাস রুটিন, শিক্ষক পরিচিতি ও শিক্ষার্থী সেবা এক জায়গায়। এটি একটি অনানুষ্ঠানিক তথ্যভিত্তিক সাইট।</p>
         <div class="hero__actions">
           <a class="btn btn--gold" href="/admission/">ভর্তি তথ্য ${icon('arrow')}</a>
           <a class="btn btn--onDark" href="/routine/">ক্লাস রুটিন ${icon('calendar')}</a>
@@ -71,7 +71,7 @@ function pathways() {
       <p class="kicker">কোথায় যেতে চান</p>
       <h2 id="pathways-title" style="margin:10px 0 18px">কলেজের তথ্য ও প্রস্তুতি আলাদা পথে</h2>
       <div class="grid grid-2">
-        <div class="card"><p class="kicker">সবার জন্য · প্রতিষ্ঠান</p><h3 style="margin:8px 0">কলেজের তথ্য</h3><p>কলেজ পরিচিতি, ভর্তি, শিক্ষক, সংরক্ষিত রুটিন, নোটিশ ও গ্যালারি। কিছু তথ্য পুরোনো; বর্তমান তথ্য কলেজ অফিসে নিশ্চিত করুন।</p><div class="pill-row"><a class="chip" href="/about/">পরিচিতি</a><a class="chip" href="/admission/">ভর্তি</a><a class="chip" href="/teachers/">শিক্ষক</a><a class="chip" href="/routine/">ক্লাস রুটিন</a><a class="chip" href="/notices/">নোটিশ</a></div><p style="margin:12px 0 0"><a class="link-more" href="#college-information">প্রাতিষ্ঠানিক তথ্য ${icon('arrow')}</a></p></div>
+        <div class="card"><p class="kicker">সবার জন্য · প্রতিষ্ঠান</p><h3 style="margin:8px 0">কলেজের তথ্য</h3><p>কলেজ পরিচিতি, ভর্তি, শিক্ষক, রুটিন, নোটিশ ও গ্যালারি এক জায়গায়।</p><div class="pill-row"><a class="chip" href="/about/">পরিচিতি</a><a class="chip" href="/admission/">ভর্তি</a><a class="chip" href="/teachers/">শিক্ষক</a><a class="chip" href="/routine/">ক্লাস রুটিন</a><a class="chip" href="/notices/">নোটিশ</a></div><p style="margin:12px 0 0"><a class="link-more" href="#college-information">প্রাতিষ্ঠানিক তথ্য ${icon('arrow')}</a></p></div>
         <div class="card"><p class="kicker">শিক্ষার্থী সেবা · প্রস্তুতি</p><h3 style="margin:8px 0">পড়াশোনা ও HSC ২০২৭</h3><p>বিষয় তালিকা, ট্র্যাকার ও অনুশীলন বিভিন্ন শিক্ষার্থীর জন্য; HSC ২০২৭ পরীক্ষার তারিখের তালিকা আলাদা ও খসড়া, চূড়ান্ত নয়।</p><div class="pill-row"><a class="chip" href="/subjects/">বিষয়</a><a class="chip" href="/tracker/">ট্র্যাকার</a><a class="chip" href="/study/">স্টাডি প্ল্যান</a><a class="chip" href="/practice/">অনুশীলন</a><a class="chip" href="/exam-2027/">HSC ২০২৭ খসড়া</a></div><p style="margin:12px 0 0"><a class="link-more" href="#preparation">প্রস্তুতি অংশ ${icon('arrow')}</a></p></div>
       </div>
     </div>

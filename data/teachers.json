@@ -5,15 +5,15 @@
     "slug": "principal",
     "name": "প্রফেসর মোঃ আব্দুল মান্নান চৌধুরী",
     "post": "অধ্যক্ষ",
-    "phone": "০১৭১২-৬১২৯৯২",
+    "phone": "01712612992",
     "tel": "+8801712612992",
     "photo": "/assets/teachers/principal.jpg"
   },
   "council": [
-    { "name": "প্রফেসর মোঃ আব্দুল মান্নান চৌধুরী", "roleBn": "সভাপতি", "phone": "০১৭১২-৬১২৯৯২", "tel": "+8801712612992" },
-    { "name": "গৌতম দেব রায়", "roleBn": "সম্পাদক", "phone": "০১৭৩৭-৯৯৪৯৩৬", "tel": "+8801737994936" },
-    { "name": "মাহবুবা আক্তার", "roleBn": "যুগ্ম-সম্পাদক", "phone": "০১৬২৪-১৭০৯২০", "tel": "+8801624170920" },
-    { "name": "নুরুজ্জামান পাভেল", "roleBn": "কোষাধ্যক্ষ", "phone": "০১৭২৮-৪৪২২৬৭", "tel": "+8801728442267" }
+    { "name": "প্রফেসর মোঃ আব্দুল মান্নান চৌধুরী", "roleBn": "সভাপতি", "phone": "01712612992", "tel": "+8801712612992" },
+    { "name": "গৌতম দেব রায়", "roleBn": "সম্পাদক", "phone": "01737994936", "tel": "+8801737994936" },
+    { "name": "মাহবুবা আক্তার", "roleBn": "যুগ্ম-সম্পাদক", "phone": "01624170920", "tel": "+8801624170920" },
+    { "name": "নুরুজ্জামান পাভেল", "roleBn": "কোষাধ্যক্ষ", "phone": "01728442267", "tel": "+8801728442267" }
   ],
   "departments": [
     {
@@ -21,7 +21,7 @@
       "name": "বাংলা বিভাগ",
       "icon": "book",
       "teachers": [
-        { "name": "মোঃ জহিরুল হক", "post": "প্রভাষক, বাংলা", "phone": "০১৮৪৩-৯৮৪৯৮৫", "tel": "+8801843984985", "photo": "/assets/teachers/bangla.jpg" }
+        { "name": "মোঃ জহিরুল হক", "post": "প্রভাষক, বাংলা", "phone": "01843984985", "tel": "+8801843984985", "photo": "/assets/teachers/bangla.jpg" }
       ],
       "subjects": ["bangla", "bangla-2"]
     },
@@ -30,7 +30,7 @@
       "name": "ইংরেজি বিভাগ",
       "icon": "globe",
       "teachers": [
-        { "name": "জুয়েল কৈরী", "post": "প্রভাষক, ইংরেজি", "phone": "০১৭৫১-১৫০৫৭৪", "tel": "+8801751150574", "photo": "/assets/teachers/english.jpg" }
+        { "name": "জুয়েল কৈরী", "post": "প্রভাষক, ইংরেজি", "phone": "01751150574", "tel": "+8801751150574", "photo": "/assets/teachers/english.jpg" }
       ],
       "subjects": ["english", "english-2"]
     },
@@ -39,9 +39,9 @@
       "name": "বিজ্ঞান বিভাগ",
       "icon": "flask",
       "teachers": [
-        { "name": "গৌতম দেব রায়", "post": "প্রভাষক, গণিত বিভাগ", "phone": "০১৭৩৭-৯৯৪৯৩৬", "tel": "+8801737994936", "photo": "/assets/teachers/math.jpg" },
-        { "name": "সুব্রত চক্রবর্তী", "post": "প্রভাষক, পদার্থবিদ্যা বিভাগ", "phone": "০১৭৭৩-৭১০৭৯৬", "tel": "+8801773710796", "photo": "/assets/teachers/physics.jpg" },
-        { "name": "সোলেমান হক সজল", "post": "প্রভাষক, উদ্ভিদবিদ্যা বিভাগ", "phone": "০১৫৬৮-৩১৮১৩২", "tel": "+8801568318132", "photo": "/assets/teachers/botany.jpg" }
+        { "name": "গৌতম দেব রায়", "post": "প্রভাষক, গণিত বিভাগ", "phone": "01737994936", "tel": "+8801737994936", "photo": "/assets/teachers/math.jpg" },
+        { "name": "সুব্রত চক্রবর্তী", "post": "প্রভাষক, পদার্থবিদ্যা বিভাগ", "phone": "01773710796", "tel": "+8801773710796", "photo": "/assets/teachers/physics.jpg" },
+        { "name": "সোলেমান হক সজল", "post": "প্রভাষক, উদ্ভিদবিদ্যা বিভাগ", "phone": "01568318132", "tel": "+8801568318132", "photo": "/assets/teachers/botany.jpg" }
       ],
       "subjects": ["physics", "chemistry", "math", "biology", "ict"]
     },
@@ -50,11 +50,11 @@
       "name": "মানবিক বিভাগ",
       "icon": "book",
       "teachers": [
-        { "name": "মোঃ রবিউল হোসেন", "post": "সহকারী অধ্যাপক, ইতিহাস", "phone": "০১৬০৯-২৮৮৫৫৮", "tel": "+8801609288558", "photo": "/assets/teachers/history-one.jpg" },
-        { "name": "তানভীর হাসিব", "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান বিভাগ", "phone": "০১৭১৩-৩২৩২১৬", "tel": "+8801713323216", "photo": "/assets/teachers/political-one.jpg" },
-        { "name": "মাহবুবা আক্তার", "post": "প্রভাষক, ইতিহাস", "phone": "০১৬২৪-১৭০৯২০", "tel": "+8801624170920", "photo": "/assets/teachers/history-two.jpg" },
-        { "name": "খালেদা আক্তার", "post": "প্রভাষক, অর্থনীতি", "phone": "০১৫৩১-৭৪২৫৩৮", "tel": "+8801531742538", "photo": "/assets/teachers/economics.jpg" },
-        { "name": "বাবুল শেখ", "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান", "phone": "০১৩১২-৭৪৩৬৭২", "tel": "+8801312743672", "photo": "/assets/teachers/political-two.jpg" }
+        { "name": "মোঃ রবিউল হোসেন", "post": "সহকারী অধ্যাপক, ইতিহাস", "phone": "01609288558", "tel": "+8801609288558", "photo": "/assets/teachers/history-one.jpg" },
+        { "name": "তানভীর হাসিব", "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান বিভাগ", "phone": "01713323216", "tel": "+8801713323216", "photo": "/assets/teachers/political-one.jpg" },
+        { "name": "মাহবুবা আক্তার", "post": "প্রভাষক, ইতিহাস", "phone": "01624170920", "tel": "+8801624170920", "photo": "/assets/teachers/history-two.jpg" },
+        { "name": "খালেদা আক্তার", "post": "প্রভাষক, অর্থনীতি", "phone": "01531742538", "tel": "+8801531742538", "photo": "/assets/teachers/economics.jpg" },
+        { "name": "বাবুল শেখ", "post": "প্রভাষক, রাষ্ট্রবিজ্ঞান", "phone": "01312743672", "tel": "+8801312743672", "photo": "/assets/teachers/political-two.jpg" }
       ],
       "subjects": ["sociology", "civics", "economics", "history"]
     },
@@ -63,9 +63,9 @@
       "name": "ব্যবসায় শিক্ষা বিভাগ",
       "icon": "briefcase",
       "teachers": [
-        { "name": "জুয়েল সরকার", "post": "সহকারী অধ্যাপক, ব্যবস্থাপনা বিভাগ", "phone": "০১৭৯০-৩৩০৫৮৩", "tel": "+8801790330583", "photo": "/assets/teachers/management.jpg" },
-        { "name": "ফাতেমা তুজ জহরা", "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ", "phone": "০১৮৮১-০১৭১৫৩", "tel": "+8801881017153", "photo": "/assets/teachers/accounting-one.jpg" },
-        { "name": "নুরুজ্জামান পাভেল", "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ", "phone": "০১৭২৮-৪৪২২৬৭", "tel": "+8801728442267", "photo": "/assets/teachers/accounting-two.jpg" }
+        { "name": "জুয়েল সরকার", "post": "সহকারী অধ্যাপক, ব্যবস্থাপনা বিভাগ", "phone": "01790330583", "tel": "+8801790330583", "photo": "/assets/teachers/management.jpg" },
+        { "name": "ফাতেমা তুজ জহরা", "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ", "phone": "01881017153", "tel": "+8801881017153", "photo": "/assets/teachers/accounting-one.jpg" },
+        { "name": "নুরুজ্জামান পাভেল", "post": "প্রভাষক, হিসাববিজ্ঞান বিভাগ", "phone": "01728442267", "tel": "+8801728442267", "photo": "/assets/teachers/accounting-two.jpg" }
       ],
       "subjects": ["accounting", "business", "finance", "marketing"]
     }

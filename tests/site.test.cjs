@@ -261,20 +261,42 @@ test('institutional and preparation paths are distinct and count note matches so
   }
 });
 
-test('time-sensitive college pages mark unverified data near the top with source or verification links', () => {
-  for (const url of ['/admission/', '/teachers/', '/routine/']) {
-    const html = read(fileFor(url));
-    assert.ok(html.includes('status-notice'), url);
-    assert.ok(html.includes('যাচাই বাকি'), url);
-    assert.ok(html.includes('/contact/'), url);
-  }
+test('institutional pages retain sources and do not repeat old verification badges', () => {
   const teacher = read(fileFor('/teachers/'));
-  assert.ok(teacher.includes('মূল প্রকাশের তারিখ অজানা'));
-  assert.equal((teacher.match(/পুরোনো তথ্য · যাচাই বাকি/g) || []).length, data.teachers.departments.reduce((n, d) => n + d.teachers.length, 0) + 1);
+  assert.ok(teacher.includes('https://github.com/chugc/Web-Linked-Structure'));
+  assert.ok(!teacher.includes('পুরোনো তথ্য · যাচাই বাকি'));
+  assert.ok(teacher.includes('পুরোনো অনলাইন তালিকার নাম ও পদবি'), 'archived-only teachers remain distinguished');
   const routine = read(fileFor('/routine/'));
-  assert.ok(routine.includes('প্রকাশের তারিখ জানা নেই'));
+  assert.ok(routine.includes('প্রকাশের তারিখ উৎসে উল্লেখ নেই'));
   assert.ok(routine.includes('/assets/photos/class-routine.jpg'));
-  assert.ok(read(fileFor('/departments/science/')).includes('সংরক্ষিত রুটিন'));
+  assert.ok(read(fileFor('/admission/')).includes('এটি চলমান ভর্তি বিজ্ঞপ্তি নয়'));
+  assert.ok(read(fileFor('/exam-2027/')).includes('খসড়া'));
+  for (const url of ['/', '/teachers/', '/routine/', '/departments/', '/departments/science/', '/departments/humanities/', '/departments/commerce/']) {
+    const html = read(fileFor(url));
+    assert.ok(!html.includes('পুরোনো তথ্য · যাচাই বাকি'), url);
+    assert.ok(!html.includes('বর্তমান কার্যকারিতা যাচাই করা হয়নি'), url);
+  }
+});
+
+test('displayed phone numbers use copyable ASCII digits and match dial targets', () => {
+  const people = [data.teachers.principal, ...data.teachers.council, ...data.teachers.departments.flatMap((d) => d.teachers)];
+  for (const person of people) {
+    assert.match(person.phone, /^01[3-9][0-9]{8}$/, person.name);
+    assert.strictEqual(person.tel, '+88' + person.phone, person.name);
+  }
+  for (const phone of data.college.contact.phones) {
+    assert.match(phone.display, /^\+?[0-9]+$/, phone.labelBn);
+    const dial = phone.display.startsWith('0') ? '+88' + phone.display : phone.display;
+    assert.strictEqual(phone.dial, dial, phone.labelBn);
+  }
+  for (const file of pages) {
+    for (const match of read(file).matchAll(/<a\b[^>]*href="tel:([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+      const text = match[2].replace(/<[^>]*>/g, '');
+      assert.ok(!/[০-৯]/.test(text), `${rel(file)}: Bengali phone digits`);
+      const visible = text.replace(/[^+0-9]/g, '');
+      if (visible) assert.strictEqual(visible.startsWith('0') ? '+88' + visible : visible, match[1], `${rel(file)}: phone and tel mismatch`);
+    }
+  }
 });
 
 test('installable app links, icons and offline protections are present', () => {

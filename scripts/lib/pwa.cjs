@@ -39,7 +39,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin || !KNOWN.has(url.pathname)) return;
   const key = url.pathname;
   if (request.mode === 'navigate' && HTML.has(key)) {
-    event.respondWith(fetch(request).catch(async () => {
+    // Bypass the browser HTTP cache so an offline response always comes from
+    // our explicitly marked fallback rather than an unlabeled stale page.
+    event.respondWith(fetch(request, { cache: 'no-store' }).catch(async () => {
       const cached = await (await caches.open(CACHE)).match(key);
       if (!cached) return new Response('অফলাইন: এই পৃষ্ঠাটি সংরক্ষিত নেই। ইন্টারনেট চালু করে আবার চেষ্টা করুন।', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
       const html = (await cached.text()).replace('id="offline-banner" hidden', 'id="offline-banner" data-offline-copy="true"');

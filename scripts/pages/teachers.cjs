@@ -24,14 +24,14 @@ ${d.teachers.map((t) => K.teacherCard(t)).join('\n')}
   const main = `${L.pageHero({
     page: p,
     title: 'শিক্ষক <span style="color:var(--emerald)">পরিচিতি</span>',
-    lede: `সংরক্ষিত তালিকায় ${bn(totalTeachers)} জন বিভাগীয় শিক্ষক ও অধ্যক্ষের তথ্য রয়েছে; বর্তমান পদবি, কর্মস্থল ও ফোন নম্বর যাচাই করা হয়নি।`,
+    lede: `${bn(totalTeachers)} জন বিভাগীয় শিক্ষক ও অধ্যক্ষের নাম, পদবি ও যোগাযোগের তথ্য।`,
     aside: `<div class="factrow"><span>শিক্ষক</span><b>${bn(totalTeachers)}</b></div><div class="factrow"><span>বিভাগ</span><b>${bn(T.departments.length)}</b></div><div class="factrow"><span>পরিষদ</span><b>${bn(T.council.length)}</b></div>`,
   })}
   <section class="section">
     <div class="wrap">
-      <div class="status-notice" role="note"><span class="tag tag--warning">পুরোনো তালিকা · বর্তমান তথ্য যাচাই বাকি</span><h2>নাম, পদবি ও ফোন ব্যবহার করার আগে নিশ্চিত করুন</h2><p>শিক্ষক ও পরিষদের তালিকা উৎস রিপোজিটরির প্রকাশিত পরিচিতি থেকে নেওয়া; মূল প্রকাশের তারিখ অজানা। বর্তমান কর্মস্থল, পদবি ও নম্বর স্বতন্ত্রভাবে যাচাই করা হয়নি। নিচের প্রতিটি কার্ডও সেইভাবে চিহ্নিত।</p><div class="pill-row"><a class="chip" href="/contact/">কলেজ অফিসে যাচাই</a><a class="chip" href="https://github.com/chugc/Web-Linked-Structure" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি</a><a class="chip" href="https://web.archive.org/web/20260414142643/https://chugc.edu.bd/" target="_blank" rel="noopener noreferrer">১৪ এপ্রিল ২০২৬-এর সংরক্ষিত মূল পৃষ্ঠা</a></div><p class="small muted">আর্কাইভ সংরক্ষণের তারিখ মূল তথ্য প্রকাশের তারিখ নয়।</p></div>
+      <p class="small muted">শিক্ষক ও পরিষদের তথ্য <a href="https://github.com/chugc/Web-Linked-Structure" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরির</a> তালিকা থেকে নেওয়া। পদবি ও যোগাযোগ সময়ের সঙ্গে পরিবর্তিত হতে পারে।</p>
       <div style="margin-bottom:30px">
-        <p class="kicker">অধ্যক্ষ · পুরোনো তালিকা</p>
+        <p class="kicker">অধ্যক্ষ</p>
         <div class="teacher-grid" style="margin-top:12px">
 ${K.teacherCard(T.principal, { principal: true })}
         </div>
@@ -39,7 +39,7 @@ ${K.teacherCard(T.principal, { principal: true })}
       ${body}
 
       <section style="margin-top:20px">
-        <div class="section-head"><p class="kicker">পুরোনো তালিকা · যাচাই বাকি</p><h2>শিক্ষক পরিষদ</h2></div>
+        <div class="section-head"><p class="kicker">পরিষদ</p><h2>শিক্ষক পরিষদ</h2></div>
         <div class="tablewrap" tabindex="0" role="region" aria-label="শিক্ষক পরিষদের সদস্য">
           <table class="data">
             <thead><tr><th scope="col">নাম</th><th scope="col">পদ</th><th scope="col">মোবাইল</th></tr></thead>

@@ -25,6 +25,7 @@ test('installed service worker serves labeled offline pages and restores online'
     await context.setOffline(true);
     await page.goto(new URL('/teachers/', base).href);
     assert.ok(await page.locator('#offline-banner').isVisible());
+    assert.equal(await page.locator('#offline-banner').getAttribute('data-offline-copy'), 'true', 'fallback is marked even if the browser has an HTTP cache');
     assert.ok((await page.locator('#offline-banner').innerText()).includes('পুরোনো হতে পারে'));
     assert.ok((await page.locator('h1').innerText()).includes('শিক্ষক'));
     await page.goto(new URL('/subjects/physics/', base).href);
