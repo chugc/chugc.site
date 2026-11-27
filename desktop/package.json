@@ -1,0 +1,26 @@
+{
+  "name": "chugc-college-app",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "description": "Unofficial Chunarughat Government College information app",
+  "author": "CHUGC site contributors",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test policy.test.cjs",
+    "dist:win": "electron-builder --win zip --x64 --publish never",
+    "dist:linux": "electron-builder --linux tar.gz --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "site.chugc.college.desktop",
+    "productName": "CHUGC College",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs", "policy.cjs", "package.json", "icon.png"],
+    "win": { "target": ["zip"], "icon": "icon.ico", "signAndEditExecutable": false },
+    "linux": { "target": ["tar.gz"], "icon": "icon.png", "category": "Education" }
+  }
+}

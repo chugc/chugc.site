@@ -276,3 +276,21 @@ test('time-sensitive college pages mark unverified data near the top with source
   assert.ok(routine.includes('/assets/photos/class-routine.jpg'));
   assert.ok(read(fileFor('/departments/science/')).includes('সংরক্ষিত রুটিন'));
 });
+
+test('installable app links, icons and offline protections are present', () => {
+  const manifest = JSON.parse(read(path.join(PUBLIC, 'manifest.webmanifest')));
+  for (const size of ['192x192', '512x512']) {
+    const icon = manifest.icons.find((i) => i.sizes === size && i.type === 'image/png');
+    assert.ok(icon, size);
+    assert.ok(fs.existsSync(path.join(PUBLIC, icon.src)), icon.src);
+  }
+  assert.equal(manifest.start_url, '/');
+  assert.equal(manifest.display, 'standalone');
+  const page = read(fileFor('/app/'));
+  for (const text of ['Android', 'Windows', 'Linux', 'ইন্টারনেট', 'পুরোনো হতে পারে']) assert.ok(page.includes(text), text);
+  const worker = read(path.join(PUBLIC, 'sw.js'));
+  assert.match(worker, /url\.origin !== self\.location\.origin/);
+  assert.match(worker, /request\.method !== 'GET'/);
+  assert.match(worker, /data-offline-copy/);
+  for (const file of pages) assert.ok(read(file).includes('id="offline-banner" hidden'), `${rel(file)} offline status`);
+});
