@@ -31,6 +31,29 @@ jobs:
         with: { gradle-version: '8.10.2' }
       - run: gradle --no-daemon assembleDebug
         working-directory: android
+      - name: Release fails closed without signing credentials
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          if env -u ANDROID_KEYSTORE_PATH -u ANDROID_KEYSTORE_PASSWORD gradle --no-daemon --no-configuration-cache assembleRelease > "$RUNNER_TEMP/unsigned-release-check.log" 2>&1; then
+            echo 'Release unexpectedly succeeded without signing credentials.' >&2
+            exit 1
+          fi
+          grep -q 'Release signing requires ANDROID_KEYSTORE_PATH and ANDROID_KEYSTORE_PASSWORD' "$RUNNER_TEMP/unsigned-release-check.log"
+      - name: Test release signing with a disposable CI key
+        working-directory: android
+        shell: bash
+        run: |
+          set -euo pipefail
+          # This key is temporary and is never used for distribution.
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/ci-test-only.p12"
+          export ANDROID_KEYSTORE_PASSWORD='disposable-ci-test-password'
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          keytool -genkeypair -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias chugc-upload -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=CI Test Only' -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" -noprompt
+          gradle --no-daemon --no-configuration-cache assembleRelease bundleRelease
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
       - uses: actions/upload-artifact@v4
         with:
           name: CHUGC-Android-debug-test-only
@@ -64,11 +87,31 @@ jobs:
         if: runner.os == 'Linux'
         run: xvfb-run -a env CHUGC_SMOKE=1 ./node_modules/.bin/electron . --no-sandbox
       - run: npm run ${{ matrix.build }}
+      - name: Verify Debian, Fedora and portable Linux packages
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          compgen -G 'dist/*.deb' > /dev/null
+          compgen -G 'dist/*.rpm' > /dev/null
+          compgen -G 'dist/*.tar.gz' > /dev/null
+          dpkg-deb --info dist/*.deb
+          file dist/*.rpm | grep -i 'rpm'
+          tar -tzf dist/*.tar.gz > /dev/null
+      - name: Verify Windows packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (-not (Get-ChildItem 'dist/*.exe')) { throw 'Windows installer missing' }
+          if (-not (Get-ChildItem 'dist/*.zip')) { throw 'Windows portable ZIP missing' }
       - uses: actions/upload-artifact@v4
         with:
           name: CHUGC-Desktop-${{ matrix.name }}-unsigned-beta
           path: |
+            desktop/dist/*.exe
             desktop/dist/*.zip
+            desktop/dist/*.deb
+            desktop/dist/*.rpm
             desktop/dist/*.tar.gz
           if-no-files-found: error
           retention-days: 7

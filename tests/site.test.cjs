@@ -362,3 +362,24 @@ test('the supplied BTCL screenshot is not included in public files', () => {
     assert.notStrictEqual(hash, screenshotHash, `${rel(f)} must not include the supplied screenshot`);
   }
 });
+
+test('app build targets and signing workflow remain explicit and isolated', () => {
+  const root = path.resolve(PUBLIC, '..');
+  const desktop = JSON.parse(read(path.join(root, 'desktop/package.json')));
+  for (const target of ['nsis', 'zip']) assert.ok(desktop.build.win.target.includes(target), target);
+  for (const target of ['deb', 'rpm', 'tar.gz']) assert.ok(desktop.build.linux.target.includes(target), target);
+  const release = read(path.join(root, '.github/workflows/android-release.yml'));
+  assert.match(release, /workflow_dispatch:/);
+  assert.match(release, /github\.ref == 'refs\/heads\/main'/);
+  assert.match(release, /environment: android-release/);
+  assert.match(release, /secrets\.ANDROID_KEYSTORE_BASE64/);
+  assert.match(release, /secrets\.ANDROID_KEYSTORE_PASSWORD/);
+  assert.match(release, /trap 'rm -f/);
+  assert.match(release, /apksigner.*verify/);
+  assert.match(release, /jarsigner -verify/);
+  const standard = read(path.join(root, '.github/workflows/apps.yml'));
+  assert.ok(!standard.includes('secrets.ANDROID_KEYSTORE'), 'PR workflow must not use release secrets');
+  assert.ok(standard.includes('disposable-ci-test-password'));
+  const gradle = read(path.join(root, 'android/app/build.gradle'));
+  assert.match(gradle, /Release signing requires ANDROID_KEYSTORE_PATH and ANDROID_KEYSTORE_PASSWORD/);
+});
