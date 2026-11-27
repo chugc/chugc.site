@@ -56,4 +56,12 @@ The HTTPS site is an installable PWA on supporting browsers. `scripts/lib/pwa.cj
 
 GitHub Actions `Build college apps` builds a **debug-signed Android APK for testing only** plus unsigned Windows ZIP and Linux tar.gz desktop builds, available as expiring workflow artifacts when jobs succeed. Android debug keys differ between runners: an APK from another build may not update an installed one without uninstalling and losing local data. Do not publish it as a stable signed release. A production Android release requires a separately managed persistent signing key and a signed, tested release process; no signing credentials are included here. Desktop builds are not code signed and OS warnings are expected. Artifacts may require a GitHub login and expire after seven days; no release or store publication is implied.
 
+To create a **new** Android upload keystore on your own Windows PC, install Python and JDK 17+ and run this command in PowerShell from the repository root:
+
+```powershell
+py scripts/android_signing.py create-key --directory "$HOME\chugc-android-signing"
+```
+
+The script runs `keytool` interactively and creates `chugc-upload-key.p12` with alias `chugc-upload` in that directory. It does not overwrite an existing file. Do not create a replacement for an already published app's existing key: retain its original key. Back up the keystore securely and store its password separately; never share either in chat or commit them. Ignoring common keystore extensions is a safeguard, not a substitute for checking what you commit. This utility only creates a key; it does not yet configure a signed Android release. With Play App Signing, the upload key and the Play-managed app signing key can be different.
+
 For local builds: Android requires JDK 17, Android SDK 35 and Gradle 8.10.2 (`cd android && gradle assembleDebug`). Desktop requires Node 22 (`cd desktop && npm ci && npm test && npm run dist:win` or `npm run dist:linux`). Build on the corresponding OS. Browser regression: `MOBILE_TEST_URL=http://127.0.0.1:8080 CHROMIUM_PATH=/path/to/chromium node --test tests/pwa.test.cjs` with `playwright-core` in `NODE_PATH` checks first online install, offline fallback, retained local data and reconnection. Native runners/builds are distinct from that browser test and need their own platform verification.

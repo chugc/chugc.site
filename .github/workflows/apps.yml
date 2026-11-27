@@ -16,6 +16,7 @@ jobs:
         with: { node-version: '22' }
       - run: node scripts/build.cjs --check
       - run: node --test tests/site.test.cjs
+      - run: python3 tests/android_signing_test.py
   android:
     name: Android debug APK (test only)
     runs-on: ubuntu-latest
