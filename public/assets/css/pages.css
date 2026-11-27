@@ -249,6 +249,26 @@
   .hero__media img, .hero__rule i, .pagehead:not(.subject-pagehead)::after { animation: none !important; }
 }
 
+/* Subtle interaction feedback only: layout and resting appearance stay unchanged.
+   Transform-only effects avoid continuous animation on lower-power devices. */
+@media (prefers-reduced-motion: no-preference) {
+  .card__icon .icon, .rib a .icon, .teacher img {
+    transition: transform .28s var(--ease);
+  }
+  .card:hover .card__icon .icon, .card:focus-within .card__icon .icon,
+  .card:active .card__icon .icon { transform: translateY(-2px) rotate(-3deg); }
+  .rib a:hover .icon, .rib a:focus-visible .icon, .rib a:active .icon {
+    transform: translateY(-2px);
+  }
+  .teacher:hover img, .teacher:focus-within img, .teacher:active img {
+    transform: scale(1.025);
+  }
+  .motion-lite .card__icon .icon, .motion-lite .rib a .icon, .motion-lite .teacher img,
+  .motion-paused .card__icon .icon, .motion-paused .rib a .icon, .motion-paused .teacher img {
+    transform: none !important;
+  }
+}
+
 /* Archival media: responsive cards and no automatic third-party requests. */
 .archive-grid, .archive-video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
 .archive-card { margin: 0; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }

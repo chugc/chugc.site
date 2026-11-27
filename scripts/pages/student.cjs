@@ -134,7 +134,7 @@ ${blocks}
       </div>
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">কীভাবে কাজ করে</h3><ul class="small" style="margin-top:8px;color:var(--muted)"><li>প্রতিটি অধ্যায় শেষ হলে বক্সে টিক দিন।</li><li>অগ্রগতি আপনার ব্রাউজারের localStorage-এ থাকে।</li><li>ব্রাউজার ডেটা মুছলে বা অন্য ডিভাইসে গেলে অগ্রগতি থাকবে না।</li><li>কোনো লগইন বা অ্যাকাউন্ট লাগে না।</li></ul></div>
-        ${K.callout('অধ্যায়ের তালিকা উৎস রিপোজিটরি থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। নিজের নিবন্ধিত বিষয় অনুসরণ করুন।', { tone: 'warn', ic: 'info' })}
+        ${K.callout('অধ্যায়ের তালিকা <a href="https://chugc.bond/tracker.html" target="_blank" rel="noopener noreferrer">chugc.bond</a> থেকে নেওয়া; এটি যাচাইকৃত সিলেবাস নয়। নিজের নিবন্ধিত বিষয় অনুসরণ করুন।', { tone: 'warn', ic: 'info' })}
       </aside>
     </div>
   </section>`;
@@ -266,7 +266,7 @@ ${[
         </div>
       </div>
       <aside class="stack" style="--stack-gap:14px">
-        <div class="card"><h3 style="font-size:1rem">সূত্র</h3><ul class="small" style="margin-top:8px;padding-left:1.1em">${E.sources.map((s) => `<li><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.labelBn)}</a></li>`).join('')}</ul><p class="tiny muted" style="margin-top:10px">তারিখগুলো উৎস রিপোজিটরির খসড়া থেকে নেওয়া; স্বাধীনভাবে যাচাই করা হয়নি।</p></div>
+        <div class="card"><h3 style="font-size:1rem">সূত্র</h3><ul class="small" style="margin-top:8px;padding-left:1.1em">${E.sources.map((s) => `<li><a href="${escape(s.url)}" target="_blank" rel="noopener noreferrer">${escape(s.labelBn)}</a></li>`).join('')}</ul><p class="tiny muted" style="margin-top:10px">তারিখগুলো উৎস সাইটের খসড়া থেকে নেওয়া; স্বাধীনভাবে যাচাই করা হয়নি।</p></div>
         <div class="card"><h3 style="font-size:1rem">কাউন্টডাউন</h3><p class="small muted" style="margin-top:6px">প্রথম পত্র পর্যন্ত বাকি সময়।</p><div class="countdown" data-countdown-to="2027-06-06T10:00:00+06:00" style="background:var(--panel)"><div style="border-color:var(--line);background:var(--paper)"><b style="color:var(--forest)" data-cd="days">—</b><span style="color:var(--muted)">দিন</span></div><div style="border-color:var(--line);background:var(--paper)"><b style="color:var(--forest)" data-cd="hours">—</b><span style="color:var(--muted)">ঘণ্টা</span></div><div style="border-color:var(--line);background:var(--paper)"><b style="color:var(--forest)" data-cd="minutes">—</b><span style="color:var(--muted)">মিনিট</span></div></div></div>
         <div class="card"><h3 style="font-size:1rem">সহায়ক</h3><div class="pill-row" style="margin-top:10px"><a class="chip" href="/routine/">ক্লাস রুটিন</a><a class="chip" href="/study/">স্টাডি প্ল্যান</a><a class="chip" href="/practice/">MCQ</a><a class="chip" href="/notices/">নোটিশ</a></div></div>
       </aside>

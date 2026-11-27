@@ -263,7 +263,7 @@ test('institutional and preparation paths are distinct and count note matches so
 
 test('institutional pages retain sources and do not repeat old verification badges', () => {
   const teacher = read(fileFor('/teachers/'));
-  assert.ok(teacher.includes('https://github.com/chugc/Web-Linked-Structure'));
+  assert.ok(teacher.includes('https://chugc.bond/teachers.html'));
   assert.ok(!teacher.includes('পুরোনো তথ্য · যাচাই বাকি'));
   assert.ok(teacher.includes('পুরোনো অনলাইন তালিকার নাম ও পদবি'), 'archived-only teachers remain distinguished');
   const routine = read(fileFor('/routine/'));
@@ -276,6 +276,19 @@ test('institutional pages retain sources and do not repeat old verification badg
     assert.ok(!html.includes('পুরোনো তথ্য · যাচাই বাকি'), url);
     assert.ok(!html.includes('বর্তমান কার্যকারিতা যাচাই করা হয়নি'), url);
   }
+});
+
+test('reader-facing source links use the requested sites and preserve license attribution', () => {
+  for (const url of ['/teachers/', '/notices/', '/about/site/', '/exam-2027/', '/tracker/', '/study/', '/subjects/physics/']) {
+    const html = read(fileFor(url));
+    assert.doesNotMatch(html, /https:\/\/github\.com\/(?:chugc\/Web-Linked-Structure|numb-netizen\/Temp)/, url);
+  }
+  assert.ok(read(fileFor('/notices/')).includes('https://chugc.bond/#parents-meeting'));
+  assert.ok(read(fileFor('/about/site/')).includes('https://chugc.cc.cd/teachers/'));
+  assert.ok(read(fileFor('/about/site/')).includes('https://hsc2027.de5.net/physics'));
+  assert.ok(read(fileFor('/about/site/')).includes('/assets/vendor/subject-scenes/NOTICE.txt'));
+  assert.ok(read(fileFor('/exam-2027/')).includes('https://chugc.bond/hsc-2027-routine.html'));
+  assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/actions'), 'app build links remain usable');
 });
 
 test('displayed phone numbers use copyable ASCII digits and match dial targets', () => {
