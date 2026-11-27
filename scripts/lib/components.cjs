@@ -97,7 +97,6 @@ function teacherCard(t, { principal = false } = {}) {
         <div>
           <div class="teacher__name">${escape(t.name)}</div>
           <div class="teacher__post">${escape(t.post)}</div>
-          <span class="tag tag--warning">পুরোনো তথ্য · যাচাই বাকি</span>
           ${t.tel ? `<a class="teacher__tel" href="tel:${escapeAttr(t.tel)}">${icon('phone')}<span dir="ltr">${escape(t.phone)}</span></a>` : ''}
         </div>
       </div>`;
@@ -113,7 +112,7 @@ function classRoutineTable() {
     return `<tr data-dept="${escapeAttr(dep.name)}"><th scope="row">${escape(day.day)}</th><td>${escape(cls.grade)}</td><td>${escape(dep.name)}</td>${cells}</tr>`;
   }))).join('\n');
   const head = `<tr><th scope="col">বার</th><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${PERIODS.slice(0, 5).map(p => `<th scope="col">${p}</th>`).join('')}<th scope="col">বিরতি</th>${PERIODS.slice(5).map(p => `<th scope="col">${p}</th>`).join('')}</tr>`;
-  return `<div class="tablewrap" tabindex="0" role="region" aria-label="সাপ্তাহিক ক্লাস রুটিন"><table class="data rt"><caption>একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস রুটিন</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="table-note">রুটিনটির বর্তমান কার্যকারিতা যাচাই করা হয়নি; কলেজের সর্বশেষ রুটিনের সঙ্গে মিলিয়ে নিন। ছোট পর্দায় টেবিলটি ডানে-বাঁয়ে সরানো যায়।</p>`;
+  return `<div class="tablewrap" tabindex="0" role="region" aria-label="সাপ্তাহিক ক্লাস রুটিন"><table class="data rt"><caption>একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস রুটিন</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="table-note">ছোট পর্দায় টেবিলটি ডানে-বাঁয়ে সরানো যায়।</p>`;
 }
 
 /* ---------- exam 2027 table ---------- */

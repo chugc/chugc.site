@@ -84,7 +84,7 @@ ${K.departmentCards()}
       <div class="section-head" style="margin-top:56px"><p class="kicker">তুলনা</p><h2>বিভাগভিত্তিক বিষয় সংখ্যা</h2></div>
       <div class="tablewrap" tabindex="0" role="region" aria-label="বিভাগভিত্তিক বিষয় ও অধ্যায় সংখ্যা">
         <table class="data">
-          <thead><tr><th scope="col">বিভাগ</th><th scope="col">বিষয়</th><th scope="col">বিভাগীয় তালিকা-এন্ট্রি</th><th scope="col">শিক্ষক (যাচাই বাকি)</th></tr></thead>
+          <thead><tr><th scope="col">বিভাগ</th><th scope="col">বিষয়</th><th scope="col">বিভাগীয় তালিকা-এন্ট্রি</th><th scope="col">শিক্ষক</th></tr></thead>
           <tbody>
 ${deptOrder.map((d) => {
   const subs = data.subjects.subjects.filter((s) => s.group === d.group);
@@ -134,12 +134,12 @@ function departmentPages() {
 ${subs.map((s) => `        <a class="dir__item" href="/subjects/${s.id}/">${icon(s.icon)}<span><strong>${escape(s.nameBn)}</strong><small>${escape(s.nameEn)}</small></span><span class="dir__meta">${bn(s.chapters.length)} অধ্যায়</span></a>`).join('\n')}
       </div>
 
-      <div class="section-head" style="margin-top:52px"><p class="kicker">শিক্ষক</p><h2>বিভাগীয় শিক্ষক</h2><p class="small muted">পুরোনো তালিকা; পদবি, কর্মস্থল ও যোগাযোগ কলেজ অফিসে যাচাই করুন।</p></div>
+      <div class="section-head" style="margin-top:52px"><p class="kicker">শিক্ষক</p><h2>বিভাগীয় শিক্ষক</h2><p class="small muted">বিভাগের শিক্ষক পরিচিতি ও যোগাযোগ।</p></div>
       <div class="teacher-grid">
 ${(dept ? dept.teachers : []).map((t) => K.teacherCard(t)).join('\n')}
       </div>
 
-      <div class="section-head" style="margin-top:52px"><p class="kicker">রুটিন</p><h2>সাপ্তাহিক ক্লাস সময়সূচি</h2><p class="small muted">সংরক্ষিত রুটিন; প্রকাশের তারিখ ও বর্তমান কার্যকারিতা যাচাই করা হয়নি। <a href="/routine/">উৎস ও সতর্কতা দেখুন</a>।</p></div>
+      <div class="section-head" style="margin-top:52px"><p class="kicker">রুটিন</p><h2>সাপ্তাহিক ক্লাস সময়সূচি</h2><p class="small muted">বিভাগ অনুযায়ী সাপ্তাহিক সময়সূচি। <a href="/routine/">সম্পূর্ণ রুটিন ও উৎস দেখুন</a>।</p></div>
       ${K.classRoutineTable()}
     </div>
   </section>`;

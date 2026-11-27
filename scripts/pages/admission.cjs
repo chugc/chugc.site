@@ -20,13 +20,13 @@ function page() {
   const main = `${L.pageHero({
     page: p,
     title: 'ভর্তি <span style="color:var(--emerald)">তথ্য</span>',
-    lede: 'সাধারণ ধারণা মাত্র — কোনো নির্দিষ্ট শিক্ষাবর্ষের যাচাইকৃত ভর্তি বিজ্ঞপ্তি নয়। একাদশ ও স্নাতকের নিয়ম আলাদা হতে পারে।',
+    lede: 'ভর্তির সাধারণ ধাপ ও প্রয়োজনীয় তথ্য। একাদশ ও স্নাতকের নিয়ম আলাদা হতে পারে।',
     aside: `<div class="factrow"><span>EIIN</span><b>${bn(C.identity.eiin)}</b></div><div class="factrow"><span>NU কোড</span><b>${bn(C.identity.nuCollegeCode)}</b></div>`,
   })}
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
-        <div class="status-notice" role="note"><span class="tag tag--warning">সাধারণ তথ্য · বর্তমান শিক্ষাবর্ষের জন্য যাচাই বাকি</span><h2>এটি চলমান ভর্তি বিজ্ঞপ্তি নয়</h2><p>এখানের ধাপ ও কাগজপত্র উদাহরণ; কোনো শিক্ষাবর্ষের সরকারি নিয়ম হিসেবে যাচাই করা হয়নি। তারিখ, যোগ্যতা, আসন ও ফি জানতে সর্বশেষ কলেজ, শিক্ষা বোর্ড বা জাতীয় বিশ্ববিদ্যালয়ের বিজ্ঞপ্তি দেখুন।</p><div class="pill-row"><a class="chip" href="/notices/">সাইটের নোটিশ ও উৎস</a><a class="chip" href="/contact/">কলেজ অফিসে যোগাযোগ</a><a class="chip" href="https://chugc.eshiksaems.com/" target="_blank" rel="noopener noreferrer">কলেজ পোর্টাল</a></div></div>
+        <div class="status-notice" role="note"><span class="tag tag--warning">সাধারণ ভর্তি তথ্য</span><h2>এটি চলমান ভর্তি বিজ্ঞপ্তি নয়</h2><p>এখানের ধাপ ও কাগজপত্র সাধারণ উদাহরণ। শিক্ষাবর্ষ অনুযায়ী তারিখ, যোগ্যতা, আসন ও ফি জানতে কলেজ, শিক্ষা বোর্ড বা জাতীয় বিশ্ববিদ্যালয়ের সংশ্লিষ্ট বিজ্ঞপ্তি দেখুন।</p><div class="pill-row"><a class="chip" href="/notices/">সাইটের নোটিশ ও উৎস</a><a class="chip" href="/contact/">কলেজ অফিসে যোগাযোগ</a><a class="chip" href="https://chugc.eshiksaems.com/" target="_blank" rel="noopener noreferrer">কলেজ পোর্টাল</a></div></div>
 
         <h2 style="margin:30px 0 16px">ভর্তির সাধারণ ধাপ</h2>
         <div class="stack" style="--stack-gap:0">
