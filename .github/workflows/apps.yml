@@ -52,6 +52,12 @@ jobs:
           export ANDROID_KEYSTORE_PASSWORD='disposable-ci-test-password'
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
           keytool -genkeypair -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias chugc-upload -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=CI Test Only' -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEYSTORE_PASSWORD" -noprompt
+          # Exercise the same preflight and Base64 path as the real-key workflow.
+          encoded=$(base64 -w 0 "$ANDROID_KEYSTORE_PATH")
+          printf '%s\r\n' "$encoded" | tr -d '\r\n \t' | base64 --decode > "$RUNNER_TEMP/ci-test-decoded.p12"
+          cmp "$ANDROID_KEYSTORE_PATH" "$RUNNER_TEMP/ci-test-decoded.p12"
+          keytool -list -keystore "$RUNNER_TEMP/ci-test-decoded.p12" -storetype PKCS12 -alias chugc-upload -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null
+          rm -f "$RUNNER_TEMP/ci-test-decoded.p12"
           gradle --no-daemon --no-configuration-cache assembleRelease bundleRelease
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose app/build/outputs/apk/release/app-release.apk
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab
