@@ -13,9 +13,56 @@ jobs:
     uses: ./.github/workflows/apps.yml
   signed-android:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-release
+    timeout-minutes: 30
     permissions:
       contents: read
-    uses: ./.github/workflows/android-release.yml
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: Verify preinstalled Android SDK
+        run: test -f "$ANDROID_HOME/platforms/android-35/android.jar"
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Build and verify signed packages
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: chugc-upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then echo '::error::A required Android signing environment secret is empty.'; exit 1; fi
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/chugc-upload-key.p12"
+          trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
+          umask 077
+          # PowerShell may add CRLF when piping a secret to gh; discard ASCII whitespace only.
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n \t' | base64 --decode > "$ANDROID_KEYSTORE_PATH"; then echo '::error::The keystore secret is not valid Base64.'; exit 1; fi
+          unset ANDROID_KEYSTORE_BASE64
+          if ! keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null 2>&1; then echo '::error::Keystore, password or alias is invalid. Check the secrets on your own PC; do not share them.'; exit 1; fi
+          echo '::notice::Keystore preflight passed.'
+          cd android
+          if ! gradle --no-daemon --no-configuration-cache assembleRelease bundleRelease; then echo '::error::Android release compilation or signing failed.'; exit 1; fi
+          echo '::notice::Android packages built.'
+          expected=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
+          if [[ ${#expected} -ne 64 || "$expected" != "$actual" ]]; then echo 'APK certificate does not match the upload key.' >&2; exit 1; fi
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab > "$RUNNER_TEMP/aab-verify.txt"
+          grep -q 'jar verified\.' "$RUNNER_TEMP/aab-verify.txt"
+          echo 'APK certificate matches the upload key; AAB signature verified.'
+          sha256sum app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab > app/build/outputs/android-sha256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cgc-android-signed
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/android-sha256.txt
+          if-no-files-found: error
+          retention-days: 7
   prepare:
     needs: [test-and-build, signed-android]
     if: github.ref == 'refs/heads/main'
