@@ -76,6 +76,10 @@ jobs:
         with: { name: cgc-desktop-Windows-unsigned-beta, path: staging/windows }
       - uses: actions/download-artifact@v4
         with: { name: cgc-desktop-Linux-unsigned-beta, path: staging/linux }
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-lite-Windows-unsigned-test, path: staging/lite-windows }
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-lite-Linux-unsigned-test, path: staging/lite-linux }
       - name: Prepare named files and checksums
         shell: bash
         run: |
@@ -88,6 +92,15 @@ jobs:
           cp staging/linux/*.deb release/cgc-linux-amd64.deb
           cp staging/linux/*.rpm release/cgc-linux-x86_64.rpm
           cp staging/linux/*.tar.gz release/cgc-linux-x64.tar.gz
+          copy_one() {
+            local dir="$1" pattern="$2" target="$3"
+            mapfile -t files < <(find "$dir" -type f -name "$pattern")
+            if [ "${#files[@]}" -ne 1 ]; then echo "Expected one $pattern in $dir, got ${#files[@]}" >&2; exit 1; fi
+            cp "${files[0]}" "$target"
+          }
+          copy_one staging/lite-windows '*.exe' release/cgc-lite-windows-setup.exe
+          copy_one staging/lite-linux '*.deb' release/cgc-lite-linux-amd64.deb
+          copy_one staging/lite-linux '*.rpm' release/cgc-lite-linux-x86_64.rpm
           cd release
           sha256sum cgc-* > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -113,7 +126,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create v0.1.0-beta.1 release/* --target "$GITHUB_SHA" --title 'cgc' --prerelease --notes 'Unofficial cgc beta. Android APK/AAB is signed with the upload key; Windows and Linux x64 packages are unsigned. Android, Windows, Fedora and Debian device installation and runtime have not yet been verified. The site/PWA needs an initial internet connection. Offline information can be outdated. No Play Store publication is implied. SHA256SUMS.txt contains file checksums.'
+          gh release create v0.1.0-beta.2 release/* --target "$GITHUB_SHA" --title 'cgc' --prerelease --notes 'Unofficial cgc beta. Android APK/AAB is signed with the upload key; Windows and Linux x64 packages are unsigned. The native apps include a first-launch offline snapshot and load fresh data when online; Lite uses the system WebView. The browser PWA needs an initial internet connection. Android, Windows, Fedora and Debian device installation and runtime have not yet been verified. Offline information can be outdated. No Play Store publication is implied. SHA256SUMS.txt contains file checksums.'
   github-packages:
     needs: prepare
     if: github.ref == 'refs/heads/main'
@@ -138,4 +151,4 @@ jobs:
           trap 'oras logout ghcr.io > /dev/null 2>&1 || true' EXIT
           cd release
           owner=$(printf '%s' "$GH_OWNER" | tr '[:upper:]' '[:lower:]')
-          oras push "ghcr.io/$owner/cgc:0.1.0-beta.1" --artifact-type application/vnd.cgc.app-bundle.v1 --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" cgc-android.apk cgc-android.aab cgc-windows-setup.exe cgc-windows.zip cgc-linux-amd64.deb cgc-linux-x86_64.rpm cgc-linux-x64.tar.gz SHA256SUMS.txt
+          oras push "ghcr.io/$owner/cgc:0.1.0-beta.2" --artifact-type application/vnd.cgc.app-bundle.v1 --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" cgc-android.apk cgc-android.aab cgc-windows-setup.exe cgc-windows.zip cgc-linux-amd64.deb cgc-linux-x86_64.rpm cgc-linux-x64.tar.gz cgc-lite-windows-setup.exe cgc-lite-linux-amd64.deb cgc-lite-linux-x86_64.rpm SHA256SUMS.txt

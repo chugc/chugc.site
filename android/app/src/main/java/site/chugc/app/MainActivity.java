@@ -60,14 +60,16 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        OfflineSite offlineSite = new OfflineSite(getAssets());
         web.setWebViewClient(new WebViewClient() {
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return offlineSite.intercept(request); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) { return route(req.getUrl()); }
             @SuppressWarnings("deprecation") @Override public boolean shouldOverrideUrlLoading(WebView view, String url) { return route(Uri.parse(url)); }
             @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) { if (!url.startsWith("data:")) showingError = false; }
             @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError error) {
                 if (req.isForMainFrame() && !showingError) {
                     showingError = true;
-                    view.loadDataWithBaseURL(null, "<!doctype html><html lang='bn'><meta name='viewport' content='width=device-width,initial-scale=1'><body style='font-family:sans-serif;padding:24px;line-height:1.6'><h1>পেজ খোলা যায়নি</h1><p>প্রথমবার ইন্টারনেট দিয়ে অ্যাপ খুলুন। সংরক্ষিত অফলাইন কপি না থাকলে সংযোগ চালু করে আবার চেষ্টা করুন।</p><p><a href='" + HOME + "'>আবার চেষ্টা করুন</a></p></body></html>", "text/html", "UTF-8", null);
+                    view.loadDataWithBaseURL(null, "<!doctype html><html lang='bn'><meta name='viewport' content='width=device-width,initial-scale=1'><body style='font-family:sans-serif;padding:24px;line-height:1.6'><h1>পেজ খোলা যায়নি</h1><p>এই পৃষ্ঠার অফলাইন কপি না থাকলে ইন্টারনেট চালু করে আবার চেষ্টা করুন।</p><p><a href='" + HOME + "'>আবার চেষ্টা করুন</a></p></body></html>", "text/html", "UTF-8", null);
                 }
             }
         });

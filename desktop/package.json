@@ -1,6 +1,6 @@
 {
   "name": "cgc",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "description": "Unofficial Chunarughat Government College information app",
   "homepage": "https://main.chugc.workers.dev/",
@@ -8,7 +8,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test policy.test.cjs",
+    "test": "node --test policy.test.cjs offline.test.cjs",
     "dist:win": "electron-builder --win nsis zip --x64 --publish never",
     "dist:linux": "electron-builder --linux deb rpm tar.gz --x64 --publish never"
   },
@@ -20,7 +20,8 @@
     "appId": "site.chugc.college.desktop",
     "productName": "cgc",
     "directories": { "output": "dist" },
-    "files": ["main.cjs", "policy.cjs", "package.json", "icon.png"],
+    "files": ["main.cjs", "policy.cjs", "offline.cjs", "package.json", "icon.png"],
+    "extraResources": [{ "from": "../public", "to": "web" }],
     "win": { "target": ["nsis", "zip"], "icon": "icon.ico", "signAndEditExecutable": false },
     "linux": { "target": ["deb", "rpm", "tar.gz"], "icon": "icon.png", "category": "Education", "maintainer": "CHUGC site contributors" }
   }
