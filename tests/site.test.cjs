@@ -159,7 +159,8 @@ test('sitemap and robots are valid', () => {
 
 test('manifest is valid JSON with the site identity', () => {
   const m = JSON.parse(read(path.join(PUBLIC, 'manifest.webmanifest')));
-  assert.strictEqual(m.name, 'চুনারুঘাট সরকারি কলেজ');
+  assert.strictEqual(m.name, 'cgc');
+  assert.strictEqual(m.short_name, 'cgc');
   assert.strictEqual(m.start_url, '/');
   assert.ok(m.icons.length);
 });
@@ -382,4 +383,24 @@ test('app build targets and signing workflow remain explicit and isolated', () =
   assert.ok(standard.includes('disposable-ci-test-password'));
   const gradle = read(path.join(root, 'android/app/build.gradle'));
   assert.match(gradle, /Release signing requires ANDROID_KEYSTORE_PATH and ANDROID_KEYSTORE_PASSWORD/);
+});
+
+test('cgc app identity and manual beta distribution are consistent', () => {
+  const root = path.resolve(PUBLIC, '..');
+  const desktop = JSON.parse(read(path.join(root, 'desktop/package.json')));
+  const lock = JSON.parse(read(path.join(root, 'desktop/package-lock.json')));
+  const manifest = JSON.parse(read(path.join(PUBLIC, 'manifest.webmanifest')));
+  assert.equal(desktop.name, 'cgc');
+  assert.equal(desktop.build.productName, 'cgc');
+  assert.equal(lock.packages[''].name, 'cgc');
+  assert.equal(manifest.name, 'cgc');
+  assert.match(read(path.join(root, 'android/app/src/main/AndroidManifest.xml')), /android:label="cgc"/);
+  assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/releases'));
+  for (const name of ['apps.yml', 'android-release.yml']) assert.match(read(path.join(root, '.github/workflows', name)), /workflow_call:/);
+  const publish = read(path.join(root, '.github/workflows/publish-cgc.yml'));
+  assert.match(publish, /workflow_dispatch:/);
+  assert.doesNotMatch(publish, /pull_request:|push:/);
+  assert.match(publish, /needs: \[test-and-build, signed-android\]/);
+  assert.match(publish, /--prerelease/);
+  assert.match(publish, /oras push/);
 });

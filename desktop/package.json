@@ -1,5 +1,5 @@
 {
-  "name": "chugc-college-app",
+  "name": "cgc",
   "version": "0.1.0-beta.1",
   "private": true,
   "description": "Unofficial Chunarughat Government College information app",
@@ -18,7 +18,7 @@
   },
   "build": {
     "appId": "site.chugc.college.desktop",
-    "productName": "CHUGC College",
+    "productName": "cgc",
     "directories": { "output": "dist" },
     "files": ["main.cjs", "policy.cjs", "package.json", "icon.png"],
     "win": { "target": ["nsis", "zip"], "icon": "icon.ico", "signAndEditExecutable": false },

@@ -9,11 +9,12 @@ function openExternal(url) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 320, minHeight: 440,
-    title: 'চুনারুঘাট সরকারি কলেজ', backgroundColor: '#fbfaf6',
+    title: 'cgc', backgroundColor: '#fbfaf6',
     icon: path.join(__dirname, 'icon.png'),
     webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true, webviewTag: false },
   });
   win.removeMenu();
+  win.on('page-title-updated', (event) => { event.preventDefault(); win.setTitle('cgc'); });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (classify(url) === 'internal') win.loadURL(url); else openExternal(url);
     return { action: 'deny' };
