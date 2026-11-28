@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder};
-use tauri::webview::NewWindowResponse;
+use tauri::webview::{NewWindowResponse, PageLoadEvent};
 
 static SITE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../public");
 static TEMP_ID: AtomicU64 = AtomicU64::new(0);
@@ -101,8 +101,21 @@ fn main() {
             std::thread::spawn(move || responder.respond(serve(&path, query.as_deref(), &method, cache, &client, offline)));
         })
         .setup(|app| {
+            let smoke = std::env::var_os("CGC_LITE_FORCE_OFFLINE").is_some();
+            if smoke {
+                let handle = app.handle().clone();
+                std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(45)); handle.exit(1); });
+            }
             WebviewWindowBuilder::new(app, "main", WebviewUrl::CustomProtocol("cgc://localhost/".parse().unwrap()))
                 .title("cgc lite").inner_size(1100.0, 760.0).min_inner_size(320.0, 440.0)
+                .on_page_load(move |window, payload| {
+                    if smoke && payload.event() == PageLoadEvent::Finished {
+                        let _ = window.eval(r#"if (document.querySelector('h1') && document.querySelector('#offline-banner[data-offline-copy="true"]') && document.styleSheets.length) { document.title = 'CGC_SMOKE_OK'; }"#);
+                    }
+                })
+                .on_document_title_changed(move |window, title| {
+                    if smoke && title == "CGC_SMOKE_OK" { window.app_handle().exit(0); }
+                })
                 .on_navigation(|url| { if internal(url) { true } else { open_external(url); false } })
                 .on_new_window(|url, _features| { if !internal(&url) { open_external(&url); } NewWindowResponse::Deny })
                 .build()?;
