@@ -33,7 +33,8 @@ jobs:
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/chugc-upload-key.p12"
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
           umask 077
-          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"; then echo '::error::The keystore secret is not valid Base64.'; exit 1; fi
+          # PowerShell may add CRLF when piping a secret to gh; discard ASCII whitespace only.
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n \t' | base64 --decode > "$ANDROID_KEYSTORE_PATH"; then echo '::error::The keystore secret is not valid Base64.'; exit 1; fi
           unset ANDROID_KEYSTORE_BASE64
           if ! keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null 2>&1; then echo '::error::Keystore, password or alias is invalid. Check the secrets on your own PC; do not share them.'; exit 1; fi
           echo '::notice::Keystore preflight passed.'
