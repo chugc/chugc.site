@@ -7,10 +7,15 @@ def signingPassword = System.getenv('ANDROID_KEYSTORE_PASSWORD')
 def signingAlias = System.getenv('ANDROID_KEY_ALIAS') ?: 'chugc-upload'
 def signingReady = signingPath && signingPassword
 
+def prepareOfflineAssets = tasks.register('prepareOfflineAssets', Copy) {
+    from(rootProject.file('../public')) { into 'site' }
+    into layout.buildDirectory.dir('generated/offlineAssets')
+}
+
 android {
     namespace 'site.chugc.app'
     compileSdk 35
-    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/offlineAssets'))
+    sourceSets.main.assets.srcDir(prepareOfflineAssets)
     defaultConfig {
         applicationId 'site.chugc.college'
         minSdk 23
@@ -38,13 +43,6 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
-def prepareOfflineAssets = tasks.register('prepareOfflineAssets', Copy) {
-    from rootProject.file('../public')
-    into layout.buildDirectory.dir('generated/offlineAssets/site')
-}
-tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
-    dependsOn prepareOfflineAssets
-}
 
 gradle.taskGraph.whenReady { graph ->
     if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('release') } && !signingReady) {
