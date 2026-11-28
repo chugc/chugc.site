@@ -1,0 +1,94 @@
+name: Publish cgc beta
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: cgc-beta-publish
+  cancel-in-progress: false
+jobs:
+  test-and-build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/apps.yml
+  signed-android:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/android-release.yml
+  prepare:
+    needs: [test-and-build, signed-android]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-android-signed, path: staging/android }
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-desktop-Windows-unsigned-beta, path: staging/windows }
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-desktop-Linux-unsigned-beta, path: staging/linux }
+      - name: Prepare named files and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          cp staging/android/apk/release/app-release.apk release/cgc-android.apk
+          cp staging/android/bundle/release/app-release.aab release/cgc-android.aab
+          cp staging/windows/*.exe release/cgc-windows-setup.exe
+          cp staging/windows/*.zip release/cgc-windows.zip
+          cp staging/linux/*.deb release/cgc-linux-amd64.deb
+          cp staging/linux/*.rpm release/cgc-linux-x86_64.rpm
+          cp staging/linux/*.tar.gz release/cgc-linux-x64.tar.gz
+          cd release
+          sha256sum cgc-* > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cgc-release-files
+          path: release/*
+          if-no-files-found: error
+          retention-days: 7
+  github-release:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-release-files, path: release }
+      - name: Publish beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create v0.1.0-beta.1 release/* --target "$GITHUB_SHA" --title 'cgc' --prerelease --notes 'Unofficial cgc beta. Android APK/AAB is signed with the upload key; Windows and Linux x64 packages are unsigned. Android, Windows, Fedora and Debian device installation and runtime have not yet been verified. The site/PWA needs an initial internet connection. Offline information can be outdated. No Play Store publication is implied. SHA256SUMS.txt contains file checksums.'
+  github-packages:
+    needs: prepare
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: android-release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: cgc-release-files, path: release }
+      - uses: oras-project/setup-oras@v1
+      - name: Push release files as an OCI artifact to GitHub Packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_OWNER: ${{ github.repository_owner }}
+          GH_ACTOR: ${{ github.actor }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GH_ACTOR" --password-stdin
+          trap 'oras logout ghcr.io > /dev/null 2>&1 || true' EXIT
+          cd release
+          owner=$(printf '%s' "$GH_OWNER" | tr '[:upper:]' '[:lower:]')
+          oras push "ghcr.io/$owner/cgc:0.1.0-beta.1" --artifact-type application/vnd.cgc.app-bundle.v1 --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" cgc-android.apk cgc-android.aab cgc-windows-setup.exe cgc-windows.zip cgc-linux-amd64.deb cgc-linux-x86_64.rpm cgc-linux-x64.tar.gz SHA256SUMS.txt

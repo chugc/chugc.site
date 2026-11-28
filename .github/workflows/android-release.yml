@@ -1,6 +1,7 @@
 name: Android signed test build
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -28,14 +29,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$ANDROID_KEYSTORE_BASE64" && test -n "$ANDROID_KEYSTORE_PASSWORD"
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then echo '::error::A required Android signing environment secret is empty.'; exit 1; fi
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/chugc-upload-key.p12"
           trap 'rm -f "$ANDROID_KEYSTORE_PATH"' EXIT
           umask 077
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"; then echo '::error::The keystore secret is not valid Base64.'; exit 1; fi
           unset ANDROID_KEYSTORE_BASE64
+          if ! keytool -list -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD > /dev/null 2>&1; then echo '::error::Keystore, password or alias is invalid. Check the secrets on your own PC; do not share them.'; exit 1; fi
+          echo '::notice::Keystore preflight passed.'
           cd android
-          gradle --no-daemon --no-configuration-cache assembleRelease bundleRelease
+          if ! gradle --no-daemon --no-configuration-cache assembleRelease bundleRelease; then echo '::error::Android release compilation or signing failed.'; exit 1; fi
+          echo '::notice::Android packages built.'
           expected=$(keytool -list -v -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | awk '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')
           actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
           if [[ ${#expected} -ne 64 || "$expected" != "$actual" ]]; then echo 'APK certificate does not match the upload key.' >&2; exit 1; fi
@@ -45,7 +49,7 @@ jobs:
           sha256sum app/build/outputs/apk/release/app-release.apk app/build/outputs/bundle/release/app-release.aab > app/build/outputs/android-sha256.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: CHUGC-Android-signed-test-APK-and-AAB
+          name: cgc-android-signed
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab

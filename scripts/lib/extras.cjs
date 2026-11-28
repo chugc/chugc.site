@@ -7,8 +7,8 @@ const S = require('./structure.cjs');
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d3d2f"/><g fill="none" stroke="#d9b464" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22c-5-3.4-10-3.4-15-1.7v24c5-1.7 10-1.7 15 1.7 5-3.4 10-3.4 15-1.7v-24c-5-1.7-10-1.7-15 1.7Z"/><path d="M32 22v24"/></g><circle cx="32" cy="14" r="3" fill="#d9b464"/></svg>`;
 
 const MANIFEST = {
-  name: 'চুনারুঘাট সরকারি কলেজ',
-  short_name: 'চুসা.ক.',
+  name: 'cgc',
+  short_name: 'cgc',
   description: 'চুনারুঘাট সরকারি কলেজের তথ্যসেবা — পরিচিতি, বিভাগ, রুটিন, শিক্ষক, ভর্তি ও শিক্ষার্থী কর্নার।',
   lang: 'bn',
   dir: 'ltr',
