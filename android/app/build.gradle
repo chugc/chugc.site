@@ -10,12 +10,13 @@ def signingReady = signingPath && signingPassword
 android {
     namespace 'site.chugc.app'
     compileSdk 35
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/offlineAssets'))
     defaultConfig {
         applicationId 'site.chugc.college'
         minSdk 23
         targetSdk 35
-        versionCode 2
-        versionName '0.1.0-beta.1'
+        versionCode 3
+        versionName '0.1.0-beta.2'
     }
     signingConfigs {
         release {
@@ -35,6 +36,14 @@ android {
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+def prepareOfflineAssets = tasks.register('prepareOfflineAssets', Copy) {
+    from rootProject.file('../public')
+    into layout.buildDirectory.dir('generated/offlineAssets/site')
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn prepareOfflineAssets
 }
 
 gradle.taskGraph.whenReady { graph ->

@@ -9,3 +9,6 @@ dist/
 *.p12
 *.pfx
 __pycache__/
+
+# Rust/Tauri build outputs
+target/

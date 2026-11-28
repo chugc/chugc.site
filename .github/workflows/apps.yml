@@ -32,6 +32,14 @@ jobs:
         with: { gradle-version: '8.10.2' }
       - run: gradle --no-daemon assembleDebug
         working-directory: android
+      - name: Verify bundled offline site in Android APK
+        working-directory: android
+        shell: bash
+        run: |
+          unzip -l app/build/outputs/apk/debug/app-debug.apk > "$RUNNER_TEMP/android-apk-contents.txt"
+          grep -q 'assets/site/index.html' "$RUNNER_TEMP/android-apk-contents.txt"
+          grep -q 'assets/site/teachers/index.html' "$RUNNER_TEMP/android-apk-contents.txt"
+          grep -q 'assets/site/assets/css/base.css' "$RUNNER_TEMP/android-apk-contents.txt"
       - name: Release fails closed without signing credentials
         working-directory: android
         shell: bash
@@ -93,6 +101,9 @@ jobs:
       - name: Runtime sandbox smoke test
         if: runner.os == 'Linux'
         run: xvfb-run -a env CHUGC_SMOKE=1 ./node_modules/.bin/electron . --no-sandbox
+      - name: Desktop offline-first smoke test
+        if: runner.os == 'Linux'
+        run: xvfb-run -a env CGC_OFFLINE_SMOKE=1 ./node_modules/.bin/electron . --no-sandbox
       - name: Build Windows packages
         if: runner.os == 'Windows'
         run: npm run ${{ matrix.build }}
@@ -135,5 +146,56 @@ jobs:
             desktop/dist/*.deb
             desktop/dist/*.rpm
             desktop/dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+  lite:
+    name: Lite ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            runner: windows-latest
+            build: build:windows
+          - name: Linux
+            runner: ubuntu-latest
+            build: build:linux
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: lite/package-lock.json }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux WebView and bundling dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf rpm
+      - run: npm ci --no-audit --no-fund
+        working-directory: lite
+      - name: Test first-launch offline assets and path safety
+        run: npm run test:rust
+        working-directory: lite
+      - name: Build Lite installers
+        run: npm run ${{ matrix.build }}
+        working-directory: lite
+      - name: Check Lite installers
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ '${{ matrix.name }}' = Linux ]; then
+            compgen -G 'lite/src-tauri/target/release/bundle/deb/*.deb' > /dev/null
+            compgen -G 'lite/src-tauri/target/release/bundle/rpm/*.rpm' > /dev/null
+            du -h lite/src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm}
+          else
+            compgen -G 'lite/src-tauri/target/release/bundle/nsis/*.exe' > /dev/null
+            du -h lite/src-tauri/target/release/bundle/nsis/*.exe
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cgc-lite-${{ matrix.name }}-unsigned-test
+          path: |
+            lite/src-tauri/target/release/bundle/nsis/*.exe
+            lite/src-tauri/target/release/bundle/deb/*.deb
+            lite/src-tauri/target/release/bundle/rpm/*.rpm
           if-no-files-found: error
           retention-days: 7
