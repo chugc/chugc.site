@@ -376,6 +376,7 @@ test('app build targets and signing workflow remain explicit and isolated', () =
   assert.match(release, /secrets\.ANDROID_KEYSTORE_BASE64/);
   assert.match(release, /secrets\.ANDROID_KEYSTORE_PASSWORD/);
   assert.match(release, /trap 'rm -f/);
+  assert.match(release, /tr -d '\\r\\n \\t'/, 'strip Windows line endings before decoding');
   assert.match(release, /apksigner.*verify/);
   assert.match(release, /jarsigner -verify/);
   const standard = read(path.join(root, '.github/workflows/apps.yml'));
