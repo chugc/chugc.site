@@ -396,7 +396,11 @@ test('cgc app identity and manual beta distribution are consistent', () => {
   assert.equal(lock.packages[''].name, 'cgc');
   assert.equal(manifest.name, 'cgc');
   assert.match(read(path.join(root, 'android/app/src/main/AndroidManifest.xml')), /android:label="cgc"/);
-  assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/releases'));
+  const appPage = read(fileFor('/app/'));
+  assert.ok(appPage.includes('https://github.com/chugc/chugc.site/releases'));
+  for (const file of ['cgc-android.apk', 'cgc-windows-setup.exe', 'cgc-linux-amd64.deb', 'cgc-linux-x86_64.rpm']) {
+    assert.ok(appPage.includes(`https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.1/${file}`), file);
+  }
   for (const name of ['apps.yml', 'android-release.yml']) assert.match(read(path.join(root, '.github/workflows', name)), /workflow_call:/);
   const publish = read(path.join(root, '.github/workflows/publish-cgc.yml'));
   assert.match(publish, /workflow_dispatch:/);
