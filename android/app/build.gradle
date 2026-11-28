@@ -15,7 +15,7 @@ def prepareOfflineAssets = tasks.register('prepareOfflineAssets', Copy) {
 android {
     namespace 'site.chugc.app'
     compileSdk 35
-    sourceSets.main.assets.srcDir(prepareOfflineAssets)
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/offlineAssets'))
     defaultConfig {
         applicationId 'site.chugc.college'
         minSdk 23
@@ -43,6 +43,13 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
+
+// Both the asset merger and lint model read this generated source directory.
+tasks.configureEach { task ->
+    if ((task.name.startsWith('merge') && task.name.endsWith('Assets')) || task.name.toLowerCase(Locale.ROOT).contains('lint')) {
+        task.dependsOn(prepareOfflineAssets)
+    }
+}
 
 gradle.taskGraph.whenReady { graph ->
     if (graph.allTasks.any { it.project == project && it.name.toLowerCase(Locale.ROOT).contains('release') } && !signingReady) {
