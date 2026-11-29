@@ -230,7 +230,7 @@ test('Cloudflare config serves static pages and enables branch previews', () => 
   assert.strictEqual(config.assets.not_found_handling, '404-page');
   assert.strictEqual(config.main, './worker/index.mjs');
   assert.strictEqual(config.assets.binding, 'ASSETS');
-  assert.deepStrictEqual(config.assets.run_worker_first, ['/api/feedback']);
+  assert.deepStrictEqual(config.assets.run_worker_first, ['/*', '!/assets/*', '!/sw.js', '!/manifest.webmanifest']);
   assert.deepStrictEqual(config.previews, {});
   assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });

@@ -7,7 +7,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/feedback"]
+    "run_worker_first": ["/*", "!/assets/*", "!/sw.js", "!/manifest.webmanifest"]
   },
   // Required by the Cloudflare Workers Builds preview command.
   "previews": {}

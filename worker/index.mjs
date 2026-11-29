@@ -1,3 +1,9 @@
-import {handle} from './feedback.mjs';
+import {handle as feedback} from './feedback.mjs';
+import {serveSite} from './site.mjs';
 
-export default {fetch(request, env) { return handle(request, env); }};
+export default {
+  fetch(request, env) {
+    return new URL(request.url).pathname === '/api/feedback'
+      ? feedback(request, env) : serveSite(request, env);
+  },
+};
