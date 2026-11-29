@@ -380,7 +380,11 @@ test('app build targets and signing workflow remain explicit and isolated', () =
   assert.match(release, /apksigner.*verify/);
   assert.match(release, /jarsigner -verify/);
   const standard = read(path.join(root, '.github/workflows/apps.yml'));
-  assert.ok(!standard.includes('secrets.ANDROID_KEYSTORE'), 'PR workflow must not use release secrets');
+  const triggers = standard.match(/^on:\n((?:  .*\n)+)/m)?.[1] || '';
+  assert.match(triggers, /workflow_dispatch:/, 'manual app builds remain available');
+  assert.match(triggers, /workflow_call:/, 'the release workflow can still invoke app builds');
+  assert.doesNotMatch(triggers, /^  (?:push|pull_request):/m, 'ordinary changes must not trigger expensive builds');
+  assert.ok(!standard.includes('secrets.ANDROID_KEYSTORE'), 'app builds must not use release secrets');
   assert.ok(standard.includes('disposable-ci-test-password'));
   const gradle = read(path.join(root, 'android/app/build.gradle'));
   assert.match(gradle, /Release signing requires ANDROID_KEYSTORE_PATH and ANDROID_KEYSTORE_PASSWORD/);

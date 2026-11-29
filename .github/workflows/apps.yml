@@ -1,8 +1,7 @@
 name: Build college apps
+# App builds are resource-intensive. Run them explicitly or from the release workflow;
+# ordinary pushes and pull requests must not launch native build matrices.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
   workflow_call:
 permissions:
