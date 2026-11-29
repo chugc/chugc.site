@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {pathToFileURL} = require('node:url');
 const path = require('node:path');
-const worker = import(pathToFileURL(path.resolve(__dirname, '../worker/index.mjs')));
+const worker = import(pathToFileURL(path.resolve(__dirname, '../worker/feedback.mjs')));
 const api = 'https://main.chugc.workers.dev/api/feedback';
 const env = { ASSETS: { fetch: async () => new Response('static 404', {status: 404}) } };
 const request = (body, options = {}) => new Request(api, {method: 'POST', headers: {'content-type': 'application/json'}, body: typeof body === 'string' ? body : JSON.stringify(body), ...options});
@@ -35,7 +35,7 @@ test('valid feedback forwards only the intended fields to the fixed endpoint', a
 });
 
 test('Cloudflare execution context is not mistaken for the upstream fetch function', async () => {
-  const {default: entry} = await worker;
+  const {default: entry} = await import(pathToFileURL(path.resolve(__dirname, '../worker/index.mjs')));
   const original = globalThis.fetch;
   globalThis.fetch = async () => Response.json({accepted: true});
   try {
