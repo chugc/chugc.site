@@ -2,9 +2,12 @@
   // Cloudflare Workers serves the generated static site from this directory.
   "name": "main",
   "compatibility_date": "2026-11-25",
+  "main": "./worker/index.mjs",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/feedback"]
   },
   // Required by the Cloudflare Workers Builds preview command.
   "previews": {}

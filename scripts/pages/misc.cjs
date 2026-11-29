@@ -83,16 +83,23 @@ function feedback() {
   const main = `${L.pageHero({
     page: p,
     title: 'মতামত ও <span style="color:var(--emerald)">সমস্যা জানান</span>',
-    lede: 'সাইটের ভুল তথ্য, অসম্পূর্ণ বিভাগ বা নতুন কোনো পরামর্শ থাকলে জানান। যোগাযোগের জন্য সাইট পরিচালক বা কলেজ অফিসের ঠিকানা ব্যবহার করুন।',
+    lede: 'সাইটের ভুল তথ্য, অসম্পূর্ণ বিভাগ বা নতুন কোনো পরামর্শ থাকলে জানান।',
   })}
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
         <div class="card">
-          <h2>সাইট পরিচালকের সঙ্গে যোগাযোগ</h2>
-          <p>সাইটে তথ্য সংশোধন বা পরামর্শ দিতে সরাসরি WhatsApp ব্যবহার করুন। কলেজের প্রাতিষ্ঠানিক বিষয়ে কলেজ অফিসে যোগাযোগ করুন।</p>
-          <p><strong>পাসওয়ার্ড বা ব্যক্তিগত তথ্য পাঠাবেন না।</strong></p>
-          <a class="btn" href="${escape(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp খুলুন</a>
+          <h2>মতামত পাঠান</h2>
+          <p>তথ্য সংশোধন, সমস্যা বা পরামর্শ লিখুন। আপনার লেখা সাইট পরিচালকের Google Apps Script সেবায় পাঠানো হবে।</p>
+          <p class="small muted" id="feedback-help">পাসওয়ার্ড, ফোন নম্বর বা সংবেদনশীল ব্যক্তিগত তথ্য লিখবেন না। পাঠাতে ইন্টারনেট ও JavaScript প্রয়োজন।</p>
+          <form id="feedback-form" class="form-grid" style="margin-top:20px" aria-describedby="feedback-help">
+            <div class="field"><label for="feedback-title">বিষয়</label><input id="feedback-title" name="title" type="text" maxlength="120" required autocomplete="off" placeholder="যেমন: সাইটের তথ্য সংশোধন"></div>
+            <div class="field"><label for="feedback-body">মতামত</label><textarea id="feedback-body" name="body" maxlength="500" required rows="7" placeholder="সমস্যা বা পরামর্শ লিখুন"></textarea><span class="hint">সর্বোচ্চ ৫০০ অক্ষর</span></div>
+            <div hidden aria-hidden="true"><label for="feedback-website">Website</label><input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+            <div><button class="btn" type="submit" disabled>মতামত পাঠান ${icon('arrow')}</button></div>
+            <p id="feedback-status" class="form-status" role="status" aria-live="polite" hidden></p>
+          </form>
+          <noscript><p class="small">মতামত পাঠাতে JavaScript চালু করুন, অথবা পাশে দেওয়া WhatsApp লিংক ব্যবহার করুন।</p></noscript>
         </div>
       </div>
       <aside class="stack" style="--stack-gap:14px">

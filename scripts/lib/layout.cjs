@@ -42,7 +42,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 <script src="/assets/js/site.js?${ASSET_V}" defer></script>
 <script src="/assets/js/app.js?${ASSET_V}" defer></script>
 ${page && page.id === 'gallery' ? `<script src="/assets/js/archive-gallery.js?${ASSET_V}" defer></script>` : ''}
-${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
+${page && page.id === 'feedback' ? `<script src="/assets/js/feedback.js?${ASSET_V}" defer></script>\n` : ''}${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
 </head>
 <body class="page-${page ? page.id.replace(/[^a-z0-9]+/gi, '-') : 'home'}">
 <div id="offline-banner" hidden role="status">অফলাইন কপি দেখানো হচ্ছে — নোটিশ, শিক্ষক, ভর্তি ও রুটিন পুরোনো হতে পারে। ইন্টারনেট চালু করে পেজটি রিফ্রেশ করুন।</div>
