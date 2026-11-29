@@ -73,3 +73,17 @@ test('feedback routing still reaches its own handler', async () => {
   const res = await worker.fetch(new Request('https://chugc.cyou/api/feedback'), env, {});
   assert.deepEqual(await res.json(), {ok:true});
 });
+
+test('public site version exposes only the generated content revision without caching', async () => {
+  const {default: worker} = await entry;
+  const assets = {ASSETS: {fetch: async req => {
+    assert.equal(new URL(req.url).pathname, '/sw.js');
+    return new Response(fixture('sw.js'));
+  }}};
+  const res = await worker.fetch(new Request('https://main.chugc.workers.dev/api/site-version'), assets);
+  assert.match((await res.json()).version, /^[a-f0-9]{16}$/);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.equal((await worker.fetch(new Request('https://main.chugc.workers.dev/api/site-version', {method:'POST'}), assets)).status, 405);
+  assert.equal((await worker.fetch(new Request('https://main.chugc.workers.dev/api/site-version'), {ASSETS:{fetch: async () => new Response('bad')}})).status, 503);
+});

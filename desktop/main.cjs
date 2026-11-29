@@ -60,6 +60,7 @@ app.whenReady().then(() => {
   const root = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.resolve(__dirname, '../public');
   session.defaultSession.protocol.handle('https', offlineHandler({
     root,
+    cacheRoot: path.join(app.getPath('userData'), 'site-cache'),
     forceOffline: process.env.CGC_OFFLINE_SMOKE === '1',
     fetchNetwork: (request, signal) => net.fetch(request, { bypassCustomProtocolHandlers: true, signal, cache: 'no-store' }),
   }));

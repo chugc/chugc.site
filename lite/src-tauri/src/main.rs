@@ -4,13 +4,16 @@ use include_dir::{include_dir, Dir};
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 use tauri::{http, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
 
 static SITE: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../../public");
 static TEMP_ID: AtomicU64 = AtomicU64::new(0);
+static CACHE_LOCK: Mutex<()> = Mutex::new(());
 const MAX_SIZE: u64 = 8 * 1024 * 1024;
+const MAX_CACHE: u64 = 32 * 1024 * 1024;
 const ORIGIN: &str = "https://main.chugc.workers.dev";
 
 // Reject any encoded/path-special characters rather than ever accessing arbitrary files.
@@ -21,8 +24,24 @@ fn safe_file(path: &str) -> Option<String> {
     if path.split('/').any(|part| part == "..") { return None; }
     let mut name = path.trim_start_matches('/').to_owned();
     if name.is_empty() || name.ends_with('/') { name.push_str("index.html"); }
-    if name == "sw.js" { return None; } // native protocol supplies offline behavior
+    if name == "sw.js" || name.starts_with("api/") { return None; }
     Some(name)
+}
+
+// Only cache public static-looking paths and version-only asset queries.
+fn cacheable(name: &str, query: Option<&str>) -> bool {
+    let extension = Path::new(name).extension().and_then(|s| s.to_str()).unwrap_or("");
+    if !["html", "css", "js", "json", "webmanifest", "xml", "txt", "svg", "png", "jpg", "jpeg", "webp", "woff2"].contains(&extension) { return false; }
+    if let Some(query) = query {
+        let mut parts = query.split('&');
+        let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+        let version = parts.next().and_then(|p| p.strip_prefix("v="));
+        if !name.starts_with("assets/") || !version.map(digits).unwrap_or(false) { return false; }
+        if let Some(extra) = parts.next() {
+            if !extra.strip_prefix("scene=").map(digits).unwrap_or(false) || parts.next().is_some() { return false; }
+        }
+    }
+    true
 }
 
 fn marked_offline(data: Vec<u8>, name: &str) -> Vec<u8> {
@@ -32,6 +51,7 @@ fn marked_offline(data: Vec<u8>, name: &str) -> Vec<u8> {
 }
 
 fn save_cache(root: &Path, name: &str, data: &[u8]) {
+    let _guard = match CACHE_LOCK.lock() { Ok(guard) => guard, Err(_) => return };
     let target = root.join(name);
     if let Some(parent) = target.parent() {
         if std::fs::create_dir_all(parent).is_err() { return; }
@@ -45,6 +65,26 @@ fn save_cache(root: &Path, name: &str, data: &[u8]) {
         }
         let _ = std::fs::remove_file(temp);
     }
+    fn collect(dir: &Path, entries: &mut Vec<(PathBuf, u64, std::time::SystemTime)>) {
+        if let Ok(files) = std::fs::read_dir(dir) {
+            for file in files.flatten() {
+                if let Ok(meta) = file.metadata() {
+                    if meta.is_dir() { collect(&file.path(), entries); }
+                    else if meta.is_file() && !file.file_name().to_string_lossy().ends_with(".tmp") {
+                        entries.push((file.path(), meta.len(), meta.modified().unwrap_or(std::time::UNIX_EPOCH)));
+                    }
+                }
+            }
+        }
+    }
+    let mut entries = Vec::new();
+    collect(root, &mut entries);
+    let mut total: u64 = entries.iter().map(|e| e.1).sum();
+    entries.sort_by_key(|e| e.2);
+    for (file, size, _) in entries {
+        if total <= MAX_CACHE { break; }
+        if std::fs::remove_file(file).is_ok() { total = total.saturating_sub(size); }
+    }
 }
 
 fn response(status: u16, mime: &str, data: Vec<u8>) -> http::Response<Vec<u8>> {
@@ -56,25 +96,29 @@ fn serve(path: &str, query: Option<&str>, method: &str, cache: Option<PathBuf>, 
     let name = match safe_file(path) { Some(n) => n, None => return response(404, "text/plain", b"Not found".to_vec()) };
     let mime = mime_guess::from_path(&name).first_or_octet_stream().essence_str().to_owned();
     let bundled = SITE.get_file(&name);
+    let eligible = cacheable(&name, query);
     if !force_offline {
         let url = format!("{}{}{}", ORIGIN, path, query.map(|q| format!("?{}", q)).unwrap_or_default());
         if let Ok(res) = client.get(url).send() {
             if res.status().is_success() {
                 let mut bytes = Vec::new();
                 if res.take(MAX_SIZE + 1).read_to_end(&mut bytes).is_ok() && bytes.len() as u64 <= MAX_SIZE {
-                    // Cache only the public bundled paths, never arbitrary requests or HTML queries.
-                    if bundled.is_some() && (query.is_none() || name.starts_with("assets/")) {
-                        if let Some(root) = &cache { save_cache(root, &name, &bytes); }
-                    }
+                    if eligible { if let Some(root) = &cache { save_cache(root, &name, &bytes); } }
                     return response(200, &mime, bytes);
                 }
+            } else if res.status().is_client_error() {
+                return response(res.status().as_u16(), "text/plain; charset=utf-8", "পৃষ্ঠাটি পাওয়া যায়নি।".as_bytes().to_vec());
             }
         }
     }
-    if let Some(data) = cache.and_then(|root| std::fs::read(root.join(&name)).ok()) {
-        return response(200, &mime, marked_offline(data, &name));
+    // Never serve a generic cached page in response to an arbitrary query.
+    if eligible {
+        if let Some(root) = cache {
+            let data = CACHE_LOCK.lock().ok().and_then(|_guard| std::fs::read(root.join(&name)).ok());
+            if let Some(data) = data { return response(200, &mime, marked_offline(data, &name)); }
+        }
+        if let Some(file) = bundled { return response(200, &mime, marked_offline(file.contents().to_vec(), &name)); }
     }
-    if let Some(file) = bundled { return response(200, &mime, marked_offline(file.contents().to_vec(), &name)); }
     response(503, "text/plain; charset=utf-8", "অফলাইনে এই পৃষ্ঠাটি সংরক্ষিত নেই।".as_bytes().to_vec())
 }
 
@@ -133,6 +177,21 @@ mod tests {
         assert_eq!(safe_file("/").as_deref(), Some("index.html"));
         assert_eq!(safe_file("/teachers/").as_deref(), Some("teachers/index.html"));
         for p in ["/../password", "/%2e%2e/x", "/foo\\bar", "/sw.js"] { assert!(safe_file(p).is_none(), "{p}"); }
+    }
+    #[test]
+    fn cached_new_pages_work_offline_without_storing_queries() {
+        let root = std::env::temp_dir().join(format!("cgc-test-{}-{}", std::process::id(), TEMP_ID.fetch_add(1, Ordering::Relaxed)));
+        let client = reqwest::blocking::Client::new();
+        assert!(cacheable("new-page/index.html", None));
+        assert!(cacheable("assets/css/base.css", Some("v=11")));
+        assert!(!cacheable("new-page/index.html", Some("private=1")));
+        assert!(!cacheable("assets/css/base.css", Some("token=secret")));
+        save_cache(&root, "new-page/index.html", b"<div id=\"offline-banner\" hidden>fresh</div>");
+        let res = serve("/new-page/", None, "GET", Some(root.clone()), &client, true);
+        assert_eq!(res.status(), 200);
+        assert!(String::from_utf8_lossy(res.body()).contains("data-offline-copy=\"true\""));
+        assert_eq!(serve("/new-page/", Some("private=1"), "GET", Some(root.clone()), &client, true).status(), 503);
+        let _ = std::fs::remove_dir_all(root);
     }
     #[test]
     fn first_launch_offline_uses_embedded_pages() {
