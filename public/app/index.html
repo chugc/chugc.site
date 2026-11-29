@@ -163,19 +163,37 @@
     </div>
   </dialog>
 <main id="main">
-
+<style>
+    [data-app-only] { display:none }
+    html[data-app-context] [data-web-install] { display:none }
+    html[data-app-context] [data-app-only] { display:revert }
+    @media (display-mode: standalone), (display-mode: fullscreen) {
+      [data-web-install] { display:none }
+      [data-app-only] { display:revert }
+    }
+  </style><script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var nativeApp = /Electron\//i.test(ua) || /\bAndroid\b.*;\s*wv\)/i.test(ua) ||
+        location.protocol === 'cgc:' || location.hostname === 'cgc.localhost';
+      var installed = navigator.standalone === true || (window.matchMedia &&
+        (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches));
+      if (nativeApp || installed) document.documentElement.setAttribute('data-app-context', '');
+    }());
+  </script>
   <div class="pagehead">
     <div class="wrap pagehead__grid">
       <div>
         <p class="kicker">অ্যাপ</p>
-        <h1>অ্যাপ ও <span style="color:var(--emerald)">ইনস্টল</span></h1>
-        <p class="lead">cgc — চুনারুঘাট সরকারি কলেজের অনানুষ্ঠানিক তথ্যসাইট ফোন বা কম্পিউটারে অ্যাপের মতো ব্যবহার করুন।</p>
+        <h1><span data-web-install>অ্যাপ ও <span style="color:var(--emerald)">ইনস্টল</span></span><span data-app-only>cgc <span style="color:var(--emerald)">অ্যাপ</span></span></h1>
+        <p class="lead"><span data-web-install>cgc — চুনারুঘাট সরকারি কলেজের অনানুষ্ঠানিক তথ্যসাইট ফোন বা কম্পিউটারে অ্যাপের মতো ব্যবহার করুন।</span><span data-app-only>চুনারুঘাট সরকারি কলেজের অনানুষ্ঠানিক তথ্য অ্যাপে ব্যবহার করুন।</span></p>
       </div>
       
     </div>
   </div>
   <section class="section"><div class="wrap">
-    <div class="card"><p class="kicker">cgc beta · পরীক্ষামূলক</p><h2 style="margin:8px 0">সরাসরি ডাউনলোড</h2><div class="pill-row" style="margin-top:12px">
+    <div data-app-only class="card"><h2>আপনি cgc অ্যাপ ব্যবহার করছেন</h2><p>ইন্টারনেট চালু থাকলে নতুন তথ্য লোড হবে।</p></div>
+    <div data-web-install class="card"><p class="kicker">cgc beta · পরীক্ষামূলক</p><h2 style="margin:8px 0">সরাসরি ডাউনলোড</h2><div class="pill-row" style="margin-top:12px">
       <a class="chip" href="https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/cgc-android.apk">Android APK</a>
       <a class="chip" href="https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/cgc-windows-setup.exe">Windows installer</a>
       <a class="chip" href="https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/cgc-linux-amd64.deb">Debian / Ubuntu DEB</a>
@@ -185,8 +203,8 @@
       <a class="chip" href="https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/cgc-lite-linux-amd64.deb">Debian / Ubuntu lite</a>
       <a class="chip" href="https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/cgc-lite-linux-x86_64.rpm">Fedora lite</a>
     </div><p class="small muted">Lite কম্পিউটারের WebView ব্যবহার করে: Windows-এ WebView2 এবং Linux-এ WebKitGTK দরকার। আলাদা অ্যাপ হওয়ায় আগের ট্র্যাকার ডেটা নিজে থেকে আসে না।</p><p class="small" style="margin-top:12px"><a href="https://github.com/chugc/chugc.site/releases/tag/v0.1.0-beta.2" target="_blank" rel="noopener noreferrer">অন্যান্য ফাইল, AAB ও checksum দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a> · <a href="https://github.com/chugc/chugc.site/releases" target="_blank" rel="noopener noreferrer">সব রিলিজ</a></p></div>
-    <div class="card" style="margin-top:20px"><p class="kicker">ইনস্টলযোগ্য ওয়েব অ্যাপ</p><h2 style="margin:10px 0">এই সাইট ইনস্টল করুন</h2><p>প্রথমবার ইন্টারনেট দিয়ে সাইট খুলুন। Chrome বা Edge-এ মেনু থেকে <strong>Install app / অ্যাপ ইনস্টল</strong> বা <strong>Add to Home screen</strong> বেছে নিন। iPhone বা iPad-এ Safari-এর Share মেনুতে <strong>Add to Home Screen</strong> চাপুন। ব্রাউজার ও ডিভাইসভেদে অপশন ভিন্ন হতে পারে।</p><button class="btn" id="install-app" type="button" hidden>অ্যাপ ইনস্টল করুন</button><p class="small muted">বোতাম না দেখালে ব্রাউজারের মেনু ব্যবহার করুন। HTTPS ও সমর্থিত ব্রাউজার প্রয়োজন।</p></div>
-    <div class="grid grid-2" style="margin-top:20px"><div class="card"><p class="kicker">Android</p><h3>Android অ্যাপ</h3><p>Android WebView অ্যাপের সোর্স ও পরীক্ষামূলক build ব্যবস্থা রিপোজিটরিতে রয়েছে।</p><p class="small muted">নিরাপদ environment থেকে হাতে চালানো build-এ স্বাক্ষরযুক্ত পরীক্ষামূলক APK ও AAB তৈরি করা যায়; এটি Play Store-এ প্রকাশ করে না।</p><a class="link-more" href="https://github.com/chugc/chugc.site/actions" target="_blank" rel="noopener noreferrer">বিল্ড ও আর্টিফ্যাক্ট দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
+    <div data-web-install class="card" style="margin-top:20px"><p class="kicker">ইনস্টলযোগ্য ওয়েব অ্যাপ</p><h2 style="margin:10px 0">এই সাইট ইনস্টল করুন</h2><p>প্রথমবার ইন্টারনেট দিয়ে সাইট খুলুন। Chrome বা Edge-এ মেনু থেকে <strong>Install app / অ্যাপ ইনস্টল</strong> বা <strong>Add to Home screen</strong> বেছে নিন। iPhone বা iPad-এ Safari-এর Share মেনুতে <strong>Add to Home Screen</strong> চাপুন। ব্রাউজার ও ডিভাইসভেদে অপশন ভিন্ন হতে পারে।</p><button class="btn" id="install-app" type="button" hidden>অ্যাপ ইনস্টল করুন</button><p class="small muted">বোতাম না দেখালে ব্রাউজারের মেনু ব্যবহার করুন। HTTPS ও সমর্থিত ব্রাউজার প্রয়োজন।</p></div>
+    <div data-web-install class="grid grid-2" style="margin-top:20px"><div class="card"><p class="kicker">Android</p><h3>Android অ্যাপ</h3><p>Android WebView অ্যাপের সোর্স ও পরীক্ষামূলক build ব্যবস্থা রিপোজিটরিতে রয়েছে।</p><p class="small muted">নিরাপদ environment থেকে হাতে চালানো build-এ স্বাক্ষরযুক্ত পরীক্ষামূলক APK ও AAB তৈরি করা যায়; এটি Play Store-এ প্রকাশ করে না।</p><a class="link-more" href="https://github.com/chugc/chugc.site/actions" target="_blank" rel="noopener noreferrer">বিল্ড ও আর্টিফ্যাক্ট দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div>
     <div class="card"><p class="kicker">Windows ও Linux</p><h3>ডেস্কটপ অ্যাপ</h3><p>ডেস্কটপ অ্যাপের সোর্স ও পরীক্ষামূলক build ব্যবস্থা রিপোজিটরিতে রয়েছে। build সফল হলে GitHub Actions-এ আর্টিফ্যাক্ট দেখা যাবে; ডাউনলোডে GitHub লগইন লাগতে পারে।</p><p class="small muted">Windows-এর installer ও ZIP, Debian/Ubuntu-এর DEB এবং Fedora-এর RPM তৈরি করা হয়।</p><a class="link-more" href="https://github.com/chugc/chugc.site/actions" target="_blank" rel="noopener noreferrer">বিল্ড ও আর্টিফ্যাক্ট দেখুন <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-external"/></svg></a></div></div>
     <div style="margin-top:24px"><div class="callout"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><div><strong>অফলাইন ও গোপনীয়তা</strong>Android ও PC অ্যাপে মূল পেজের কপি যুক্ত থাকে, তাই প্রথমবারও অফলাইনে খোলা যায়। অনলাইনে নতুন তথ্য পাওয়া গেলে তা লোড হয়। ব্রাউজারের ওয়েব অ্যাপে প্রথমবার ইন্টারনেটে খুলে অফলাইন সংরক্ষণ সম্পন্ন করতে হয়। অফলাইনে সংরক্ষিত তথ্য দেখানো হয়; ইন্টারনেট চালু করে পেজ রিফ্রেশ করলে অনলাইন তথ্য লোড হয়। YouTube, বাইরের ছবি ও পোর্টালে ইন্টারনেট লাগে। অ্যাপ বা ব্রাউজারের ডেটা মুছলে স্থানীয় ট্র্যাকারের অগ্রগতি মুছে যেতে পারে।</div></div></div>
     <p class="small muted" style="margin-top:18px">ওয়েব অ্যাপ, Android ও ডেস্কটপের স্থানীয় ডেটা আলাদা থাকে; একটির ট্র্যাকার অন্যটিতে স্বয়ংক্রিয়ভাবে যায় না। এই অ্যাপ কলেজের আনুষ্ঠানিক অ্যাপ নয়।</p>
