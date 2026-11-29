@@ -42,16 +42,26 @@ export async function handle(request, env, fetcher = fetch) {
   let data;
   try { data = await readJson(request); } catch (_) { return json(400, {accepted: false, error: 'invalid'}); }
   if (!data || typeof data.title !== 'string' || typeof data.body !== 'string' ||
-      (data.website !== undefined && typeof data.website !== 'string')) return json(400, {accepted: false, error: 'invalid'});
+      ['website', 'name', 'phone', 'email'].some((key) => data[key] !== undefined && typeof data[key] !== 'string')) return json(400, {accepted: false, error: 'invalid'});
   if (data.website) return json(400, {accepted: false, error: 'invalid'});
+  // Older cached versions of the form do not send contact fields; keep them usable.
   const title = data.title.trim(), body = data.body.trim();
-  if (!title || !body || title.length > 120 || body.length > 500 ||
-      /[\x00-\x1f\x7f]/.test(title) || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(body)) return json(400, {accepted: false, error: 'invalid'});
+  const name = (data.name || '').trim(), phone = (data.phone || '').trim(), email = (data.email || '').trim();
+  const digitCount = (phone.match(/[0-9০-৯]/g) || []).length;
+  if (!title || !body || title.length > 120 || body.length > 500 || name.length > 60 || phone.length > 30 || email.length > 100 ||
+      /[\x00-\x1f\x7f]/.test(title) || /[\x00-\x1f\x7f]/.test(name) || /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(body) ||
+      (phone && (!/^[0-9০-৯+(). -]+$/.test(phone) || digitCount < 7 || digitCount > 18)) ||
+      (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) return json(400, {accepted: false, error: 'invalid'});
+  // The known Apps Script accepts name/email, but has no phone field. Include
+  // the phone on its own line in the displayed page field so it cannot be lost
+  // to the script's 500-character message limit. Also send phone for compatible
+  // future script versions. No user-provided page or site is accepted.
+  const page = '/feedback/' + (phone ? '\nমোবাইল: ' + phone : '');
   try {
     const upstream = await fetcher(APPS_SCRIPT, {
       method: 'POST', redirect: 'follow', signal: AbortSignal.timeout(12000),
       headers: {'Content-Type': 'application/json; charset=utf-8'},
-      body: JSON.stringify({title, body, site: 'চুনারুঘাট সরকারি কলেজ তথ্যসাইট', page: '/feedback/', website: ''}),
+      body: JSON.stringify({title, body, name, phone, email, site: 'চুনারুঘাট সরকারি কলেজ তথ্যসাইট', page, website: ''}),
     });
     if (!upstream.ok) return json(502, {accepted: false, error: 'unknown'});
     const result = await upstream.json();

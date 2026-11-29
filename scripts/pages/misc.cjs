@@ -90,9 +90,11 @@ function feedback() {
       <div>
         <div class="card">
           <h2>মতামত পাঠান</h2>
-          <p>তথ্য সংশোধন, সমস্যা বা পরামর্শ লিখুন। আপনার লেখা সাইট পরিচালকের Google Apps Script সেবায় পাঠানো হবে।</p>
-          <p class="small muted" id="feedback-help">পাসওয়ার্ড, ফোন নম্বর বা সংবেদনশীল ব্যক্তিগত তথ্য লিখবেন না। পাঠাতে ইন্টারনেট ও JavaScript প্রয়োজন।</p>
+          <p id="feedback-help">আপনার মতামত বা পরামর্শ সাইট পরিচালকের কাছে যাবে।</p>
           <form id="feedback-form" class="form-grid" style="margin-top:20px" aria-describedby="feedback-help">
+            <div class="field"><label for="feedback-name">নাম</label><input id="feedback-name" name="name" type="text" maxlength="60" required autocomplete="name" placeholder="আপনার নাম"></div>
+            <div class="field"><label for="feedback-phone">মোবাইল নম্বর <span class="hint">(ঐচ্ছিক)</span></label><input id="feedback-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="আপনার মোবাইল নম্বর"></div>
+            <div class="field"><label for="feedback-email">ইমেইল <span class="hint">(ঐচ্ছিক)</span></label><input id="feedback-email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="আপনার ইমেইল"></div>
             <div class="field"><label for="feedback-title">বিষয়</label><input id="feedback-title" name="title" type="text" maxlength="120" required autocomplete="off" placeholder="যেমন: সাইটের তথ্য সংশোধন"></div>
             <div class="field"><label for="feedback-body">মতামত</label><textarea id="feedback-body" name="body" maxlength="500" required rows="7" placeholder="সমস্যা বা পরামর্শ লিখুন"></textarea><span class="hint">সর্বোচ্চ ৫০০ অক্ষর</span></div>
             <div hidden aria-hidden="true"><label for="feedback-website">Website</label><input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
@@ -105,7 +107,6 @@ function feedback() {
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">সরাসরি যোগাযোগ</h3><p class="small muted" style="margin-top:6px">সাইট পরিচালক</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="${escape(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp <span dir="ltr">${escape(C.credits.whatsapp)}</span></a></div>
         <div class="card"><h3 style="font-size:1rem">কলেজ অফিস</h3><p class="small muted" style="margin-top:6px">প্রাতিষ্ঠানিক তথ্য সংশোধনের জন্য।</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="/contact/">${icon('phone')} যোগাযোগ পেজ</a></div>
-        ${K.callout('<strong>পাসওয়ার্ড, ফোন নম্বর বা ব্যক্তিগত তথ্য এখানে লিখবেন না।</strong> পাসওয়ার্ড কখনো কাউকে পাঠাবেন না।', { tone: 'danger', ic: 'shield' })}
       </aside>
     </div>
   </section>
