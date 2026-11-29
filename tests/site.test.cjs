@@ -228,6 +228,9 @@ test('Cloudflare config serves static pages and enables branch previews', () => 
   assert.strictEqual(config.name, 'main');
   assert.strictEqual(config.assets.directory, './public');
   assert.strictEqual(config.assets.not_found_handling, '404-page');
+  assert.strictEqual(config.main, './worker/index.mjs');
+  assert.strictEqual(config.assets.binding, 'ASSETS');
+  assert.deepStrictEqual(config.assets.run_worker_first, ['/api/feedback']);
   assert.deepStrictEqual(config.previews, {});
   assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });
@@ -293,6 +296,16 @@ test('reader-facing source links use the requested sites and preserve license at
   assert.ok(about.includes('/assets/vendor/subject-scenes/LICENSE.txt'));
   assert.ok(read(path.join(PUBLIC, 'assets/vendor/subject-scenes/NOTICE.txt')).includes('numb-netizen/Temp'));
   assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/actions'), 'app build links remain usable');
+});
+
+test('feedback form is available and the supplied NU profile link is used', () => {
+  const feedback = read(fileFor('/feedback/'));
+  assert.match(feedback, /id="feedback-form"/);
+  assert.match(feedback, /name="title"[^>]*maxlength="120"/);
+  assert.match(feedback, /name="body"[^>]*maxlength="500"/);
+  assert.match(feedback, /\/assets\/js\/feedback\.js/);
+  assert.ok(data.college.portals.some((p) => p.id === 'nu-profile' && p.url === 'http://103.113.200.68/nu-app/college/profile/1802'));
+  assert.ok(pages.some((f) => read(f).includes('http://103.113.200.68/nu-app/college/profile/1802')));
 });
 
 test('displayed phone numbers use copyable ASCII digits and match dial targets', () => {
