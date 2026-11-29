@@ -22,16 +22,33 @@ test('static fallback and read-only health do not call Apps Script', async () =>
 test('valid feedback forwards only the intended fields to the fixed endpoint', async () => {
   const {handle, APPS_SCRIPT} = await worker;
   let calls = 0;
-  const response = await handle(request({title: '  পরীক্ষা  ', body: 'পরামর্শ\nদ্বিতীয় লাইন', website: '', extra: 'not forwarded'}), env, async (url, options) => {
+  const response = await handle(request({name: ' সুমন ', phone: '01712345678', email: 'user@example.com', title: '  পরীক্ষা  ', body: 'পরামর্শ\nদ্বিতীয় লাইন', website: '', extra: 'not forwarded'}), env, async (url, options) => {
     calls++;
     assert.equal(url, APPS_SCRIPT);
     assert.equal(options.method, 'POST');
-    assert.deepEqual(JSON.parse(options.body), {title: 'পরীক্ষা', body: 'পরামর্শ\nদ্বিতীয় লাইন', site: 'চুনারুঘাট সরকারি কলেজ তথ্যসাইট', page: '/feedback/', website: ''});
+    assert.deepEqual(JSON.parse(options.body), {title: 'পরীক্ষা', body: 'পরামর্শ\nদ্বিতীয় লাইন', name: 'সুমন', phone: '01712345678', email: 'user@example.com', site: 'চুনারুঘাট সরকারি কলেজ তথ্যসাইট', page: '/feedback/\nমোবাইল: 01712345678', website: ''});
     return Response.json({accepted: true});
   });
   assert.equal(calls, 1);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {accepted: true});
+});
+
+test('contact fields are optional for old forms and mobile survives a full-length message', async () => {
+  const {handle} = await worker;
+  const cases = [
+    [{title: 'বিষয়', body: 'মতামত'}, {name: '', phone: '', email: '', page: '/feedback/'}],
+    [{title: 'বিষয়', body: 'অ'.repeat(500), name: 'নাম', phone: '০১৭১২৩৪৫৬৭৮', email: ''}, {name: 'নাম', phone: '০১৭১২৩৪৫৬৭৮', email: '', page: '/feedback/\nমোবাইল: ০১৭১২৩৪৫৬৭৮'}],
+  ];
+  for (const [payload, expected] of cases) {
+    const res = await handle(request(payload), env, async (_url, options) => {
+      const sent = JSON.parse(options.body);
+      for (const [key, value] of Object.entries(expected)) assert.equal(sent[key], value);
+      assert.equal(sent.body, payload.body);
+      return Response.json({accepted: true});
+    });
+    assert.equal(res.status, 200);
+  }
 });
 
 test('Cloudflare execution context is not mistaken for the upstream fetch function', async () => {
@@ -48,7 +65,7 @@ test('Cloudflare execution context is not mistaken for the upstream fetch functi
 test('rejects invalid, oversized, honeypot and wrong-method submissions locally', async () => {
   const {handle} = await worker;
   const never = () => { throw new Error('invalid request reached upstream'); };
-  for (const body of ['not-json', {title: '', body: 'x'}, {title: 'x'.repeat(121), body: 'x'}, {title: 'x', body: 'x'.repeat(501)}, {title: 'x\ny', body: 'z'}, {title: 'x', body: 'x', website: 'bot'}, 'x'.repeat(4097)]) {
+  for (const body of ['not-json', {title: '', body: 'x'}, {title: 'x'.repeat(121), body: 'x'}, {title: 'x', body: 'x'.repeat(501)}, {title: 'x\ny', body: 'z'}, {title: 'x', body: 'x', website: 'bot'}, {title: 'x', body: 'x', phone: '12'}, {title: 'x', body: 'x', phone: '017\n12345678'}, {title: 'x', body: 'x', email: 'not-an-email'}, {title: 'x', body: 'x', name: 'x\nInjected'}, 'x'.repeat(4097)]) {
     assert.equal((await handle(request(body), env, never)).status, 400);
   }
   assert.equal((await handle(new Request(api, {method: 'DELETE'}), env, never)).status, 405);
