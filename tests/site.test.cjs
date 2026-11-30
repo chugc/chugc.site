@@ -422,7 +422,7 @@ test('cgc app identity and manual beta distribution are consistent', () => {
   const appPage = read(fileFor('/app/'));
   assert.ok(appPage.includes('https://github.com/chugc/chugc.site/releases'));
   for (const file of ['cgc-android.apk', 'cgc-windows-setup.exe', 'cgc-linux-amd64.deb', 'cgc-linux-x86_64.rpm', 'cgc-lite-windows-setup.exe', 'cgc-lite-linux-amd64.deb', 'cgc-lite-linux-x86_64.rpm']) {
-    assert.ok(appPage.includes(`https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.2/${file}`), file);
+    assert.ok(appPage.includes(`https://github.com/chugc/chugc.site/releases/download/v0.1.0-beta.3/${file}`), file);
   }
   const downloadHeading = appPage.indexOf('সরাসরি ডাউনলোড');
   const pwaHeading = appPage.indexOf('ইনস্টলযোগ্য ওয়েব অ্যাপ');
