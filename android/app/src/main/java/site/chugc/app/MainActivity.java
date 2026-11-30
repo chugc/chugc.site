@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setSupportMultipleWindows(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
-        OfflineSite offlineSite = new OfflineSite(getAssets());
+        OfflineSite offlineSite = new OfflineSite(getAssets(), new java.io.File(getCacheDir(), "site-cache"));
         web.setWebViewClient(new WebViewClient() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) { return offlineSite.intercept(request); }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) { return route(req.getUrl()); }

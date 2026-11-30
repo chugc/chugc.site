@@ -126,7 +126,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release create v0.1.0-beta.2 release/* --target "$GITHUB_SHA" --title 'cgc' --prerelease --notes 'Unofficial cgc beta. Android APK/AAB is signed with the upload key; Windows and Linux x64 packages are unsigned. The native apps include a first-launch offline snapshot and load fresh data when online; Lite uses the system WebView. The browser PWA needs an initial internet connection. Android, Windows, Fedora and Debian device installation and runtime have not yet been verified. Offline information can be outdated. No Play Store publication is implied. SHA256SUMS.txt contains file checksums.'
+          gh release create v0.1.0-beta.3 release/* --target "$GITHUB_SHA" --title 'cgc' --prerelease --notes 'Unofficial cgc beta. Android APK/AAB is signed with the existing upload key; Windows and Linux x64 packages are unsigned. The native apps load fresh site content online and save visited public pages and assets for offline use when possible, falling back to the included snapshot. Newly added pages must first be visited online. Lite uses the system WebView. Native binaries may still need updates for compatibility or security. The browser PWA needs an initial internet connection. Android, Windows, Fedora and Debian device installation and runtime have not yet been verified. Offline information can be outdated or evicted. No Play Store publication is implied. SHA256SUMS.txt contains file checksums.'
   github-packages:
     needs: prepare
     if: github.ref == 'refs/heads/main'
@@ -151,4 +151,4 @@ jobs:
           trap 'oras logout ghcr.io > /dev/null 2>&1 || true' EXIT
           cd release
           owner=$(printf '%s' "$GH_OWNER" | tr '[:upper:]' '[:lower:]')
-          oras push "ghcr.io/$owner/cgc:0.1.0-beta.2" --artifact-type application/vnd.cgc.app-bundle.v1 --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" cgc-android.apk cgc-android.aab cgc-windows-setup.exe cgc-windows.zip cgc-linux-amd64.deb cgc-linux-x86_64.rpm cgc-linux-x64.tar.gz cgc-lite-windows-setup.exe cgc-lite-linux-amd64.deb cgc-lite-linux-x86_64.rpm SHA256SUMS.txt
+          oras push "ghcr.io/$owner/cgc:0.1.0-beta.3" --artifact-type application/vnd.cgc.app-bundle.v1 --annotation "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" cgc-android.apk cgc-android.aab cgc-windows-setup.exe cgc-windows.zip cgc-linux-amd64.deb cgc-linux-x86_64.rpm cgc-linux-x64.tar.gz cgc-lite-windows-setup.exe cgc-lite-linux-amd64.deb cgc-lite-linux-x86_64.rpm SHA256SUMS.txt
