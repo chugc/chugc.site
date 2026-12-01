@@ -229,7 +229,7 @@ function gallery() {
   })}
   <section class="section">
     <div class="wrap">
-      <div class="pill-row"><a class="chip" href="#photos">ফটো গ্যালারি</a><a class="chip" href="#videos">ভিডিও গ্যালারি</a><a class="chip" href="/notices/#parents-meeting">অভিভাবক সমাবেশের বিজ্ঞপ্তি</a></div>
+      <div class="pill-row"><a class="chip" href="#photos">ফটো গ্যালারি</a><a class="chip" href="#videos">ভিডিও গ্যালারি</a><a class="chip" href="/notices/#college-notice">কলেজের বিজ্ঞপ্তি</a></div>
       <h2 id="photos" style="margin:36px 0 12px">ফটো গ্যালারি</h2>
       <p class="lead">ক্যাম্পাসের ছবির পাশাপাশি ১৪ এপ্রিল ২০২৬-এ সংরক্ষিত পুরোনো অফিসিয়াল মূল পৃষ্ঠার ছবিগুলোর লিংক। পুরোনো ছবিগুলো আর্কাইভে থাকলে আপনার অনুরোধে লোড হবে; না খুললে মূল পৃষ্ঠাটি দেখুন। ফাইলের নাম থেকে কোনো অনুষ্ঠান বা তারিখ অনুমান করা হয়নি।</p>
       <div class="archive-grid" style="margin-top:20px">
@@ -262,19 +262,16 @@ function notices() {
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
-        <section class="card meeting-notice" id="parents-meeting" aria-labelledby="meeting-title">
-          <p class="kicker">রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি · নং ২০২৬/৬৫ · ১৭ নভেম্বর ২০২৬</p>
-          <h2 id="meeting-title" style="margin:10px 0 12px">অভিভাবক সমাবেশ–২০২৬</h2>
-          <p>উৎস রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তি অনুযায়ী সমাবেশের সময়সূচি:</p>
-          <div class="stack" style="--stack-gap:10px;margin:16px 0">
-            <div class="factrow"><span>বিজ্ঞান ও ব্যবসায় শিক্ষা</span><b>২৯ নভেম্বর ২০২৬, রবিবার</b></div>
-            <div class="factrow"><span>মানবিক</span><b>৩০ নভেম্বর ২০২৬, সোমবার</b></div>
-          </div>
-          <p><strong>সময়:</strong> সকাল ১১টা · <strong>স্থান:</strong> ০২ নং হলরুম</p>
-          <p class="small muted">এটি সংরক্ষিত সময়সূচি, বর্তমান বা সংশোধিত নির্দেশনা হিসেবে ধরে নেবেন না। উপস্থিতির আগে কলেজ অফিসে নিশ্চিত করুন।</p>
-          <figure class="photoband"><a href="/assets/photos/parents-meeting-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/parents-meeting-notice-2026.jpg" width="1376" height="768" loading="lazy" alt="বিজ্ঞপ্তি নং ২০২৬/৬৫, অভিভাবক সমাবেশ ২০২৬-এর সময়সূচি"></a><figcaption>রিপোজিটরিতে সংরক্ষিত বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
-          <p class="small" style="margin-top:12px"><a href="https://chugc.bond/#parents-meeting" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন ${icon('external')}</a></p>
+        <section class="card meeting-notice" id="college-notice" aria-labelledby="college-notice-title">
+          <p class="kicker">কলেজের বিজ্ঞপ্তি · নং ২০২৬/৭৭ · ৩০ নভেম্বর ২০২৬</p>
+          <h2 id="college-notice-title" style="margin:10px 0 12px">শ্রেণি ও পাঠদান বন্ধ</h2>
+          <p>উৎসে প্রকাশিত বিজ্ঞপ্তি অনুযায়ী ২০২৬ সালের উচ্চ মাধ্যমিক সার্টিফিকেট (সাপ্লিমেন্টারি) পরীক্ষার কারণে <strong>১ ডিসেম্বর থেকে ৮ ডিসেম্বর ২০২৬ পর্যন্ত</strong> কলেজের পাঠদান ও শ্রেণি কার্যক্রম বন্ধ থাকবে।</p>
+          <p>সরকারি ছুটির দিন ব্যতীত অফিসের সকল কার্যক্রম যথারীতি চালু থাকবে।</p>
+          <p class="small muted">বিজ্ঞপ্তির অনুলিপি উৎস সাইট থেকে নেওয়া। পরবর্তী পরিবর্তন বা নির্দেশনা কলেজ অফিসে নিশ্চিত করুন।</p>
+          <figure style="margin:16px 0"><a href="/assets/photos/class-suspended-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/class-suspended-notice-2026.jpg" width="1996" height="2844" loading="lazy" style="display:block;max-width:100%;height:auto" alt="বিজ্ঞপ্তি নং ২০২৬/৭৭: ১–৮ ডিসেম্বর ২০২৬ শ্রেণি ও পাঠদান বন্ধ"></a><figcaption class="small muted">বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
+          <p class="small" style="margin-top:12px"><a href="https://chugc.bond/#college-notice" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন ${icon('external')}</a></p>
         </section>
+        <details class="panel" id="parents-meeting" style="margin-top:16px"><summary>আগের বিজ্ঞপ্তি: অভিভাবক সমাবেশ–২০২৬</summary><div class="panel__body"><p>বিজ্ঞপ্তি নং ২০২৬/৬৫, ১৭ নভেম্বর ২০২৬: বিজ্ঞান ও ব্যবসায় শিক্ষা ২৯ নভেম্বর; মানবিক ৩০ নভেম্বর ২০২৬, সকাল ১১টা, ০২ নং হলরুম। এটি পূর্বের সময়সূচি।</p><a href="/assets/photos/parents-meeting-notice-2026.jpg">পুরোনো বিজ্ঞপ্তির ছবি</a></div></details>
         <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
 ${K.noticeList(data.notices.notices)}
         <h2 id="recent-sources" style="margin:44px 0 12px">সাম্প্রতিক তথ্য ও সূত্র</h2>

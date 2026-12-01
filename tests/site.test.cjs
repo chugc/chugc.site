@@ -235,7 +235,7 @@ test('Cloudflare config serves static pages and enables branch previews', () => 
   assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });
 
-test('archive galleries and parents meeting retain sources and dates', () => {
+test('archive galleries and college notice retain sources and dates', () => {
   const gallery = require('../data/archive-gallery.json');
   const html = read(fileFor('/gallery/'));
   const notice = read(fileFor('/notices/'));
@@ -246,10 +246,13 @@ test('archive galleries and parents meeting retain sources and dates', () => {
   for (const video of gallery.videos) assert.ok(html.includes(`youtube.com/watch?v=${video.id}`), video.id);
   assert.ok(!/<img[^>]+src="https:\/\/(?:web\.archive\.org|.*youtube)/.test(html), 'no automatic third-party media');
   assert.ok(html.includes('১৫ নভেম্বর ২০২৫') && html.includes('প্রাপ্যতা যাচাই করা যায়নি'));
-  for (const text of ['২০২৬/৬৫', '১৭ নভেম্বর ২০২৬', '২৯ নভেম্বর ২০২৬', '৩০ নভেম্বর ২০২৬', '০২ নং হলরুম']) assert.ok(notice.includes(text), text);
-  assert.ok(notice.includes('/assets/photos/parents-meeting-notice-2026.jpg'));
-  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/photos/parents-meeting-notice-2026.jpg')));
-  assert.ok(read(fileFor('/')).includes('/notices/#parents-meeting'));
+  for (const text of ['২০২৬/৭৭', '৩০ নভেম্বর ২০২৬', '১ ডিসেম্বর থেকে ৮ ডিসেম্বর ২০২৬', 'সাপ্লিমেন্টারি', 'সরকারি ছুটির দিন ব্যতীত']) assert.ok(notice.includes(text), text);
+  assert.ok(notice.includes('/assets/photos/class-suspended-notice-2026.jpg'));
+  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/photos/class-suspended-notice-2026.jpg')));
+  assert.ok(notice.includes('id="parents-meeting"'), 'old link remains an archive');
+  assert.ok(read(fileFor('/')).includes('/notices/#college-notice'));
+  assert.ok(read(fileFor('/routine/')).includes('/notices/#college-notice'));
+  assert.ok(read(fileFor('/gallery/')).includes('/notices/#college-notice'));
 });
 
 test('institutional and preparation paths are distinct and count note matches source data', () => {
@@ -290,7 +293,7 @@ test('reader-facing source links use the requested sites and preserve license at
   const notices = read(fileFor('/notices/'));
   const teacher = read(fileFor('/teachers/'));
   const about = read(fileFor('/about/site/'));
-  assert.match(notices, /href="https:\/\/chugc\.bond\/#parents-meeting"[^>]*>উৎস রিপোজিটরি দেখুন/);
+  assert.match(notices, /href="https:\/\/chugc\.bond\/#college-notice"[^>]*>উৎস রিপোজিটরি দেখুন/);
   assert.match(teacher, /href="https:\/\/chugc\.bond\/teachers\.html"[^>]*>উৎস রিপোজিটরির<\/a> তালিকা থেকে নেওয়া/);
   assert.match(about, /href="https:\/\/hsc2027\.de5\.net\/physics"[^>]*>numb-netizen\/Temp<\/a>/);
   assert.ok(about.includes('/assets/vendor/subject-scenes/LICENSE.txt'));

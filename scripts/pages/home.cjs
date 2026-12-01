@@ -159,7 +159,7 @@ function notices() {
           title: 'সাম্প্রতিক <span style="color:var(--emerald)">আপডেট ও তথ্য</span>',
           action: K.linkMore('/notices/', 'সব নোটিশ'),
         })}
-<div class="card" style="margin-bottom:16px"><span class="tag">সংরক্ষিত বিজ্ঞপ্তি · ১৭ নভেম্বর ২০২৬</span><h3>অভিভাবক সমাবেশ–২০২৬</h3><p>বিজ্ঞান ও ব্যবসায় শিক্ষা: ২৯ নভেম্বর; মানবিক: ৩০ নভেম্বর ২০২৬। সকাল ১১টা, ০২ নং হলরুম। সর্বশেষ তথ্য কলেজ অফিসে নিশ্চিত করুন।</p><a class="link-more" href="/notices/#parents-meeting">সময়সূচি ও মূল বিজ্ঞপ্তি ${icon('arrow')}</a></div>
+<div class="card" style="margin-bottom:16px"><span class="tag">কলেজ বিজ্ঞপ্তি · ৩০ নভেম্বর ২০২৬</span><h3>১–৮ ডিসেম্বর শ্রেণি ও পাঠদান বন্ধ</h3><p>এইচএসসি (সাপ্লিমেন্টারি) পরীক্ষার জন্য ১ থেকে ৮ ডিসেম্বর ২০২৬ পর্যন্ত শ্রেণি ও পাঠদান বন্ধ থাকবে। সরকারি ছুটি ছাড়া অফিস চালু থাকবে।</p><a class="link-more" href="/notices/#college-notice">বিজ্ঞপ্তির বিস্তারিত ${icon('arrow')}</a></div>
 ${K.noticeList(data.notices.notices.slice(0, 3))}
         <div class="card" style="margin-top:16px"><h3 style="font-size:1rem">সাম্প্রতিক তথ্যের উৎস</h3><p class="small muted">কলেজ সম্পর্কিত সংবাদ ও সূচিবদ্ধ পুরোনো নোটিশ দেখুন; সংবাদে প্রকাশিত তথ্য বোর্ডের মূল ফলাফলের সঙ্গে যাচাই করা হয়নি।</p><a class="link-more" href="/notices/#recent-sources">সূত্রসহ দেখুন ${icon('arrow')}</a></div>
       </div>
