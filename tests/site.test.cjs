@@ -153,6 +153,20 @@ test('sitemap and robots are valid', () => {
   const count = (sm.match(/<loc>/g) || []).length;
   assert.ok(count >= 40, `${count} urls`);
   assert.ok(!sm.includes('/search/'), 'search is excluded');
+  const simple = read(path.join(PUBLIC, 'sitemap-pages.xml'));
+  assert.match(simple, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.doesNotMatch(simple, /<lastmod>|<changefreq>|<priority>/, 'do not invent dates or optional metadata');
+  const locations = text => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  assert.deepStrictEqual(locations(simple), locations(sm));
+  assert.equal(new Set(locations(simple)).size, locations(simple).length);
+  for (const url of locations(simple)) {
+    const parsed = new URL(url);
+    assert.equal(parsed.origin, S.ORIGIN);
+    const file = parsed.pathname === '/' ? path.join(PUBLIC, 'index.html') : path.join(PUBLIC, parsed.pathname, 'index.html');
+    assert.ok(fs.existsSync(file), `sitemap page exists: ${url}`);
+    assert.doesNotMatch(read(file), /<meta name="robots" content="noindex/);
+  }
+  assert.ok(!simple.includes('/feedback/') && !simple.includes('/search/') && !simple.includes('/404.html'));
   const robots = read(path.join(PUBLIC, 'robots.txt'));
   assert.match(robots, /Sitemap: https:\/\/chugc\.site\/sitemap\.xml/);
 });

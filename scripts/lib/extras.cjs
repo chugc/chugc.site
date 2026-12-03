@@ -31,11 +31,17 @@ function writeAll() {
   fs.writeFileSync(path.join(PUBLIC, 'manifest.webmanifest'), JSON.stringify(MANIFEST, null, 2) + '\n');
 }
 
-const sitemap = (paths) => {
-  const urls = paths
+// Both XML sitemaps list the same indexable pages; the alternate format follows
+// the simple loc-only structure used by chugc.bond. Do not invent lastmod dates.
+const sitemap = (paths, {simple = false} = {}) => {
+  const urls = [...new Set(paths)]
     .filter((p) => !['/search/', '/404.html', '/feedback/'].includes(p))
     .sort()
-    .map((p) => `  <url><loc>${S.ORIGIN}${p === '/' ? '/' : p}</loc><changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${p === '/' ? '1.0' : p.split('/').length > 3 ? '0.6' : '0.8'}</priority></url>`)
+    .map((p) => {
+      const loc = (S.ORIGIN + p).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+      const metadata = simple ? '' : `<changefreq>${p === '/' ? 'weekly' : 'monthly'}</changefreq><priority>${p === '/' ? '1.0' : p.split('/').length > 3 ? '0.6' : '0.8'}</priority>`;
+      return `  <url><loc>${loc}</loc>${metadata}</url>`;
+    })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 };
