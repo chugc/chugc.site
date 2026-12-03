@@ -11,9 +11,12 @@ export async function serveSite(request, env) {
   const url = new URL(request.url);
   const origin = url.protocol === 'https:' && !url.port ? ORIGINS.get(url.hostname) : null;
   if (!origin || !['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
+  // The alternative sitemap is a fixed chugc.cyou sitemap on every host.
+  // Do not rewrite it; the primary host-aware sitemap remains /sitemap.xml.
+  if (url.pathname === '/sitemap-pages.xml') return env.ASSETS.fetch(request);
   // Files other than HTML and the crawl files are not transformed. Pass
   // their original conditional and range headers straight through to assets.
-  const sitemapFile = url.pathname === '/sitemap.xml' || url.pathname === '/sitemap-pages.xml';
+  const sitemapFile = url.pathname === '/sitemap.xml';
   const crawlFile = sitemapFile || url.pathname === '/robots.txt';
   if (!crawlFile && /\.[^/]+$/.test(url.pathname) && !url.pathname.endsWith('.html')) {
     return env.ASSETS.fetch(request);

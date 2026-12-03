@@ -25,12 +25,13 @@ test('each allowed host receives a sitemap and robots pointing at itself', async
       const xml = await map.text();
       const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
       assert.ok(locs.length >= 40);
-      assert.ok(locs.every(loc => new URL(loc).origin === `https://${host}`), `${host}${path}`);
+      const expected = path === '/sitemap-pages.xml' ? 'https://chugc.cyou' : `https://${host}`;
+      assert.ok(locs.every(loc => new URL(loc).origin === expected), `${host}${path}`);
       assert.match(map.headers.get('content-type'), /xml/);
       const head = await serveSite(new Request(`https://${host}${path}`, {method: 'HEAD'}), env);
       assert.equal(head.status, 200);
       assert.equal(await head.text(), '');
-      assert.equal(head.headers.get('etag'), null);
+      assert.equal(head.headers.get('etag'), path === '/sitemap-pages.xml' ? '"static-etag"' : null);
     }
     const robots = await (await serveSite(new Request(`https://${host}/robots.txt`), env)).text();
     assert.ok(robots.includes(`Sitemap: https://${host}/sitemap.xml`));

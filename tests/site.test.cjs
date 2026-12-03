@@ -157,11 +157,11 @@ test('sitemap and robots are valid', () => {
   assert.match(simple, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.doesNotMatch(simple, /<lastmod>|<changefreq>|<priority>/, 'do not invent dates or optional metadata');
   const locations = text => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.deepStrictEqual(locations(simple), locations(sm));
+  assert.deepStrictEqual(locations(simple).map(url => new URL(url).pathname), locations(sm).map(url => new URL(url).pathname));
   assert.equal(new Set(locations(simple)).size, locations(simple).length);
   for (const url of locations(simple)) {
     const parsed = new URL(url);
-    assert.equal(parsed.origin, S.ORIGIN);
+    assert.equal(parsed.origin, 'https://chugc.cyou');
     const file = parsed.pathname === '/' ? path.join(PUBLIC, 'index.html') : path.join(PUBLIC, parsed.pathname, 'index.html');
     assert.ok(fs.existsSync(file), `sitemap page exists: ${url}`);
     assert.doesNotMatch(read(file), /<meta name="robots" content="noindex/);
