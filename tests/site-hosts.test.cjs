@@ -11,7 +11,7 @@ const headers = {'Content-Type': 'text/html; charset=utf-8', ETag: '"static-etag
 const fixture = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const env = {ASSETS: {async fetch(req) {
   const url = new URL(req.url);
-  let filename = {'/': 'index.html', '/about/': 'about/index.html', '/sitemap.xml': 'sitemap.xml', '/robots.txt': 'robots.txt'}[url.pathname];
+  let filename = {'/': 'index.html', '/about/': 'about/index.html', '/sitemap.xml': 'sitemap.xml', '/sitemap-pages.xml': 'sitemap-pages.xml', '/robots.txt': 'robots.txt'}[url.pathname];
   if (!filename) return new Response('missing', {status: 404});
   const type = filename.endsWith('.xml') ? 'application/xml' : filename.endsWith('.txt') ? 'text/plain' : 'text/html; charset=utf-8';
   return new Response(req.method === 'HEAD' ? null : fixture(filename), {status: 200, headers: {...headers, 'Content-Type': type}});
@@ -20,12 +20,18 @@ const env = {ASSETS: {async fetch(req) {
 test('each allowed host receives a sitemap and robots pointing at itself', async () => {
   const {serveSite} = await site;
   for (const host of ['chugc.cyou', 'main.chugc.workers.dev', 'chugc.site']) {
-    const map = await serveSite(new Request(`https://${host}/sitemap.xml`), env);
-    const xml = await map.text();
-    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-    assert.ok(locs.length >= 40);
-    assert.ok(locs.every(loc => new URL(loc).origin === `https://${host}`), host);
-    assert.match(map.headers.get('content-type'), /xml/);
+    for (const path of ['/sitemap.xml', '/sitemap-pages.xml']) {
+      const map = await serveSite(new Request(`https://${host}${path}`), env);
+      const xml = await map.text();
+      const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+      assert.ok(locs.length >= 40);
+      assert.ok(locs.every(loc => new URL(loc).origin === `https://${host}`), `${host}${path}`);
+      assert.match(map.headers.get('content-type'), /xml/);
+      const head = await serveSite(new Request(`https://${host}${path}`, {method: 'HEAD'}), env);
+      assert.equal(head.status, 200);
+      assert.equal(await head.text(), '');
+      assert.equal(head.headers.get('etag'), null);
+    }
     const robots = await (await serveSite(new Request(`https://${host}/robots.txt`), env)).text();
     assert.ok(robots.includes(`Sitemap: https://${host}/sitemap.xml`));
     assert.ok(robots.includes('Disallow: /feedback/'));

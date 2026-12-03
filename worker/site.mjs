@@ -11,9 +11,10 @@ export async function serveSite(request, env) {
   const url = new URL(request.url);
   const origin = url.protocol === 'https:' && !url.port ? ORIGINS.get(url.hostname) : null;
   if (!origin || !['GET', 'HEAD'].includes(request.method)) return env.ASSETS.fetch(request);
-  // Files other than HTML and the two crawl files are not transformed. Pass
+  // Files other than HTML and the crawl files are not transformed. Pass
   // their original conditional and range headers straight through to assets.
-  const crawlFile = url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt';
+  const sitemapFile = url.pathname === '/sitemap.xml' || url.pathname === '/sitemap-pages.xml';
+  const crawlFile = sitemapFile || url.pathname === '/robots.txt';
   if (!crawlFile && /\.[^/]+$/.test(url.pathname) && !url.pathname.endsWith('.html')) {
     return env.ASSETS.fetch(request);
   }
@@ -26,7 +27,7 @@ export async function serveSite(request, env) {
   const asset = await env.ASSETS.fetch(assetRequest);
   if (asset.status !== 200) return asset;
   const contentType = (asset.headers.get('Content-Type') || '').toLowerCase();
-  const kind = url.pathname === '/sitemap.xml' ? 'sitemap' : url.pathname === '/robots.txt' ? 'robots'
+  const kind = sitemapFile ? 'sitemap' : url.pathname === '/robots.txt' ? 'robots'
     : contentType.includes('text/html') ? 'html' : null;
   if (!kind) return asset;
 

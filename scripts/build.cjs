@@ -102,8 +102,17 @@ function main() {
   if (!check) {
     buildSearchIndex(list);
     require('./lib/extras.cjs').writeAll();
-    fs.writeFileSync(path.join(PUBLIC, 'sitemap.xml'), require('./lib/extras.cjs').sitemap(list.map((r) => r.path)));
     fs.writeFileSync(path.join(PUBLIC, 'robots.txt'), require('./lib/extras.cjs').robots());
+  }
+  const sitemap = require('./lib/extras.cjs').sitemap;
+  for (const [name, content] of [
+    ['sitemap.xml', sitemap(list.map((r) => r.path))],
+    ['sitemap-pages.xml', sitemap(list.map((r) => r.path), {simple: true})],
+  ]) {
+    const file = path.join(PUBLIC, name);
+    if (check) {
+      if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content) { console.error(`STALE public/${name}`); stale++; }
+    } else fs.writeFileSync(file, content);
   }
 
   require('./lib/pwa.cjs').writeOrCheck(check);
