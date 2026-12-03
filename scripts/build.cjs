@@ -107,7 +107,7 @@ function main() {
   const sitemap = require('./lib/extras.cjs').sitemap;
   for (const [name, content] of [
     ['sitemap.xml', sitemap(list.map((r) => r.path))],
-    ['sitemap-pages.xml', sitemap(list.map((r) => r.path), {simple: true})],
+    ['sitemap-pages.xml', sitemap(list.map((r) => r.path), {simple: true, origin: 'https://chugc.cyou'})],
   ]) {
     const file = path.join(PUBLIC, name);
     if (check) {
