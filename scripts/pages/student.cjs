@@ -59,7 +59,15 @@ ${panels}
         </table>
       </div>
 
-      <div class="section-head" style="margin-top:52px"><p class="kicker">ফোকাস টাইমার</p><h2>পোমোডোরো টাইমার</h2><p class="lead">২৫ মিনিট ফোকাস, ৫ মিনিট বিরতি — কোনো নেটওয়ার্ক বা ইনস্টলেশন ছাড়াই।</p></div>
+      <div class="section-head" id="focus-timer" style="margin-top:52px"><p class="kicker">ফোকাস টাইমার</p><h2>পড়ার ঘড়ি ও নোট</h2><p class="lead">২৫ মিনিট ফোকাস, ৫ মিনিট বিরতি; চার সেশন পর ১৫ মিনিট বিরতি। নিজের বিষয় ও অধ্যায় বেছে পড়ুন।</p></div>
+      <div class="card" data-study-tools style="margin-bottom:16px">
+        <label for="study-subject">বিষয়</label> <select id="study-subject" style="max-width:100%">${data.subjects.subjects.map(s => `<option value="${escapeAttr(s.id)}">${escape(s.nameBn)}</option>`).join('')}</select>
+        <label for="study-chapter">অধ্যায়</label> <select id="study-chapter" style="max-width:100%"></select>
+        <p class="small muted">নোট, পড়ার হিসাব ও কাজ এই ডিভাইসে থাকে।</p>
+        <label for="study-note">এই অধ্যায়ের নোট</label><textarea id="study-note" rows="3" maxlength="5000" style="display:block;width:100%"></textarea><p class="tiny muted">লেখার সময় নোট স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়।</p>
+        <button class="btn btn--sm" type="button" data-save-note>নোট সংরক্ষণ</button>
+        <p id="study-status" role="status" class="small"></p>
+      </div>
       <div class="card" style="max-width:460px;text-align:center">
         <p class="tiny muted" id="timerLabel">ফোকাস সেশন</p>
         <div style="font-family:var(--font-serif);font-size:clamp(2.4rem,8vw,3.6rem);font-weight:700;letter-spacing:.02em;line-height:1.1;font-variant-numeric:tabular-nums" id="timerDisplay" aria-live="off" role="timer">২৫:০০</div>
@@ -68,9 +76,18 @@ ${panels}
           <button class="btn btn--ghost btn--sm" type="button" data-timer-pause>বিরত</button>
           <button class="btn btn--ghost btn--sm" type="button" data-timer-reset>রিসেট</button>
         </div>
-        <p class="tiny muted" style="margin:0">এই টাইমার শুধু সময় দেখায়; পড়াশোনার ফল কোনো সার্ভারে পাঠানো হয় না।</p>
+        <p class="tiny muted" style="margin:0">সম্পূর্ণ ফোকাস সেশন নির্বাচিত অধ্যায়ে সংরক্ষিত হবে। পেজ বন্ধ বা রিফ্রেশ করলে চলমান সেশন শেষ হবে।</p>
       </div>
-
+      <div class="grid grid-2" style="margin-top:20px">
+        <div class="card"><h2>পড়ার হিসাব</h2><form id="study-manual"><label for="study-minutes">মিনিট</label> <input id="study-minutes" type="number" min="1" max="720" required><button class="btn btn--sm" type="submit">সময় যোগ করুন</button></form><h3>সাম্প্রতিক ৭ দিন</h3><ul id="study-week"></ul><p id="study-chapter-total" class="small"></p></div>
+        <div class="card"><h2>আজকের কাজ</h2><form id="study-task-form"><label for="study-task">নতুন কাজ</label> <input id="study-task" maxlength="200" required><button class="btn btn--sm" type="submit">যোগ করুন</button></form><p class="small muted">অসমাপ্ত কাজ পরের দিনও থাকবে।</p><ul id="study-tasks"></ul></div>
+      </div>
+      <div class="card" style="margin-top:20px"><h2>ব্যাকআপ</h2><p class="small">অধ্যায়ের টিক, পড়ার হিসাব, নোট ও কাজ ফাইলে রাখুন বা ফিরিয়ে আনুন।</p><button class="btn btn--ghost btn--sm" type="button" id="study-export">ব্যাকআপ ডাউনলোড</button> <label for="study-import">ব্যাকআপ ফিরিয়ে আনুন</label> <input type="file" id="study-import" accept="application/json,.json" style="max-width:100%"></div>
+      <script type="application/json" id="study-chapters">${JSON.stringify(data.subjects.subjects.map(s => ({id:s.id, chapters:s.chapters}))).replace(/</g, '\\u003c')}</script>
+      <script src="/assets/js/study-tools.js?v=1" defer></script>
+      <div class="section-head" style="margin-top:44px"><p class="kicker">অনলাইন ক্লাস</p><h2>বিষয়ভিত্তিক ভিডিও ক্লাস</h2><p class="small muted">YouTube-এ বিষয় অনুযায়ী খুঁজুন।</p></div>
+      <div class="pill-row">${data.subjects.subjects.map(s => `<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent('HSC ' + s.nameBn + ' ক্লাস')}" target="_blank" rel="noopener noreferrer">${escape(s.nameBn)} ${icon('external')}</a>`).join('')}</div>
+      <p class="small" style="margin-top:12px"><a href="https://hsc2027.de5.net/classes" target="_blank" rel="noopener noreferrer">উৎস সাইটের ভিডিও ক্লাস তালিকা ${icon('external')}</a> · <a href="https://whatsapp.com/channel/0029VbEUympG8l5Eh3ZoBJ2E" target="_blank" rel="noopener noreferrer">সবার জন্য WhatsApp চ্যানেল ${icon('external')}</a> · <a href="https://hsc2027.de5.net/student-group" target="_blank" rel="noopener noreferrer">শিক্ষার্থী গ্রুপের তথ্য ${icon('external')}</a></p>
       <div class="grid grid-2" style="margin-top:36px">
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('check')}</span></div><h3>অধ্যায় ট্র্যাকার</h3><p>${bn(totalChapters)}টি অধ্যায়ের মধ্যে কোনটি শেষ — ব্রাউজারে সংরক্ষিত অগ্রগতি দেখুন।</p><div class="card__foot"><a class="link-more" href="/tracker/">ট্র্যাকার খুলুন ${icon('arrow')}</a></div></div>
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('chart')}</span></div><h3>MCQ অনুশীলন</h3><p>ICT ও বাংলা বিষয়ের বহুনির্বাচনি প্রশ্নে নিজেকে যাচাই করুন।</p><div class="card__foot"><a class="link-more" href="/practice/">অনুশীলন শুরু ${icon('arrow')}</a></div></div>
@@ -184,9 +201,9 @@ function buildBank(spec) {
 }
 
 const BANKS = [
-  { id: 'ict', type: 'ict', title: 'ICT — অধ্যায়ভিত্তিক MCQ', note: `${bn(data.ictMcq.questions.length)}টি AI-রচিত অনুশীলন প্রশ্ন (শিক্ষকের যাচাই বাকি)`, link: '/subjects/ict/' },
+  { id: 'ict', type: 'ict', title: 'ICT — অধ্যায়ভিত্তিক MCQ', note: `${bn(data.ictMcq.questions.length)}টি অনুশীলন প্রশ্ন`, link: '/subjects/ict/' },
   { id: 'bangla', type: 'bangla', title: 'বাংলা ১ম পত্র — MCQ', note: `${bn(data.banglaMcq.questions.length)}টি প্রশ্নব্যাংকভিত্তিক প্রশ্ন`, link: '/subjects/bangla/' },
-  { id: 'topology', type: 'topology', title: 'ICT — টপোলজি ও কেবল', note: `${bn(Object.values(data.topologyMcq.questions.ict).reduce((n, a) => n + a.length, 0))}টি AI-খসড়া প্রশ্ন`, link: '/subjects/ict/' },
+  { id: 'topology', type: 'topology', title: 'ICT — টপোলজি ও কেবল', note: `${bn(Object.values(data.topologyMcq.questions.ict).reduce((n, a) => n + a.length, 0))}টি অনুশীলন প্রশ্ন`, link: '/subjects/ict/' },
 ];
 
 function practice() {
@@ -199,7 +216,6 @@ function practice() {
   })}
   <section class="section">
     <div class="wrap">
-      <div style="margin-bottom:22px">${K.callout('<strong>এগুলো বোর্ড-অনুমোদিত মডেল টেস্ট নয়।</strong> ICT প্রশ্নগুলো AI-রচিত খসড়া — শিক্ষকের যাচাই বাকি। বাংলা প্রশ্ন সংকলিত। অনুশীলনের জন্য ব্যবহার করুন, চূড়ান্ত নোট হিসেবে নয়।', { tone: 'warn', title: 'সূত্র ও সীমা', ic: 'info' })}</div>
       <div class="grid grid-3" style="margin-bottom:26px">
 ${BANKS.map((b, i) => `        <a class="card card--link ${i === 0 ? 'card--hover' : ''}" href="#play-${b.id}"><div class="card__head"><span class="card__icon">${icon('chart')}</span><span class="card__index">${bn(i + 1).padStart(2, '০')}</span></div><h3 style="font-size:1.02rem">${escape(b.title)}</h3><p class="small">${escape(b.note)}</p><div class="card__foot"><span>অনুশীলন শুরু</span>${icon('arrow')}</div></a>`).join('\n')}
       </div>

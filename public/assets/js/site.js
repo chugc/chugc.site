@@ -456,8 +456,8 @@
   if (timerBox) {
     var display = document.getElementById('timerDisplay');
     var label = document.getElementById('timerLabel');
-    var FOCUS = 25 * 60, BREAK = 5 * 60;
-    var left = FOCUS, handle = null, onBreak = false;
+    var FOCUS = 25 * 60, BREAK = 5 * 60, LONG_BREAK = 15 * 60;
+    var left = FOCUS, handle = null, onBreak = false, deadline = 0, completed = 0;
     function show() {
       var m = Math.floor(Math.max(0, left) / 60), sec = Math.max(0, left) % 60;
       var text = (m < 10 ? '0' : '') + m + ':' + (sec < 10 ? '0' : '') + sec;
@@ -465,24 +465,30 @@
     }
     function switchPhase() {
       onBreak = !onBreak;
-      left = onBreak ? BREAK : FOCUS;
-      if (label) label.textContent = onBreak ? 'বিরতি' : 'ফোকাস সেশন';
+      var longBreak = onBreak && completed > 0 && completed % 4 === 0;
+      left = onBreak ? (longBreak ? LONG_BREAK : BREAK) : FOCUS;
+      if (label) label.textContent = onBreak ? (longBreak ? 'দীর্ঘ বিরতি' : 'বিরতি') : 'ফোকাস সেশন';
       show();
     }
     function tick() {
-      left--;
-      if (left <= 0) { clearInterval(handle); handle = null; switchPhase(); return; }
+      left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (left <= 0) {
+        clearInterval(handle); handle = null;
+        if (!onBreak) { completed++; document.dispatchEvent(new CustomEvent('chugc:focus-complete', {detail: {minutes: 25}})); }
+        switchPhase(); return;
+      }
       show();
     }
     show();
-    timerBox.addEventListener('click', function () { if (!handle) handle = setInterval(tick, 1000); });
+    timerBox.addEventListener('click', function () { if (!handle) { if (!onBreak) document.dispatchEvent(new Event('chugc:focus-start')); deadline = Date.now() + left * 1000; handle = setInterval(tick, 1000); } });
     var pause = document.querySelector('[data-timer-pause]');
     var reset = document.querySelector('[data-timer-reset]');
-    if (pause) pause.addEventListener('click', function () { if (handle) { clearInterval(handle); handle = null; } });
+    if (pause) pause.addEventListener('click', function () { if (handle) { tick(); if (handle) { clearInterval(handle); handle = null; } } });
     if (reset) reset.addEventListener('click', function () {
       if (handle) { clearInterval(handle); handle = null; }
       onBreak = false;
       left = FOCUS;
+      document.dispatchEvent(new Event('chugc:focus-reset'));
       if (label) label.textContent = 'ফোকাস সেশন';
       show();
     });
