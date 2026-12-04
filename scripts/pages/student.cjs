@@ -40,8 +40,10 @@ ${Object.entries(d.methods).map(([k, v]) => {
     lede: 'কলেজের ক্লাসের বাইরে নিজের প্রস্তুতির জন্য প্রস্তাবিত সাপ্তাহিক পরিকল্পনা — বিভাগ অনুযায়ী আলাদা।',
     aside: `<div class="factrow"><span>দৈনিক সেশন</span><b>${bn(SR.sessions.length)}</b></div><div class="factrow"><span>মোট সময়</span><b>${bn(SR.sessions.reduce((n, s) => n + s.minutes, 0))} মিনিট</b></div>`,
   })}
+  ${K.studentCommunity()}
   <section class="section">
     <div class="wrap">
+      <div class="badge-row" style="margin-bottom:20px"><a class="btn btn--ghost btn--sm" href="#focus-timer">পড়ার ঘড়ি ${icon('clock')}</a><a class="btn btn--ghost btn--sm" href="#video-classes">ভিডিও ক্লাস ${icon('play')}</a></div>
       <div style="margin-bottom:22px">${K.callout('<strong>' + escape(SR.noticeBn) + '</strong>', { tone: 'warn', title: 'প্রস্তাবিত পরিকল্পনা', ic: 'info' })}</div>
 
       <div class="tabs" role="tablist" aria-label="বিভাগ অনুযায়ী স্টাডি প্ল্যান" data-tabs>
@@ -85,9 +87,11 @@ ${panels}
       <div class="card" style="margin-top:20px"><h2>ব্যাকআপ</h2><p class="small">অধ্যায়ের টিক, পড়ার হিসাব, নোট ও কাজ ফাইলে রাখুন বা ফিরিয়ে আনুন।</p><button class="btn btn--ghost btn--sm" type="button" id="study-export">ব্যাকআপ ডাউনলোড</button> <label for="study-import">ব্যাকআপ ফিরিয়ে আনুন</label> <input type="file" id="study-import" accept="application/json,.json" style="max-width:100%"></div>
       <script type="application/json" id="study-chapters">${JSON.stringify(data.subjects.subjects.map(s => ({id:s.id, chapters:s.chapters}))).replace(/</g, '\\u003c')}</script>
       <script src="/assets/js/study-tools.js?v=1" defer></script>
-      <div class="section-head" style="margin-top:44px"><p class="kicker">অনলাইন ক্লাস</p><h2>বিষয়ভিত্তিক ভিডিও ক্লাস</h2><p class="small muted">YouTube-এ বিষয় অনুযায়ী খুঁজুন।</p></div>
-      <div class="pill-row">${data.subjects.subjects.map(s => `<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent('HSC ' + s.nameBn + ' ক্লাস')}" target="_blank" rel="noopener noreferrer">${escape(s.nameBn)} ${icon('external')}</a>`).join('')}</div>
-      <p class="small" style="margin-top:12px"><a href="https://hsc2027.de5.net/classes" target="_blank" rel="noopener noreferrer">উৎস সাইটের ভিডিও ক্লাস তালিকা ${icon('external')}</a> · <a href="https://whatsapp.com/channel/0029VbEUympG8l5Eh3ZoBJ2E" target="_blank" rel="noopener noreferrer">সবার জন্য WhatsApp চ্যানেল ${icon('external')}</a> · <a href="https://hsc2027.de5.net/student-group" target="_blank" rel="noopener noreferrer">শিক্ষার্থী গ্রুপের তথ্য ${icon('external')}</a></p>
+      <div class="section-head" id="video-classes" style="margin-top:44px"><p class="kicker">অনলাইন ক্লাস</p><h2>বিষয়ভিত্তিক ভিডিও ক্লাস</h2><p class="lead">বিভাগ থেকে বিষয় বেছে নিন। বিষয়ের পেজে ভিডিও ক্লাস খোঁজার লিংক পাবেন।</p></div>
+      <div class="grid grid-2">
+${[{id:'common', label:'সাধারণ বিষয়'}, {id:'science', label:'বিজ্ঞান'}, {id:'humanities', label:'মানবিক'}, {id:'commerce', label:'ব্যবসায় শিক্ষা'}].map(g => `        <div class="card"><h3 style="margin-bottom:12px">${g.label}</h3><div class="pill-row">${data.subjects.subjects.filter(s => s.group === g.id).map(s => `<a class="chip" href="/subjects/${escapeAttr(s.id)}/#video-classes">${escape(s.nameBn)} ${icon('arrow')}</a>`).join('')}</div></div>`).join('\n')}
+      </div>
+      <p class="small" style="margin-top:16px"><a href="https://hsc2027.de5.net/classes" target="_blank" rel="noopener noreferrer">আরও ভিডিও ক্লাস: উৎস সাইটের তালিকা ${icon('external')}</a></p>
       <div class="grid grid-2" style="margin-top:36px">
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('check')}</span></div><h3>অধ্যায় ট্র্যাকার</h3><p>${bn(totalChapters)}টি অধ্যায়ের মধ্যে কোনটি শেষ — ব্রাউজারে সংরক্ষিত অগ্রগতি দেখুন।</p><div class="card__foot"><a class="link-more" href="/tracker/">ট্র্যাকার খুলুন ${icon('arrow')}</a></div></div>
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('chart')}</span></div><h3>MCQ অনুশীলন</h3><p>ICT ও বাংলা বিষয়ের বহুনির্বাচনি প্রশ্নে নিজেকে যাচাই করুন।</p><div class="card__foot"><a class="link-more" href="/practice/">অনুশীলন শুরু ${icon('arrow')}</a></div></div>
