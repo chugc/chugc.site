@@ -222,6 +222,11 @@ function subjectPages() {
             <button class="btn btn--ghost btn--sm" type="button" data-reset-progress>${icon('close')} টিক মুছুন</button>
           </div>
         </div>
+        <div class="card" id="video-classes" style="margin-bottom:20px">
+          <p class="kicker">অনলাইন ক্লাস</p><h2 style="font-size:1.1rem;margin:8px 0">${escape(s.nameBn)} ভিডিও ক্লাস</h2>
+          <p class="small">এই বিষয়ের ক্লাস YouTube-এ খুঁজে দেখুন।</p>
+          <div class="card__foot"><a class="btn btn--ghost btn--sm" href="${escapeAttr(K.subjectClassUrl(s))}" target="_blank" rel="noopener noreferrer">YouTube-এ ক্লাস খুঁজুন ${icon('external')}</a><a class="link-more" href="/study/#video-classes">সব বিষয় ${icon('arrow')}</a></div>
+        </div>
         <h2 style="margin-bottom:12px">অধ্যায় তালিকা</h2>
         <div class="chapter-list" role="group" aria-label="${escapeAttr(s.nameBn)} অধ্যায় তালিকা">
 ${chapters}

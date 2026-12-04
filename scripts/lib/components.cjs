@@ -15,6 +15,21 @@ const sectionHead = ({ kicker, title, lede, action }) => `  <div class="section-
 
 const linkMore = (href, label) => `<a class="link-more" href="${escapeAttr(href)}">${escape(label)} ${icon('arrow')}</a>`;
 
+// The channel is public; the group information is specifically for the HSC 2027 batch.
+function studentCommunity() {
+  return `<section class="section section--tight section--alt" aria-labelledby="community-title" id="student-community">
+    <div class="wrap">
+      <div class="section-head"><p class="kicker">শিক্ষার্থী যোগাযোগ</p><h2 id="community-title">সঙ্গে থাকুন</h2><p class="lead">আপডেট ও সহপাঠীদের সঙ্গে যোগাযোগের জন্য আলাদা জায়গা।</p></div>
+      <div class="grid grid-2">
+        <div class="card"><p class="kicker">সবার জন্য উন্মুক্ত</p><h3 style="margin:8px 0">WhatsApp চ্যানেল</h3><p>নোটিশ, রুটিন ও সাইটের নতুন খবর পান।</p><div class="card__foot"><a class="btn btn--sm" href="https://whatsapp.com/channel/0029VbEUympG8l5Eh3ZoBJ2E" target="_blank" rel="noopener noreferrer">চ্যানেল ফলো করুন ${icon('external')}</a></div></div>
+        <div class="card"><p class="kicker">চুনারুঘাট সরকারি কলেজ · HSC ২০২৭</p><h3 style="margin:8px 0">শিক্ষার্থী গ্রুপ</h3><p>সহপাঠীদের সঙ্গে যুক্ত হওয়ার গ্রুপের তথ্য দেখুন।</p><div class="card__foot"><a class="btn btn--ghost btn--sm" href="https://hsc2027.de5.net/student-group" target="_blank" rel="noopener noreferrer">গ্রুপের তথ্য দেখুন ${icon('external')}</a></div></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+const subjectClassUrl = (subject) => 'https://www.youtube.com/results?search_query=' + encodeURIComponent('HSC ' + subject.nameBn + ' ক্লাস');
+
 const statBand = (items) => `  <div class="stats">
 ${items.map((s) => `    <div class="stat"><b class="bn-num">${s.value}</b><span>${escape(s.label)}</span></div>`).join('\n')}
   </div>`;
@@ -164,5 +179,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, domainStatus, teacherCard, classRoutineTable, examTable, examCard, C,
+  quickFacts, callout, domainStatus, teacherCard, classRoutineTable, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };

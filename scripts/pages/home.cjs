@@ -299,7 +299,7 @@ function closingCta() {
 
 function build() {
   const main = [
-    hero(), pathways(), intro(), aboutSplit(), notices(), principalMessage(),
+    hero(), K.studentCommunity(), pathways(), intro(), aboutSplit(), notices(), principalMessage(),
     timeline(), portals(), departments(), subjectsSection(), closingCta(),
   ].join('\n\n');
   return L.document({
