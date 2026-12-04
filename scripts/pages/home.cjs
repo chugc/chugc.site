@@ -190,6 +190,7 @@ function subjectsSection() {
         action: K.linkMore('/subjects/', 'সব বিষয়'),
       })}
 ${K.subjectDirectory()}
+      ${K.studentCommunity()}
     </div>
   </section>`;
 }
@@ -299,7 +300,7 @@ function closingCta() {
 
 function build() {
   const main = [
-    hero(), K.studentCommunity(), pathways(), intro(), aboutSplit(), notices(), principalMessage(),
+    hero(), pathways(), intro(), aboutSplit(), notices(), principalMessage(),
     timeline(), portals(), departments(), subjectsSection(), closingCta(),
   ].join('\n\n');
   return L.document({

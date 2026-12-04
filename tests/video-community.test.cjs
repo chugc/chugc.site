@@ -12,7 +12,7 @@ const base = process.env.MOBILE_TEST_URL, executablePath = process.env.CHROMIUM_
 
 test('each subject has its own labelled class search, and the directory is grouped', () => {
   const study = read('study/index.html');
-  const directory = study.slice(study.indexOf('id="video-classes"'));
+  const directory = study.slice(study.indexOf('id="video-classes"'), study.indexOf('id="student-community"'));
   for (const group of ['সাধারণ বিষয়', 'বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা']) assert.ok(directory.includes(group));
   for (const s of data.subjects.subjects) {
     assert.ok(directory.includes(`/subjects/${s.id}/#video-classes`), s.id);
@@ -24,11 +24,12 @@ test('each subject has its own labelled class search, and the directory is group
   assert.ok(!directory.includes('whatsapp.com/channel/'), 'community is separate from class directory');
 });
 
-test('community links are visible and separated near the top of home and study pages', () => {
+test('community links are compact and placed alongside student resources, not at the top', () => {
   for (const route of ['index.html', 'study/index.html']) {
     const page = read(route);
     assert.ok(page.indexOf('id="student-community"') > 0);
-    assert.ok(page.indexOf('id="student-community"') < page.indexOf(route === 'index.html' ? 'id="pathways-title"' : 'id="focus-timer"'));
+    assert.ok(page.indexOf('id="student-community"') > page.indexOf(route === 'index.html' ? 'id="subjects-title"' : 'id="video-classes"'));
+    assert.ok(page.indexOf('id="student-community"') > page.indexOf(route === 'index.html' ? 'id="pathways-title"' : 'id="focus-timer"'));
     assert.ok(page.includes('https://whatsapp.com/channel/0029VbEUympG8l5Eh3ZoBJ2E'));
     assert.ok(page.includes('https://hsc2027.de5.net/student-group'));
     assert.ok(page.includes('HSC ২০২৭'));
@@ -44,7 +45,7 @@ test('mobile community and subject class links are usable', {skip: !(chromium &&
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, route);
       if (route === '/' || route === '/study/') {
         const community = page.locator('#student-community');
-        assert.equal(await community.getByRole('link', {name: /চ্যানেল ফলো/}).isVisible(), true);
+        assert.equal(await community.getByRole('link', {name: /WhatsApp চ্যানেল/}).isVisible(), true);
         assert.equal(await community.getByRole('link', {name: /গ্রুপের তথ্য/}).isVisible(), true);
       } else {
         const link = page.locator('#video-classes').getByRole('link', {name: /YouTube/});
