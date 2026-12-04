@@ -40,7 +40,6 @@ ${Object.entries(d.methods).map(([k, v]) => {
     lede: 'কলেজের ক্লাসের বাইরে নিজের প্রস্তুতির জন্য প্রস্তাবিত সাপ্তাহিক পরিকল্পনা — বিভাগ অনুযায়ী আলাদা।',
     aside: `<div class="factrow"><span>দৈনিক সেশন</span><b>${bn(SR.sessions.length)}</b></div><div class="factrow"><span>মোট সময়</span><b>${bn(SR.sessions.reduce((n, s) => n + s.minutes, 0))} মিনিট</b></div>`,
   })}
-  ${K.studentCommunity()}
   <section class="section">
     <div class="wrap">
       <div class="badge-row" style="margin-bottom:20px"><a class="btn btn--ghost btn--sm" href="#focus-timer">পড়ার ঘড়ি ${icon('clock')}</a><a class="btn btn--ghost btn--sm" href="#video-classes">ভিডিও ক্লাস ${icon('play')}</a></div>
@@ -92,6 +91,7 @@ ${panels}
 ${[{id:'common', label:'সাধারণ বিষয়'}, {id:'science', label:'বিজ্ঞান'}, {id:'humanities', label:'মানবিক'}, {id:'commerce', label:'ব্যবসায় শিক্ষা'}].map(g => `        <div class="card"><h3 style="margin-bottom:12px">${g.label}</h3><div class="pill-row">${data.subjects.subjects.filter(s => s.group === g.id).map(s => `<a class="chip" href="/subjects/${escapeAttr(s.id)}/#video-classes">${escape(s.nameBn)} ${icon('arrow')}</a>`).join('')}</div></div>`).join('\n')}
       </div>
       <p class="small" style="margin-top:16px"><a href="https://hsc2027.de5.net/classes" target="_blank" rel="noopener noreferrer">আরও ভিডিও ক্লাস: উৎস সাইটের তালিকা ${icon('external')}</a></p>
+      ${K.studentCommunity()}
       <div class="grid grid-2" style="margin-top:36px">
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('check')}</span></div><h3>অধ্যায় ট্র্যাকার</h3><p>${bn(totalChapters)}টি অধ্যায়ের মধ্যে কোনটি শেষ — ব্রাউজারে সংরক্ষিত অগ্রগতি দেখুন।</p><div class="card__foot"><a class="link-more" href="/tracker/">ট্র্যাকার খুলুন ${icon('arrow')}</a></div></div>
         <div class="card card--hover"><div class="card__head"><span class="card__icon">${icon('chart')}</span></div><h3>MCQ অনুশীলন</h3><p>ICT ও বাংলা বিষয়ের বহুনির্বাচনি প্রশ্নে নিজেকে যাচাই করুন।</p><div class="card__foot"><a class="link-more" href="/practice/">অনুশীলন শুরু ${icon('arrow')}</a></div></div>
