@@ -169,8 +169,8 @@ function domainRenewal() {
   const main = `${L.pageHero({ page, title: 'কলেজের ডোমেইন <span style="color:var(--emerald)">নবায়নের দাবি</span>', lede: 'চুনারুঘাট সরকারি কলেজের মূল ডোমেইন নবায়ন ও ওয়েবসাইট পুনরায় চালুর জন্য কলেজ কর্তৃপক্ষের কাছে অনানুষ্ঠানিক আবেদন।' })}
   <section class="section"><div class="wrap-narrow stack" style="--stack-gap:20px">
     <div class="card"><p class="kicker">ডোমেইনের অবস্থা</p><h2 style="margin:10px 0">${escape(status.domain)}</h2>
-      <p>ব্যবহারকারীর সরবরাহ করা BTCL যাচাই অনুযায়ী ডোমেইনটির অবস্থা <strong>“${escape(status.statusAsReported)}”</strong> দেখানো হয়েছে। নিবন্ধকের নাম দেখানো হয়েছে <strong>${escape(status.registrantAsDisplayed)}</strong> এবং মেয়াদ দেখানো হয়েছে <strong>${escape(status.validTillDisplayed)}</strong> পর্যন্ত।</p>
-      <p>যাচাইয়ের নির্দিষ্ট তারিখ জানানো হয়নি। এই তথ্য স্বাধীনভাবে বা স্বয়ংক্রিয়ভাবে যাচাই করা হয়নি এবং অবস্থা পরিবর্তিত হতে পারে। BTCL-এ দেখানো “Not Available” বার্তাকে ডোমেইন নিবন্ধনের জন্য খালি আছে বলে বোঝায় না।</p>
+      <p>আমি নিজে BTCL-এর ডোমেইন সেবায় যাচাই করে দেখেছি, ডোমেইনটির অবস্থা <strong>“${escape(status.statusAsReported)}”</strong> দেখানো হয়েছে। নিবন্ধকের নাম দেখানো হয়েছে <strong>${escape(status.registrantAsDisplayed)}</strong> এবং মেয়াদ দেখানো হয়েছে <strong>${escape(status.validTillDisplayed)}</strong> পর্যন্ত।</p>
+      <p>${escape(status.checkDateBn)}। এই তথ্য স্বয়ংক্রিয়ভাবে হালনাগাদ হয় না এবং অবস্থা পরিবর্তিত হতে পারে। BTCL-এ দেখানো “Not Available” বার্তাকে ডোমেইন নিবন্ধনের জন্য খালি আছে বলে বোঝায় না।</p>
       <a class="link-more" href="${escape(status.lookupUrl)}" target="_blank" rel="noopener noreferrer">BTCL-এ যাচাই করুন ${icon('external')}</a>
     </div>
     <div class="card"><p class="kicker">কর্তৃপক্ষের প্রতি আবেদন</p><h2 style="margin:10px 0">নবায়ন ও পুনরায় চালুর অনুরোধ</h2>

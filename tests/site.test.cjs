@@ -379,13 +379,14 @@ test('direct college-domain links carry the reported status and renewal appeal',
       const context = html.slice(Math.max(0, match.index - 700), match.index + match[0].length + 700);
       assert.match(context, /class="small muted domain-status"/, `${rel(f)}: status near ${match[1]}`);
       assert.ok(context.includes(data.domainStatus.statusAsReported), `${rel(f)}: reported status`);
-      assert.ok(context.includes('ব্যবহারকারীর নিজস্ব যাচাই'), `${rel(f)}: source attribution`);
+      assert.ok(context.includes('আমি নিজে BTCL-এর ডোমেইন সেবায় যাচাই করে দেখেছি'), `${rel(f)}: first-person source attribution`);
       assert.ok(context.includes('href="/domain-renewal/"'), `${rel(f)}: appeal link`);
     }
   }
   assert.deepStrictEqual(direct.sort(), ['exam-2027/index.html', 'index.html', 'notices/index.html']);
   const appeal = read(fileFor('/domain-renewal/'));
-  for (const text of [data.domainStatus.statusAsReported, data.domainStatus.validTillDisplayed, data.domainStatus.registrantAsDisplayed, 'যাচাইয়ের নির্দিষ্ট তারিখ জানানো হয়নি', 'অবস্থা পরিবর্তিত হতে পারে', 'আনুষ্ঠানিক নোটিশ নয়', 'Not Available', 'নবায়ন', 'পুনরায় চালু']) assert.ok(appeal.includes(text), text);
+  for (const text of [data.domainStatus.statusAsReported, data.domainStatus.validTillDisplayed, data.domainStatus.registrantAsDisplayed, 'আমি নিজে BTCL-এর ডোমেইন সেবায় যাচাই করে দেখেছি', 'যাচাইয়ের নির্দিষ্ট তারিখ উল্লেখ করা হয়নি', 'অবস্থা পরিবর্তিত হতে পারে', 'আনুষ্ঠানিক নোটিশ নয়', 'Not Available', 'নবায়ন', 'পুনরায় চালু']) assert.ok(appeal.includes(text), text);
+  assert.doesNotMatch(appeal, /ব্যবহারকারীর সরবরাহ করা BTCL/);
   assert.ok(appeal.includes(`href="${data.domainStatus.lookupUrl}"`));
   assert.ok(read(path.join(PUBLIC, 'sitemap.xml')).includes('/domain-renewal/'));
   assert.ok(read(path.join(PUBLIC, 'assets/js/search-index.js')).includes('/domain-renewal/'));
