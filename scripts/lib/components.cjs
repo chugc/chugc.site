@@ -107,7 +107,7 @@ const callout = (text, { tone = '', title = '', ic = 'info' } = {}) =>
 /* Reported domain registration status; this is not a live uptime check. */
 function domainStatus() {
   const status = data.domainStatus;
-  return `<p class="small muted domain-status">${escape(status.reportSourceBn)}: ডোমেইন “${escape(status.statusAsReported)}”; মেয়াদ দেখানো হয়েছে ${escape(status.validTillDisplayed)} পর্যন্ত। এটি স্বয়ংক্রিয় বা বর্তমান অবস্থার নিশ্চয়তা নয়। <a href="/domain-renewal/">নবায়নের দাবি ও বিস্তারিত</a>।</p>`;
+  return `<p class="small muted domain-status">${escape(status.reportSourceBn)}, ডোমেইনের স্ট্যাটাস “${escape(status.statusAsReported)}” এবং মেয়াদ ছিল ${escape(status.validTillDisplayed)} পর্যন্ত। দেখানো তথ্য অনুযায়ী ডোমেইনটি নিষ্ক্রিয় এবং মেয়াদ শেষ। অবস্থা পরিবর্তিত হতে পারে। <a href="/domain-renewal/">নবায়নের দাবি ও বিস্তারিত</a>।</p>`;
 }
 
 /* ---------- teacher card ---------- */
