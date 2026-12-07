@@ -325,6 +325,8 @@ test('feedback form is available and the supplied NU profile link is used', () =
   assert.match(feedback, /name="email"[^>]*type="email"/);
   assert.doesNotMatch(feedback, /name="(?:phone|email)"[^>]*required/);
   assert.match(feedback, /আপনার মতামত বা পরামর্শ সাইট পরিচালকের কাছে যাবে/);
+  assert.ok(feedback.indexOf('কোন বিষয়ে কোথায় যোগাযোগ করবেন') < feedback.indexOf('id="feedback-form"'));
+  for (const text of ['ভর্তি রোল', 'কলেজ অফিসে পাঠানো হয় না', `tel:${data.college.contact.phones[0].dial}`, `mailto:${data.college.contact.email}`, 'href="/teachers/"', 'href="/contact/"']) assert.ok(feedback.includes(text), text);
   assert.doesNotMatch(feedback, /Google Apps Script সেবায়|পাসওয়ার্ড, ফোন নম্বর বা ব্যক্তিগত তথ্য এখানে লিখবেন না/);
   assert.match(feedback, /\/assets\/js\/feedback-v2\.js/);
   assert.ok(data.college.portals.some((p) => p.id === 'nu-profile' && p.url === 'http://103.113.200.68/nu-app/college/profile/1802'));

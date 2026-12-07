@@ -1,5 +1,5 @@
 'use strict';
-const { data, bn, escape } = require('../lib/core.cjs');
+const { data, bn, escape, escapeAttr } = require('../lib/core.cjs');
 const { icon } = require('../lib/icons.cjs');
 const L = require('../lib/layout.cjs');
 const K = require('../lib/components.cjs');
@@ -88,6 +88,13 @@ function feedback() {
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
+        <div class="card" style="margin-bottom:20px">
+          <h2 style="font-size:1.15rem">কোন বিষয়ে কোথায় যোগাযোগ করবেন</h2>
+          <p class="small" style="margin-top:8px">এই ফর্মটি সাইটের ভুল তথ্য, কারিগরি সমস্যা ও পরামর্শের জন্য। মতামত সাইট পরিচালকের কাছে যায়; এটি কলেজ অফিসে পাঠানো হয় না।</p>
+          <p class="small" style="margin-top:8px">ভর্তি রোল, রসিদ, ফলাফল, সনদ, ফি বা অন্য ব্যক্তিগত একাডেমিক তথ্যের জন্য সরাসরি কলেজ অফিস বা দায়িত্বপ্রাপ্ত শিক্ষকের সঙ্গে যোগাযোগ করুন। এই অনানুষ্ঠানিক সাইটে শিক্ষার্থীদের ভর্তি রোলের তালিকা নেই।</p>
+          <p class="small" style="margin-top:10px;overflow-wrap:anywhere">কলেজ অফিস: <a href="tel:${escapeAttr(C.contact.phones[0].dial)}" dir="ltr">${escape(C.contact.phones[0].display)}</a> · ইমেইল: <a href="mailto:${escapeAttr(C.contact.email)}">${escape(C.contact.email)}</a></p>
+          <div class="pill-row" style="margin-top:12px"><a class="chip" href="/teachers/">শিক্ষকদের নাম ও নম্বর ${icon('arrow')}</a><a class="chip" href="/contact/">কলেজের যোগাযোগ ${icon('arrow')}</a></div>
+        </div>
         <div class="card">
           <h2>মতামত পাঠান</h2>
           <p id="feedback-help">আপনার মতামত বা পরামর্শ সাইট পরিচালকের কাছে যাবে।</p>
