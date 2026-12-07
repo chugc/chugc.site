@@ -413,7 +413,6 @@ function colophon() {
         <div>
           <h2 style="margin-bottom:10px">কৃতিত্ব</h2>
           <p>তথ্য ও ধারণা: <strong><a href="/mahadin/">${escape(C.credits.requestedBy)}</a></strong> · ডিজাইন ও পরিচালনা: <strong>${escape(C.credits.builtBy)}</strong></p>
-          <p>বিষয়ভিত্তিক অ্যানিমেশন <a href="https://hsc2027.de5.net/physics" target="_blank" rel="noopener noreferrer">numb-netizen/Temp</a> থেকে অভিযোজিত; <a href="/assets/vendor/subject-scenes/LICENSE.txt">GNU AGPL v3 লাইসেন্স</a>।</p>
           <p class="tiny muted">ফটোগ্রাফির অধিকার মূল স্বত্বাধিকারীর; কোনো উন্মুক্ত লাইসেন্স বা কলেজের অনুমোদন দাবি করা হচ্ছে না।</p>
         </div>
       </div>

@@ -20,7 +20,7 @@ test('installed service worker serves labeled offline pages and restores online'
       const cache = await caches.open(names[0]);
       return (await cache.keys()).map((req) => new URL(req.url).pathname);
     });
-    for (const url of ['/', '/app/', '/teachers/', '/notices/', '/subjects/physics/', '/assets/js/site.js', '/assets/css/base.css']) assert.ok(cachedUrls.includes(url), url);
+    for (const url of ['/', '/app/', '/teachers/', '/notices/', '/subjects/physics/', '/mahadin/', '/assets/photos/mahadin-480.webp', '/assets/photos/mahadin-900.webp', '/assets/js/site.js', '/assets/css/base.css']) assert.ok(cachedUrls.includes(url), url);
     await page.evaluate(() => localStorage.setItem('chugc:pwa-test', 'kept'));
     await context.setOffline(true);
     await page.goto(new URL('/teachers/', base).href);
@@ -28,6 +28,9 @@ test('installed service worker serves labeled offline pages and restores online'
     assert.equal(await page.locator('#offline-banner').getAttribute('data-offline-copy'), 'true', 'fallback is marked even if the browser has an HTTP cache');
     assert.ok((await page.locator('#offline-banner').innerText()).includes('পুরোনো হতে পারে'));
     assert.ok((await page.locator('h1').innerText()).includes('শিক্ষক'));
+    await page.goto(new URL('/mahadin/', base).href);
+    assert.ok(await page.locator('#offline-banner').isVisible());
+    assert.ok(await page.locator('main img[alt="Mahadin-এর ছবি"]').evaluate(img => img.decode().then(() => img.naturalWidth > 0)), 'profile portrait available offline');
     await page.goto(new URL('/subjects/physics/', base).href);
     assert.ok(await page.locator('#offline-banner').isVisible());
     assert.equal(await page.locator('.scene-stage svg').count(), 1, 'local subject assets load offline');

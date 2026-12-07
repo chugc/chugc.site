@@ -85,7 +85,8 @@ test('Mahadin profile is linked and searchable with source and listed details', 
   const about = read(fileFor('/about/site/'));
   assert.match(about, /<a href="\/mahadin\/">Mahadin<\/a>/);
   const profile = read(fileFor('/mahadin/'));
-  for (const text of ['Mahadin', 'তথ্য ও ধারণা', 'দ্বাদশ', 'মানবিক', 'https://hsc2027.de5.net/mahadin']) assert.ok(profile.includes(text), text);
+  for (const text of ['Mahadin', 'তথ্য ও ধারণা', 'দ্বাদশ', 'মানবিক', 'https://hsc2027.de5.net/mahadin', '/assets/photos/mahadin-480.webp', '/assets/photos/mahadin-900.webp']) assert.ok(profile.includes(text), text);
+  for (const file of ['assets/photos/mahadin-480.webp', 'assets/photos/mahadin-900.webp']) assert.ok(fs.statSync(path.join(PUBLIC, file)).size > 1000, file);
   for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js']) assert.ok(read(path.join(PUBLIC, file)).includes('/mahadin/'), file);
 });
 
@@ -309,7 +310,7 @@ test('institutional pages retain sources and do not repeat old verification badg
   }
 });
 
-test('reader-facing source links use the requested sites and preserve license attribution', () => {
+test('reader-facing source links use the requested sites and retain the animation license files', () => {
   for (const url of ['/teachers/', '/notices/', '/about/site/', '/exam-2027/', '/tracker/', '/study/', '/subjects/physics/']) {
     const html = read(fileFor(url));
     assert.doesNotMatch(html, /https:\/\/github\.com\/(?:chugc\/Web-Linked-Structure|numb-netizen\/Temp)/, url);
@@ -319,8 +320,8 @@ test('reader-facing source links use the requested sites and preserve license at
   const about = read(fileFor('/about/site/'));
   assert.match(notices, /href="https:\/\/chugc\.bond\/#college-notice"[^>]*>উৎস রিপোজিটরি দেখুন/);
   assert.match(teacher, /href="https:\/\/chugc\.bond\/teachers\.html"[^>]*>উৎস রিপোজিটরির<\/a> তালিকা থেকে নেওয়া/);
-  assert.match(about, /href="https:\/\/hsc2027\.de5\.net\/physics"[^>]*>numb-netizen\/Temp<\/a>/);
-  assert.ok(about.includes('/assets/vendor/subject-scenes/LICENSE.txt'));
+  assert.doesNotMatch(about, /বিষয়ভিত্তিক অ্যানিমেশন[^<]*<a href="https:\/\/hsc2027\.de5\.net\/physics"/);
+  assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/vendor/subject-scenes/LICENSE.txt')));
   assert.ok(read(path.join(PUBLIC, 'assets/vendor/subject-scenes/NOTICE.txt')).includes('numb-netizen/Temp'));
   assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/actions'), 'app build links remain usable');
 });

@@ -203,13 +203,18 @@ function mahadin() {
     <article class="card">
       <p class="kicker">পরিচিতি</p>
       <h2 style="margin:8px 0 12px">Mahadin</h2>
-      <p>এই সাইটের তথ্য ও ধারণায় Mahadin-এর অবদান রয়েছে।</p>
-      <dl style="margin-top:18px">
-        <div class="factrow"><dt>অবদান</dt><dd style="margin:0;text-align:right">তথ্য ও ধারণা</dd></div>
-        <div class="factrow"><dt>শ্রেণি</dt><dd style="margin:0;text-align:right">দ্বাদশ (Class 12)</dd></div>
-        <div class="factrow"><dt>বিভাগ</dt><dd style="margin:0;text-align:right">মানবিক</dd></div>
-      </dl>
-      <p class="small muted" style="margin-top:14px">শ্রেণি ও বিভাগের তথ্য উৎস পেজে উল্লিখিত পরিচিতি অনুযায়ী।</p>
+      <div class="grid grid-2" style="align-items:start;gap:20px">
+        <img src="/assets/photos/mahadin-480.webp" srcset="/assets/photos/mahadin-480.webp 480w, /assets/photos/mahadin-900.webp 900w" sizes="(max-width: 620px) 80vw, 280px" width="480" height="850" alt="Mahadin-এর ছবি" style="width:100%;max-width:280px;height:auto;border-radius:var(--radius-lg);margin-inline:auto">
+        <div>
+          <p>এই সাইটের তথ্য ও ধারণায় Mahadin-এর অবদান রয়েছে।</p>
+          <dl style="margin-top:18px">
+            <div class="factrow"><dt>অবদান</dt><dd style="margin:0;text-align:right">তথ্য ও ধারণা</dd></div>
+            <div class="factrow"><dt>শ্রেণি</dt><dd style="margin:0;text-align:right">দ্বাদশ (Class 12)</dd></div>
+            <div class="factrow"><dt>বিভাগ</dt><dd style="margin:0;text-align:right">মানবিক</dd></div>
+          </dl>
+          <p class="small muted" style="margin-top:14px">শ্রেণি ও বিভাগের তথ্য উৎস পেজে উল্লিখিত পরিচিতি অনুযায়ী।</p>
+        </div>
+      </div>
     </article>
     <aside class="stack" style="--stack-gap:14px">
       <div class="card"><h2 style="font-size:1.05rem">মূল পরিচিতি</h2><p class="small muted" style="margin-top:8px">HSC ২০২৭ সাইটে প্রকাশিত পরিচিতি ও ছবি দেখুন।</p><a class="btn btn--ghost btn--sm" style="margin-top:12px" href="https://hsc2027.de5.net/mahadin" target="_blank" rel="noopener noreferrer">উৎস পেজ খুলুন ${icon('external')}</a></div>
