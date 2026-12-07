@@ -52,6 +52,7 @@ function pick(id) {
     app: () => pageBuilders.misc.app(),
     contact: () => pageBuilders.about.contact(),
     colophon: () => pageBuilders.about.colophon(),
+    mahadin: () => pageBuilders.misc.mahadin(),
     feedback: () => pageBuilders.misc.feedback(),
     academics: () => pageBuilders.academics.overview(),
     departments: () => pageBuilders.academics.departmentsIndex(),

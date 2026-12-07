@@ -217,7 +217,7 @@ function footer() {
       <span>© <span data-year>২০২৬</span> ${escape(C.identity.nameBn)} · এই সাইটটি কলেজের শিক্ষার্থী ও শুভাকাঙ্ক্ষীদের উদ্যোগে তৈরি একটি তথ্যসেবা।</span>
       <button class="motion-footer" type="button" data-motion-toggle aria-pressed="false" hidden>${icon('star')} <span data-motion-label>অ্যানিমেশন হালকা করুন</span></button>
       <span class="footer__credit">
-        <span>তথ্য ও ধারণা: <b>${escape(C.credits.requestedBy)}</b></span>
+        <span>তথ্য ও ধারণা: <b><a href="/mahadin/">${escape(C.credits.requestedBy)}</a></b></span>
         <span>ডিজাইন ও পরিচালনা: <b>${escape(C.credits.builtBy)}</b></span>
       </span>
     </div>

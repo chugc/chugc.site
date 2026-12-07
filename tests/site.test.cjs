@@ -80,6 +80,15 @@ test('photographs referenced by the pages exist and are sized', () => {
   }
 });
 
+test('Mahadin profile is linked and searchable with source and listed details', () => {
+  for (const file of pages) assert.match(read(file), /তথ্য ও ধারণা:\s*<b><a href="\/mahadin\/">Mahadin<\/a><\/b>/, rel(file));
+  const about = read(fileFor('/about/site/'));
+  assert.match(about, /<a href="\/mahadin\/">Mahadin<\/a>/);
+  const profile = read(fileFor('/mahadin/'));
+  for (const text of ['Mahadin', 'তথ্য ও ধারণা', 'দ্বাদশ', 'মানবিক', 'https://hsc2027.de5.net/mahadin']) assert.ok(profile.includes(text), text);
+  for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js']) assert.ok(read(path.join(PUBLIC, file)).includes('/mahadin/'), file);
+});
+
 test('institutional facts are consistent everywhere', () => {
   const home = read(path.join(PUBLIC, 'index.html'));
   assert.ok(home.includes('১২৯৪১২'), 'EIIN present on the home page');

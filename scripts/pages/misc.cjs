@@ -190,13 +190,42 @@ function domainRenewal() {
   return L.document({ page, title: 'ডোমেইন নবায়নের দাবি', description: 'চুনারুঘাট সরকারি কলেজের মূল ডোমেইন নবায়ন ও ওয়েবসাইট পুনরায় চালুর অনানুষ্ঠানিক আবেদন।', main });
 }
 
+function mahadin() {
+  const page = S.byId.mahadin;
+  const main = `${L.pageHero({
+    page,
+    title: 'Mahadin',
+    lede: 'তথ্য ও ধারণায় অবদান।',
+    aside: '<div class="factrow"><span>অবদান</span><b>তথ্য ও ধারণা</b></div>',
+    crumbs: S.crumbsFor('mahadin'),
+  })}
+  <section class="section"><div class="wrap grid grid-sidebar">
+    <article class="card">
+      <p class="kicker">পরিচিতি</p>
+      <h2 style="margin:8px 0 12px">Mahadin</h2>
+      <p>এই সাইটের তথ্য ও ধারণায় Mahadin-এর অবদান রয়েছে।</p>
+      <dl style="margin-top:18px">
+        <div class="factrow"><dt>অবদান</dt><dd style="margin:0;text-align:right">তথ্য ও ধারণা</dd></div>
+        <div class="factrow"><dt>শ্রেণি</dt><dd style="margin:0;text-align:right">দ্বাদশ (Class 12)</dd></div>
+        <div class="factrow"><dt>বিভাগ</dt><dd style="margin:0;text-align:right">মানবিক</dd></div>
+      </dl>
+      <p class="small muted" style="margin-top:14px">শ্রেণি ও বিভাগের তথ্য উৎস পেজে উল্লিখিত পরিচিতি অনুযায়ী।</p>
+    </article>
+    <aside class="stack" style="--stack-gap:14px">
+      <div class="card"><h2 style="font-size:1.05rem">মূল পরিচিতি</h2><p class="small muted" style="margin-top:8px">HSC ২০২৭ সাইটে প্রকাশিত পরিচিতি ও ছবি দেখুন।</p><a class="btn btn--ghost btn--sm" style="margin-top:12px" href="https://hsc2027.de5.net/mahadin" target="_blank" rel="noopener noreferrer">উৎস পেজ খুলুন ${icon('external')}</a></div>
+      <div class="card"><h2 style="font-size:1.05rem">সাইটের কৃতিত্ব</h2><p class="small muted" style="margin-top:8px">তথ্য ও ধারণা এবং ডিজাইন ও পরিচালনার পরিচিতি।</p><a class="link-more" style="margin-top:10px" href="/about/site/">সাইট সম্পর্কে ${icon('arrow')}</a></div>
+    </aside>
+  </div></section>`;
+  return L.document({page, title: 'Mahadin — পরিচিতি', description: 'Mahadin-এর তথ্য ও ধারণায় অবদান এবং HSC ২০২৭ সাইটে প্রকাশিত পরিচিতি।', main});
+}
+
 function sitemap() {
   const page = { id: 'sitemap', path: '/sitemap/', labelBn: 'সাইটম্যাপ', icon: 'grid' };
   const groups = [
     { title: 'প্রতিষ্ঠান', items: ['about', 'history', 'campus', 'governance', 'teachers', 'contact', 'colophon'] },
     { title: 'একাডেমিক', items: ['academics', 'departments', 'subjects', 'honours', 'routine'] },
     { title: 'শিক্ষার্থী', items: ['admission', 'study', 'tracker', 'practice', 'exam'] },
-    { title: 'তথ্য ও সেবা', items: ['notices', 'domain-renewal', 'gallery', 'app', 'feedback', 'search'] },
+    { title: 'তথ্য ও সেবা', items: ['notices', 'domain-renewal', 'gallery', 'app', 'feedback', 'search', 'mahadin'] },
   ];
   const main = `  <section class="section section--tight">
     <div class="wrap">
@@ -223,4 +252,4 @@ const routes = () => [
   { path: '/sitemap/', html: sitemap() },
 ];
 
-module.exports = { search, notfound, feedback, sitemap, app, domainRenewal, routes };
+module.exports = { search, notfound, feedback, sitemap, app, domainRenewal, mahadin, routes };

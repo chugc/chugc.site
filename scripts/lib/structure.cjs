@@ -42,6 +42,7 @@ const pages = [
   { id: 'search', path: '/search/', labelBn: 'খুঁজুন', shortBn: 'খুঁজুন', icon: 'search' },
   { id: 'feedback', path: '/feedback/', labelBn: 'মতামত ও সমস্যা', shortBn: 'মতামত', icon: 'edit', kicker: 'সহায়তা', parent: 'contact' },
   { id: 'colophon', path: '/about/site/', labelBn: 'সাইট সম্পর্কে', shortBn: 'সাইট তথ্য', icon: 'shield', kicker: 'তথ্য', parent: 'about' },
+  { id: 'mahadin', path: '/mahadin/', labelBn: 'Mahadin', shortBn: 'Mahadin', icon: 'users', kicker: 'পরিচিতি', parent: 'colophon' },
   { id: 'notfound', path: '/404.html', labelBn: 'পাতা পাওয়া যায়নি', shortBn: '৪০৪', icon: 'info' },
 ];
 
