@@ -14,6 +14,10 @@ test('profile is reachable from the footer and fits mobile and desktop screens',
       await page.locator('.footer__credit a[href="/mahadin/"]').click();
       assert.equal(new URL(page.url()).pathname, '/mahadin/');
       assert.equal(await page.locator('h1').innerText(), 'Mahadin');
+      const portrait = page.locator('main img[alt="Mahadin-এর ছবি"]');
+      await portrait.evaluate(img => img.decode());
+      assert.equal(await portrait.isVisible(), true);
+      assert.ok(await portrait.evaluate(img => img.naturalWidth > 0 && img.naturalHeight > 0), 'portrait loaded');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px fits viewport`);
       assert.ok(await page.getByText('মানবিক', {exact:true}).isVisible());
       const source = page.locator('main a[href="https://hsc2027.de5.net/mahadin"]');
