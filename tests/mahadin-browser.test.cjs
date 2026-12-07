@@ -1,0 +1,24 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+let chromium;
+try { ({chromium} = require('playwright-core')); } catch (_) {}
+const base = process.env.MOBILE_TEST_URL, executablePath = process.env.CHROMIUM_PATH;
+
+test('profile is reachable from the footer and fits mobile and desktop screens', {skip: !(chromium && base && executablePath), timeout:30000}, async () => {
+  const browser = await chromium.launch({executablePath, args:['--no-sandbox', '--disable-dev-shm-usage']});
+  try {
+    for (const width of [320, 375, 768, 1280]) {
+      const page = await browser.newPage({viewport:{width,height:800}});
+      await page.goto(new URL('/', base).href);
+      await page.locator('.footer__credit a[href="/mahadin/"]').click();
+      assert.equal(new URL(page.url()).pathname, '/mahadin/');
+      assert.equal(await page.locator('h1').innerText(), 'Mahadin');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px fits viewport`);
+      assert.ok(await page.getByText('মানবিক', {exact:true}).isVisible());
+      const source = page.locator('main a[href="https://hsc2027.de5.net/mahadin"]');
+      assert.equal(await source.getAttribute('rel'), 'noopener noreferrer');
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
