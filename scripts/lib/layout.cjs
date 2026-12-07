@@ -6,7 +6,7 @@ const S = require('./structure.cjs');
 const C = data.college;
 
 const ASSET_V = 'v=11';
-const css = (p) => `<link rel="stylesheet" href="/assets/css/${p}?${ASSET_V}">`;
+const css = (p) => `<link rel="stylesheet" href="/assets/css/${p}?${ASSET_V}${p === 'pages.css' ? '&amp;hero=2' : ''}">`;
 
 function head({ title, description, page, canonical, ogType = 'website', noindex = false, jsonLd }) {
   const fullTitle = page && page.id === 'home' ? title

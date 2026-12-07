@@ -108,7 +108,8 @@ test('mobile pages fit the viewport and interactive controls work', { skip: !ena
         assert.equal(await page.locator('.motion-menu').getAttribute('aria-pressed'), 'true');
         await page.locator('.motion-menu').click();
         assert.equal(await page.locator('.motion-menu').getAttribute('aria-pressed'), 'false');
-        assert.ok(await page.locator('.hero__media img').evaluate((el) => getComputedStyle(el).animationName === 'hero-breathe'));
+        assert.equal(await page.locator('.hero__media img').evaluate((el) => getComputedStyle(el).animationName), 'none', 'hero photo stays still');
+        assert.equal(await page.locator('.hero__rule i').evaluate((el) => getComputedStyle(el).animationName), 'rule-turn', 'other decoration remains animated');
       }
       await page.close();
     }

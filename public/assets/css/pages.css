@@ -230,23 +230,21 @@
   animation: header-orbit 26s linear infinite;
 }
 .pagehead:not(.subject-pagehead) > .wrap { z-index: 1; }
-.hero__media img { animation: hero-breathe 32s ease-in-out infinite alternate; }
+/* Keep the hero photo stationary; scaling it shifts the crop on small screens. */
 .hero__rule i { animation: rule-turn 18s linear infinite; }
-@keyframes hero-breathe { from { transform: scale(1); } to { transform: scale(1.035); } }
 @keyframes header-orbit { to { transform: rotate(360deg); } }
 @keyframes rule-turn { to { transform: rotate(405deg); } }
-.motion-lite .hero__media img { animation-duration: 48s; }
 .motion-lite .hero__rule i { animation-duration: 28s; }
 .motion-lite .pagehead:not(.subject-pagehead)::after { animation-duration: 40s; }
-.motion-offscreen .hero__media img, .motion-offscreen .hero__rule i,
+.motion-offscreen .hero__rule i,
 .pagehead.motion-offscreen::after { animation-play-state: paused; }
-.motion-paused .hero__media img, .motion-paused .hero__rule i,
+.motion-paused .hero__rule i,
 .motion-paused .pagehead:not(.subject-pagehead)::after { animation: none; }
 @media (max-width: 860px) {
   .motion-head { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__media img, .hero__rule i, .pagehead:not(.subject-pagehead)::after { animation: none !important; }
+  .hero__rule i, .pagehead:not(.subject-pagehead)::after { animation: none !important; }
 }
 
 /* Subtle interaction feedback only: layout and resting appearance stay unchanged.
