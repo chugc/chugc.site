@@ -326,6 +326,14 @@ test('reader-facing source links use the requested sites and retain the animatio
   assert.ok(read(fileFor('/app/')).includes('https://github.com/chugc/chugc.site/actions'), 'app build links remain usable');
 });
 
+test('site description distinguishes static pages, server-side feedback and local study data', () => {
+  const about = read(fileFor('/about/site/'));
+  const feedback = read(fileFor('/feedback/'));
+  assert.doesNotMatch(about, /সম্পূর্ণ স্ট্যাটিক|কোনো ডেটাবেস বা সার্ভার-সাইড স্ক্রিপ্ট নেই|কোনো পাসওয়ার্ড বা ব্যক্তিগত তথ্য চায় না/);
+  for (const text of ['স্ট্যাটিক ফাইল', 'Cloudflare Worker', 'Google Apps Script', 'মোবাইল নম্বর ও ইমেইল ঐচ্ছিক', 'স্টাডি নোট', 'যাচাই করা হয়নি']) assert.ok(about.includes(text), text);
+  for (const text of ['Cloudflare Worker', 'Google Apps Script', 'সংবেদনশীল তথ্য পাঠাবেন না']) assert.ok(feedback.includes(text), text);
+});
+
 test('feedback form is available and the supplied NU profile link is used', () => {
   const feedback = read(fileFor('/feedback/'));
   assert.match(feedback, /id="feedback-form"/);

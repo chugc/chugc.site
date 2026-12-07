@@ -97,7 +97,7 @@ function feedback() {
         </div>
         <div class="card">
           <h2>মতামত পাঠান</h2>
-          <p id="feedback-help">আপনার মতামত বা পরামর্শ সাইট পরিচালকের কাছে যাবে।</p>
+          <p id="feedback-help">আপনার মতামত বা পরামর্শ সাইট পরিচালকের কাছে যাবে। ফর্মে দেওয়া তথ্য Cloudflare Worker হয়ে Google Apps Script-এ পাঠানো হয়; তথ্যের পরবর্তী সংরক্ষণ ও প্রক্রিয়াকরণ পরিচালকের ব্যবস্থার ওপর নির্ভর করে। পাসওয়ার্ড বা সংবেদনশীল তথ্য পাঠাবেন না।</p>
           <form id="feedback-form" class="form-grid" style="margin-top:20px" aria-describedby="feedback-help">
             <div class="field"><label for="feedback-name">নাম</label><input id="feedback-name" name="name" type="text" maxlength="60" required autocomplete="name" placeholder="আপনার নাম"></div>
             <div class="field"><label for="feedback-phone">মোবাইল নম্বর <span class="hint">(ঐচ্ছিক)</span></label><input id="feedback-phone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="আপনার মোবাইল নম্বর"></div>
