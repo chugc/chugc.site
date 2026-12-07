@@ -39,7 +39,7 @@ function hero() {
           <span class="hero__latin">Chunarughat Government College</span>
         </h1>
         <div class="hero__rule" aria-hidden="true"><i></i></div>
-        <p class="hero__lede">উচ্চমাধ্যমিক থেকে স্নাতক (সম্মান) — বিভাগ, বিষয়, ক্লাস রুটিন, শিক্ষক পরিচিতি ও শিক্ষার্থী সেবা এক জায়গায়। এটি একটি অনানুষ্ঠানিক তথ্যভিত্তিক সাইট।</p>
+        <p class="hero__lede">উচ্চমাধ্যমিক থেকে স্নাতক (সম্মান) — বিভাগ, বিষয়, ক্লাস রুটিন, শিক্ষক পরিচিতি ও শিক্ষার্থী সেবা এক জায়গায়। <strong>এটি একটি অনানুষ্ঠানিক তথ্যভিত্তিক সাইট।</strong></p>
         <div class="hero__actions">
           <a class="btn btn--gold" href="/admission/">ভর্তি তথ্য ${icon('arrow')}</a>
           <a class="btn btn--onDark" href="/routine/">ক্লাস রুটিন ${icon('calendar')}</a>

@@ -85,6 +85,7 @@ test('institutional facts are consistent everywhere', () => {
   assert.ok(home.includes('১২৯৪১২'), 'EIIN present on the home page');
   assert.ok(home.includes('১৮০২'), 'NU college code on the home page');
   assert.ok(home.includes('চুনারুঘাট সরকারি কলেজ'), 'college name');
+  assert.ok(home.includes('<strong>এটি একটি অনানুষ্ঠানিক তথ্যভিত্তিক সাইট।</strong>'), 'unofficial site label is emphasized');
   assert.ok(home.includes('১৯৬৯'), 'founding year');
 });
 
