@@ -1,0 +1,59 @@
+// Password authentication primitives for the D1-backed editor.
+// Never treat a client-provided IP header as trustworthy outside Cloudflare.
+const enc = new TextEncoder();
+const COOKIE = '__Host-chugc-night';
+const SESSION_SECONDS = 8 * 60 * 60;
+const WINDOW_SECONDS = 15 * 60;
+const MAX_ATTEMPTS = 6;
+const hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, '0')).join('');
+async function digest(text) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text)))); }
+function config(env) {
+  // SHA-256 is safe here only for a randomly generated, 192-bit admin password,
+  // never for a human-chosen password. See scripts/create-admin-password.cjs.
+  if (!env.CONTENT_DB || !/^[0-9a-f]{64}$/.test(env.ADMIN_PASSWORD_HASH || '')) throw new Error('admin_not_configured');
+}
+function constantEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function cookieValue(request) {
+  const cookie = request.headers.get('Cookie') || '';
+  const parts = cookie.split(';').map(s => s.trim()).filter(s => s.startsWith(COOKIE + '='));
+  if (parts.length !== 1) return null;
+  const value = parts[0].slice(COOKIE.length + 1);
+  return /^[0-9a-f]{64}$/.test(value) ? value : null;
+}
+export function sameOrigin(request) {
+  const origin = request.headers.get('Origin');
+  return !!origin && origin === new URL(request.url).origin;
+}
+export async function login(env, password, ip, now = Math.floor(Date.now() / 1000)) {
+  config(env);
+  if (typeof ip !== 'string' || !ip || ip.length > 80 || typeof password !== 'string' || password.length > 256) throw new Error('invalid_request');
+  // Keep only a pseudonymous IP key in the database, not the IP address.
+  const key = await digest(env.ADMIN_PASSWORD_HASH + ':' + ip);
+  const db = env.CONTENT_DB;
+  const row = await db.prepare(`INSERT INTO admin_login_limits (ip_hash, window_start, attempts) VALUES (?, ?, 1)
+    ON CONFLICT(ip_hash) DO UPDATE SET
+      window_start = CASE WHEN excluded.window_start - window_start >= ? THEN excluded.window_start ELSE window_start END,
+      attempts = CASE WHEN excluded.window_start - window_start >= ? THEN 1 ELSE attempts + 1 END
+    RETURNING attempts`).bind(key, now, WINDOW_SECONDS, WINDOW_SECONDS).first();
+  if (!row || row.attempts > MAX_ATTEMPTS) throw new Error('rate_limited');
+  if (!constantEqual(await digest(password), env.ADMIN_PASSWORD_HASH)) throw new Error('invalid_credentials');
+  const token = hex(crypto.getRandomValues(new Uint8Array(32)));
+  await db.prepare('INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token), now + SESSION_SECONDS).run();
+  return `${COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
+}
+export async function authenticated(env, request, now = Math.floor(Date.now() / 1000)) {
+  config(env);
+  const token = cookieValue(request); if (!token) return false;
+  const row = await env.CONTENT_DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash = ? AND expires_at > ?').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token), now).first();
+  return !!row;
+}
+export async function logout(env, request) {
+  config(env);
+  const token = cookieValue(request);
+  if (token) await env.CONTENT_DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token)).run();
+  return `${COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`;
+}

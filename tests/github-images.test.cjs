@@ -1,0 +1,66 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {webcrypto, generateKeyPairSync, createPrivateKey, verify} = require('node:crypto');
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+const {privateKey, publicKey} = generateKeyPairSync('rsa', {modulusLength: 2048, privateKeyEncoding: {format: 'pem', type: 'pkcs8'}, publicKeyEncoding: {format: 'pem', type: 'spki'}});
+const env = {GITHUB_APP_ID:'123', GITHUB_INSTALLATION_ID:'456', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_IMAGE_OWNER:'example', GITHUB_IMAGE_REPO:'example-repo', GITHUB_IMAGE_BRANCH:'test/images'};
+const png = Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,0,1]);
+const modulePromise = import('../worker/github-images.mjs');
+
+test('uploads a signature-checked raster image with a scoped installation token and returns a pinned URL', async () => {
+  const {uploadImage} = await modulePromise;
+  const calls = [];
+  const result = await uploadImage(env, png, async (url, init) => {
+    calls.push({url, init});
+    if (calls.length === 1) return Response.json({token: 'test-installation-token'});
+    return Response.json({commit: {sha: 'a'.repeat(40)}});
+  });
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].url, 'https://api.github.com/app/installations/456/access_tokens');
+  const jwt = calls[0].init.headers.Authorization.replace(/^Bearer /, '').split('.');
+  assert.equal(jwt.length, 3);
+  assert.equal(verify('RSA-SHA256', Buffer.from(jwt[0] + '.' + jwt[1]), publicKey, Buffer.from(jwt[2], 'base64url')), true);
+  const claims = JSON.parse(Buffer.from(jwt[1], 'base64url').toString());
+  assert.equal(claims.iss, '123');
+  assert.ok(claims.exp - claims.iat <= 600);
+  assert.deepEqual(JSON.parse(calls[0].init.body), {repositories: ['example-repo'], permissions: {contents: 'write'}});
+  assert.match(calls[1].url, /^https:\/\/api\.github\.com\/repos\/example\/example-repo\/contents\/public\/assets\/uploads\/[0-9a-f-]+\.png$/);
+  const body = JSON.parse(calls[1].init.body);
+  assert.equal(body.branch, 'test/images');
+  assert.deepEqual(Buffer.from(body.content, 'base64'), Buffer.from(png));
+  assert.match(result.url, /^https:\/\/raw\.githubusercontent\.com\/example\/example-repo\/a{40}\/public\/assets\/uploads\/[0-9a-f-]+\.png$/);
+  assert.equal(result.mime, 'image/png');
+  assert.equal(calls[1].init.redirect, 'error');
+});
+
+test('accepts GitHub’s PKCS#1 RSA PEM and produces a valid app signature', async () => {
+  const {uploadImage} = await modulePromise;
+  const githubKey = createPrivateKey(privateKey).export({type:'pkcs1', format:'pem'});
+  let calls = 0;
+  await uploadImage({...env, GITHUB_APP_PRIVATE_KEY:githubKey}, png, async (url, init) => {
+    if (++calls === 1) {
+      const parts = init.headers.Authorization.slice(7).split('.');
+      assert.equal(verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), publicKey, Buffer.from(parts[2], 'base64url')), true);
+      return Response.json({token:'test-installation-token'});
+    }
+    return Response.json({commit:{sha:'a'.repeat(40)}});
+  });
+  assert.equal(calls, 2);
+});
+
+test('rejects invalid data or bad configuration without making any network request', async () => {
+  const {uploadImage} = await modulePromise;
+  const fetcher = () => { throw new Error('unexpected network'); };
+  await assert.rejects(uploadImage(env, new Uint8Array(524289), fetcher), /invalid_image/);
+  await assert.rejects(uploadImage(env, new TextEncoder().encode('<svg></svg>'), fetcher), /invalid_image/);
+  await assert.rejects(uploadImage({...env, GITHUB_IMAGE_REPO:'../other'}, png, fetcher), /image_storage_not_configured/);
+  await assert.rejects(uploadImage({...env, GITHUB_IMAGE_BRANCH:'a/../b'}, png, fetcher), /image_storage_not_configured/);
+});
+
+test('fails closed if GitHub refuses a token or does not return a commit', async () => {
+  const {uploadImage} = await modulePromise;
+  await assert.rejects(uploadImage(env, png, async () => new Response('', {status:403})), /github_request_failed/);
+  let count = 0;
+  await assert.rejects(uploadImage(env, png, async () => Response.json(++count === 1 ? {token:'x'} : {})), /github_request_failed/);
+});

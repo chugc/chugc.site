@@ -97,6 +97,13 @@ test('Mahadin profile is linked and searchable with source and listed details', 
   for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js']) assert.ok(read(path.join(PUBLIC, file)).includes('/mahadin/'), file);
 });
 
+test('Night is not linked from public pages or listed in discovery files', () => {
+  for (const file of pages) assert.doesNotMatch(read(file), /(?:href|action)="\/(?:night|admin)(?:\/|"|\?)/i, rel(file));
+  for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js', 'robots.txt']) {
+    assert.ok(!read(path.join(PUBLIC, file)).includes('/night/'), file);
+  }
+});
+
 test('institutional facts are consistent everywhere', () => {
   const home = read(path.join(PUBLIC, 'index.html'));
   assert.ok(home.includes('১২৯৪১২'), 'EIIN present on the home page');

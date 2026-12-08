@@ -1,0 +1,47 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {createHash, webcrypto} = require('node:crypto');
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+let DatabaseSync;
+try { ({DatabaseSync} = require('node:sqlite')); } catch (_) {}
+const auth = import('../worker/admin-auth.mjs');
+function setup() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(fs.readFileSync(path.join(__dirname, '../worker/migrations/0002_admin.sql'), 'utf8'));
+  return {db, prepare: sql => ({bind: (...args) => ({
+    run: async () => ({meta: {changes: Number(db.prepare(sql).run(...args).changes)}}),
+    first: async () => db.prepare(sql).get(...args) || null,
+  })})};
+}
+test('login is rate-limited and sessions are random, expiring, secure and revocable', {skip: !DatabaseSync}, async () => {
+  const a = await auth, db = setup();
+  const password = 'this-is-a-high-entropy-test-password-only';
+  const env = {CONTENT_DB: db, ADMIN_PASSWORD_HASH: createHash('sha256').update(password).digest('hex')};
+  try {
+    await assert.rejects(a.login(env, 'wrong', '192.0.2.1', 1000), /invalid_credentials/);
+    const cookie = await a.login(env, password, '192.0.2.1', 1000);
+    assert.match(cookie, /^__Host-chugc-night=[a-f0-9]{64}; Path=\/; Secure; HttpOnly; SameSite=Strict; Max-Age=28800$/);
+    const token = cookie.split(';')[0];
+    const req = new Request('https://example.test/night/', {headers:{Cookie: token}});
+    assert.equal(await a.authenticated(env, req, 1001), true);
+    assert.equal(await a.authenticated({...env, ADMIN_PASSWORD_HASH:'f'.repeat(64)}, req, 1001), false, 'password rotation invalidates sessions');
+    assert.equal(await a.authenticated(env, req, 29800), false);
+    assert.notEqual(db.db.prepare('SELECT token_hash FROM admin_sessions').get().token_hash, token.split('=')[1]);
+    assert.notEqual(db.db.prepare('SELECT ip_hash FROM admin_login_limits').get().ip_hash, '192.0.2.1');
+    for (let i=0; i<4; i++) await assert.rejects(a.login(env, 'wrong', '192.0.2.1', 1000), /invalid_credentials/);
+    await assert.rejects(a.login(env, password, '192.0.2.1', 1000), /rate_limited/);
+    await a.logout(env, req);
+    assert.equal(await a.authenticated(env, req, 1001), false);
+    await a.login(env, password, '192.0.2.1', 1901);
+  } finally { db.db.close(); }
+});
+test('same-origin check and missing configuration fail closed', async () => {
+  const a = await auth;
+  assert.equal(a.sameOrigin(new Request('https://example.test/api/night/', {headers:{Origin:'https://example.test'}})), true);
+  assert.equal(a.sameOrigin(new Request('https://example.test/api/night/', {headers:{Origin:'https://evil.test'}})), false);
+  assert.equal(a.sameOrigin(new Request('https://example.test/api/night/')), false);
+  await assert.rejects(a.login({}, 'x', '192.0.2.1'), /admin_not_configured/);
+});

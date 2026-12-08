@@ -1,5 +1,7 @@
 import {handle as feedback} from './feedback.mjs';
 import {serveSite} from './site.mjs';
+import {handleAdmin} from './admin.mjs';
+import {addEditorial} from './editorial.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -18,6 +20,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/feedback') return feedback(request, env);
     if (path === '/api/site-version') return siteVersion(request, env);
-    return serveSite(request, env);
+    if (path === '/night/' || path.startsWith('/api/night/')) return handleAdmin(request, env);
+    return serveSite(request, env).then(response => addEditorial(response, env, request));
   },
 };
