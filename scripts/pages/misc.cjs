@@ -108,11 +108,11 @@ function feedback() {
             <div><button class="btn" type="submit" disabled>মতামত পাঠান ${icon('arrow')}</button></div>
             <p id="feedback-status" class="form-status" role="status" aria-live="polite" hidden></p>
           </form>
-          <noscript><p class="small">মতামত পাঠাতে JavaScript চালু করুন, অথবা পাশে দেওয়া WhatsApp লিংক ব্যবহার করুন।</p></noscript>
+          <noscript><p class="small">মতামত পাঠাতে JavaScript চালু করুন, অথবা <a href="/mahadin/">Mahadin-এর যোগাযোগ তথ্য</a> দেখুন।</p></noscript>
         </div>
       </div>
       <aside class="stack" style="--stack-gap:14px">
-        <div class="card"><h3 style="font-size:1rem">সরাসরি যোগাযোগ</h3><p class="small muted" style="margin-top:6px">সাইট পরিচালক</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="${escape(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp <span dir="ltr">${escape(C.credits.whatsapp)}</span></a></div>
+        <div class="card"><h3 style="font-size:1rem">সরাসরি যোগাযোগ</h3><p class="small muted" style="margin-top:6px">Mahadin-এর যোগাযোগ তথ্য দেখুন।</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="/mahadin/">Mahadin-এর পেজ ${icon('arrow')}</a></div>
         <div class="card"><h3 style="font-size:1rem">কলেজ অফিস</h3><p class="small muted" style="margin-top:6px">প্রাতিষ্ঠানিক তথ্য সংশোধনের জন্য।</p><a class="btn btn--ghost btn--block" style="margin-top:8px" href="/contact/">${icon('phone')} যোগাযোগ পেজ</a></div>
       </aside>
     </div>
@@ -217,6 +217,7 @@ function mahadin() {
       </div>
     </article>
     <aside class="stack" style="--stack-gap:14px">
+      <div class="card"><h2 style="font-size:1.05rem">Mahadin-এর যোগাযোগ</h2><p class="small muted" style="margin-top:8px">মোবাইল: <a href="tel:${escapeAttr(C.credits.whatsapp.replace(/[^+\d]/g, ''))}" dir="ltr">${escape(C.credits.whatsapp)}</a></p><a class="btn btn--ghost btn--block" style="margin-top:12px" href="${escapeAttr(C.credits.whatsappUrl)}" target="_blank" rel="noopener noreferrer">${icon('message')} WhatsApp-এ বার্তা পাঠান</a></div>
       <div class="card"><h2 style="font-size:1.05rem">মূল পরিচিতি</h2><p class="small muted" style="margin-top:8px">HSC ২০২৭ সাইটে প্রকাশিত পরিচিতি ও ছবি দেখুন।</p><a class="btn btn--ghost btn--sm" style="margin-top:12px" href="https://hsc2027.de5.net/mahadin" target="_blank" rel="noopener noreferrer">উৎস পেজ খুলুন ${icon('external')}</a></div>
       <div class="card"><h2 style="font-size:1.05rem">সাইটের কৃতিত্ব</h2><p class="small muted" style="margin-top:8px">তথ্য ও ধারণা এবং ডিজাইন ও পরিচালনার পরিচিতি।</p><a class="link-more" style="margin-top:10px" href="/about/site/">সাইট সম্পর্কে ${icon('arrow')}</a></div>
     </aside>

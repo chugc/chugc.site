@@ -20,6 +20,10 @@ test('profile is reachable from the footer and fits mobile and desktop screens',
       assert.ok(await portrait.evaluate(img => img.naturalWidth > 0 && img.naturalHeight > 0), 'portrait loaded');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px fits viewport`);
       assert.ok(await page.getByText('মানবিক', {exact:true}).isVisible());
+      assert.equal(await page.locator('main a[href="tel:+8801974500165"]').isVisible(), true);
+      const whatsapp = page.locator('main a[href="https://wa.me/8801974500165"]');
+      assert.equal(await whatsapp.isVisible(), true);
+      assert.equal(await whatsapp.getAttribute('rel'), 'noopener noreferrer');
       const source = page.locator('main a[href="https://hsc2027.de5.net/mahadin"]');
       assert.equal(await source.getAttribute('rel'), 'noopener noreferrer');
       await page.close();
