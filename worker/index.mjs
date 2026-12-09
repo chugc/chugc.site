@@ -20,7 +20,14 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/feedback') return feedback(request, env);
     if (path === '/api/site-version') return siteVersion(request, env);
-    if (path === '/night/' || path.startsWith('/api/night/')) return handleAdmin(request, env);
-    return serveSite(request, env).then(response => addEditorial(response, env, request));
+    // The editor is incomplete. Production stays disabled unless explicitly
+    // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
+    const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/night/' || path.startsWith('/api/night/')) {
+      if (!nightEnabled) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}});
+      return handleAdmin(request, env);
+    }
+    const response = serveSite(request, env);
+    return nightEnabled ? response.then(result => addEditorial(result, env, request)) : response;
   },
 };

@@ -21,7 +21,7 @@ function setup() {
 test('authenticated editor publishes safely rendered updates without exposing drafts', {skip: !DatabaseSync}, async () => {
   const {default:w} = await worker, db = setup(), password = 'a-very-high-entropy-test-password';
   const html = '<!doctype html><main><!-- editorial-updates --><p>Existing content</p></main>';
-  const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8', ETag:'old'}})}};
+  const env = {NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:db, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8', ETag:'old'}})}};
   const call = (url, init={}) => w.fetch(new Request('https://example.test' + url, init), env);
   const post = (url, data, cookie, origin='https://example.test') => call(url, {method:'POST', headers:{Origin:origin, 'Content-Type':'application/json', 'CF-Connecting-IP':'192.0.2.10', ...(cookie ? {Cookie:cookie} : {})}, body:JSON.stringify(data)});
   try {
@@ -60,9 +60,13 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.equal((await call('/api/night/documents', {headers:{Cookie:cookie}})).status, 401);
   } finally { db.db.close(); }
 });
-test('admin API is disabled without configuration and public site remains available', async () => {
+test('experimental editor stays disabled by default, even if database and password are configured', async () => {
   const {default:w} = await worker;
-  const env = {ASSETS:{fetch:async () => new Response('<main>Original</main>', {headers:{'Content-Type':'text/html'}})}};
-  assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), env)).status, 503);
-  assert.match(await (await w.fetch(new Request('https://example.test/'), env)).text(), /Original/);
+  const db = {prepare() { throw new Error('editor database must not be touched'); }};
+  const html = '<main>Original <!-- editorial-updates --></main>';
+  const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:'f'.repeat(64), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html'}})}};
+  assert.equal((await w.fetch(new Request('https://example.test/night/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), env)).status, 404);
+  assert.equal(await (await w.fetch(new Request('https://example.test/'), env)).text(), html);
+  assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), {...env, NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:undefined})).status, 503);
 });

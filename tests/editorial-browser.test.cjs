@@ -18,7 +18,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
   const prepare = sql => ({bind:(...args) => ({run:async () => ({meta:{changes:Number(db.prepare(sql).run(...args).changes)}}), first:async () => db.prepare(sql).get(...args) || null, all:async () => ({results:db.prepare(sql).all(...args)})}), all:async () => ({results:db.prepare(sql).all()})});
   const binding = {prepare, async batch(stmts) { db.exec('BEGIN'); try { const result=[]; for (const s of stmts) result.push(await s.run()); db.exec('COMMIT'); return result; } catch (e) { db.exec('ROLLBACK'); throw e; } }};
   const password = 'a-random-test-password-with-high-entropy';
-  const env = {CONTENT_DB:binding, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async request => {
+  const env = {NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:binding, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async request => {
     const url = new URL(request.url); const rel = url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? url.pathname.slice(1)+'index.html' : url.pathname.slice(1);
     const file = path.resolve(__dirname, '../public', rel);
     if (!file.startsWith(path.resolve(__dirname, '../public') + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return new Response('Not found', {status:404});
