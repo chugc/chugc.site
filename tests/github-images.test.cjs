@@ -2,10 +2,12 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {webcrypto, generateKeyPairSync, createPrivateKey, verify} = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const {privateKey, publicKey} = generateKeyPairSync('rsa', {modulusLength: 2048, privateKeyEncoding: {format: 'pem', type: 'pkcs8'}, publicKeyEncoding: {format: 'pem', type: 'spki'}});
 const env = {GITHUB_APP_ID:'123', GITHUB_INSTALLATION_ID:'456', GITHUB_APP_PRIVATE_KEY: privateKey, GITHUB_IMAGE_OWNER:'example', GITHUB_IMAGE_REPO:'example-repo', GITHUB_IMAGE_BRANCH:'test/images'};
-const png = Uint8Array.from([137,80,78,71,13,10,26,10,0,0,0,0,1]);
+const png = new Uint8Array(fs.readFileSync(path.join(__dirname, '../public/assets/icons/app-192.png')));
 const modulePromise = import('../worker/github-images.mjs');
 
 test('uploads a signature-checked raster image with a scoped installation token and returns a pinned URL', async () => {
@@ -49,11 +51,30 @@ test('accepts GitHub’s PKCS#1 RSA PEM and produces a valid app signature', asy
   assert.equal(calls, 2);
 });
 
+test('accepts complete JPEG and WebP fixtures and returns the correct media type', async () => {
+  const {uploadImage} = await modulePromise;
+  for (const [filename, mime] of [['teachers/principal.jpg', 'image/jpeg'], ['photos/mahadin-2026-480.webp', 'image/webp']]) {
+    const bytes = new Uint8Array(fs.readFileSync(path.join(__dirname, '../public/assets', filename)));
+    let count = 0;
+    const result = await uploadImage(env, bytes, async () => Response.json(++count === 1 ? {token:'test'} : {commit:{sha:'a'.repeat(40)}}));
+    assert.equal(result.mime, mime);
+  }
+});
+
 test('rejects invalid data or bad configuration without making any network request', async () => {
   const {uploadImage} = await modulePromise;
   const fetcher = () => { throw new Error('unexpected network'); };
   await assert.rejects(uploadImage(env, new Uint8Array(524289), fetcher), /invalid_image/);
   await assert.rejects(uploadImage(env, new TextEncoder().encode('<svg></svg>'), fetcher), /invalid_image/);
+  await assert.rejects(uploadImage(env, png.subarray(0, 24), fetcher), /invalid_image/);
+  await assert.rejects(uploadImage(env, png.subarray(0, png.length - 1), fetcher), /invalid_image/);
+  const oversizedDimensions = new Uint8Array(png);
+  new DataView(oversizedDimensions.buffer).setUint32(16, 90000);
+  await assert.rejects(uploadImage(env, oversizedDimensions, fetcher), /invalid_image/);
+  for (const filename of ['teachers/principal.jpg', 'photos/mahadin-2026-480.webp']) {
+    const bytes = new Uint8Array(fs.readFileSync(path.join(__dirname, '../public/assets', filename)));
+    await assert.rejects(uploadImage(env, bytes.subarray(0, bytes.length - 1), fetcher), /invalid_image/);
+  }
   await assert.rejects(uploadImage({...env, GITHUB_IMAGE_REPO:'../other'}, png, fetcher), /image_storage_not_configured/);
   await assert.rejects(uploadImage({...env, GITHUB_IMAGE_BRANCH:'a/../b'}, png, fetcher), /image_storage_not_configured/);
 });
