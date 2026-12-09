@@ -1,0 +1,68 @@
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  let docs = [], current = null, revision = null;
+  const show = text => { $('status').textContent = text; };
+  async function api(path, options) {
+    const res = await fetch('/api/night/' + path, {credentials:'same-origin', cache:'no-store', ...options});
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'operation_failed');
+    return data;
+  }
+  const send = (path, data) => api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  function error(err) {
+    const messages = {not_configured:'Night এখনো কনফিগার করা হয়নি।', unauthorized:'সেশন শেষ হয়েছে। আবার লগইন করুন।', invalid_credentials:'পাসওয়ার্ড ভুল।', rate_limited:'অনেক চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।', conflict:'অন্য পরিবর্তন হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', invalid_document:'শিরোনাম ও বিস্তারিত যাচাই করুন।', image_storage_not_configured:'GitHub ছবি সংরক্ষণ এখনো কনফিগার করা হয়নি।', invalid_image:'সর্বোচ্চ ৫১২ KB আকারের JPG, PNG বা WebP দিন।'};
+    show(messages[err.message] || 'কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+  }
+  function select(id) {
+    current = id || null; const item = docs.find(x => x.id === current); revision = item ? item.revision : null;
+    $('title').value = item ? item.draft.title : ''; $('body').value = item ? item.draft.body : ''; $('image').value = item ? item.draft.image || '' : '';
+    $('publish').disabled = !item; $('unpublish').disabled = !item || !item.publishedAt;
+    $('history').replaceChildren(new Option('সংস্করণ বাছুন', '')); $('restore').disabled = true;
+    if (item) {
+      const selected = item.id;
+      api('history?id=' + encodeURIComponent(selected)).then(result => {
+        if (current !== selected) return;
+        result.history.forEach(h => $('history').add(new Option('সংস্করণ ' + h.revision + ' · ' + h.recorded_at, String(h.revision))));
+      }).catch(error);
+    }
+  }
+  async function refresh(selected) {
+    docs = (await api('documents')).documents;
+    const list = $('documents'); list.replaceChildren(new Option('নতুন আপডেট', ''));
+    docs.forEach(doc => list.add(new Option(doc.draft.title + (doc.publishedAt ? ' · প্রকাশিত' : ' · খসড়া'), doc.id)));
+    list.value = selected || ''; select(list.value);
+  }
+  async function openEditor() { $('login').hidden = true; $('editor').hidden = false; await refresh(); }
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { await send('login', {password:$('password').value}); $('password').value = ''; await openEditor(); show('লগইন হয়েছে।'); }
+    catch (err) { error(err); }
+  });
+  $('logout').addEventListener('click', async () => { try { await send('logout', {}); location.reload(); } catch (err) { error(err); } });
+  $('documents').addEventListener('change', e => select(e.target.value));
+  $('document-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    try { const result = await send('save', {id:current, revision, value:{title:$('title').value, body:$('body').value, image:$('image').value}}); await refresh(result.id); show('খসড়া সংরক্ষিত। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); }
+    catch (err) { error(err); }
+  });
+  $('publish').addEventListener('click', async () => {
+    if (!current || !confirm('সংরক্ষিত খসড়াটি প্রকাশ করবেন? সংরক্ষণ না করা পরিবর্তন প্রকাশ হবে না।')) return;
+    try { await send('publish', {id:current, revision}); await refresh(current); show('আপডেট প্রকাশিত হয়েছে।'); } catch (err) { error(err); }
+  });
+  $('unpublish').addEventListener('click', async () => {
+    if (!current || !confirm('এই আপডেটের প্রকাশ বন্ধ করবেন? খসড়াটি থাকবে।')) return;
+    try { await send('unpublish', {id:current, revision}); await refresh(current); show('আপডেটের প্রকাশ বন্ধ হয়েছে।'); } catch (err) { error(err); }
+  });
+  $('history').addEventListener('change', () => { $('restore').disabled = !$('history').value; });
+  $('restore').addEventListener('click', async () => {
+    if (!current || !$('history').value || !confirm('আগের সংস্করণটি খসড়ায় ফিরিয়ে আনবেন?')) return;
+    try { await send('restore', {id:current, revision, historyRevision:Number($('history').value)}); await refresh(current); show('আগের সংস্করণ খসড়ায় আনা হয়েছে। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); } catch (err) { error(err); }
+  });
+  $('upload-button').addEventListener('click', async () => {
+    const file = $('upload').files[0]; if (!file || file.size > 512 * 1024) { show('সর্বোচ্চ ৫১২ KB আকারের ছবি দিন।'); return; }
+    try { const result = await api('upload', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:file}); $('image').value = result.url; show('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।'); }
+    catch (err) { error(err); }
+  });
+  api('session').then(openEditor).catch(err => { if (err.message !== 'unauthorized') error(err); });
+}());

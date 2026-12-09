@@ -18,6 +18,8 @@ test('profile is reachable from the footer and fits mobile and desktop screens',
       await portrait.evaluate(img => img.decode());
       assert.equal(await portrait.isVisible(), true);
       assert.ok(await portrait.evaluate(img => img.naturalWidth > 0 && img.naturalHeight > 0), 'portrait loaded');
+      assert.match(await portrait.evaluate(img => img.currentSrc), /mahadin-2026-(480|900)\.webp$/);
+      assert.equal(await portrait.evaluate(img => img.naturalHeight / img.naturalWidth), 1.5, 'new portrait has its original 2:3 aspect ratio');
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${width}px fits viewport`);
       assert.ok(await page.getByText('মানবিক', {exact:true}).isVisible());
       assert.equal(await page.locator('main a[href="tel:+8801974500165"]').isVisible(), true);

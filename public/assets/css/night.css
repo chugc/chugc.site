@@ -1,0 +1,9 @@
+.night { width:min(760px, calc(100% - 32px)); margin:32px auto 64px; }
+.night h1, .night h2 { margin: 14px 0; }
+.night section { margin:24px 0; padding:20px; border:1px solid #cddbd3; border-radius:12px; background:var(--surface, #fff); }
+.night label { display:block; margin:16px 0 6px; font-weight:600; }
+.night input, .night textarea, .night select { display:block; width:100%; padding:10px; border:1px solid #84998b; border-radius:6px; background:#fff; color:#10261a; font:inherit; }
+.night button { cursor:pointer; margin-top:14px; padding:10px 16px; border:0; border-radius:6px; background:#0d5b40; color:#fff; font:inherit; }
+.night button:disabled { opacity:.5; cursor:not-allowed; }
+.night .row { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.night #status { min-height:1.5em; font-weight:600; }

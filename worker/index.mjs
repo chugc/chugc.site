@@ -1,5 +1,7 @@
 import {handle as feedback} from './feedback.mjs';
 import {serveSite} from './site.mjs';
+import {handleAdmin} from './admin.mjs';
+import {addEditorial} from './editorial.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -18,6 +20,14 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/feedback') return feedback(request, env);
     if (path === '/api/site-version') return siteVersion(request, env);
-    return serveSite(request, env);
+    // The editor is incomplete. Production stays disabled unless explicitly
+    // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
+    const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/night/' || path.startsWith('/api/night/')) {
+      if (!nightEnabled) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}});
+      return handleAdmin(request, env);
+    }
+    const response = serveSite(request, env);
+    return nightEnabled ? response.then(result => addEditorial(result, env, request)) : response;
   },
 };

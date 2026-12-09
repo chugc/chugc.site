@@ -8,6 +8,9 @@ dist/
 *.keystore
 *.p12
 *.pfx
+# GitHub App private keys and similar PEM credentials must never be committed.
+*.pem
+*.key
 __pycache__/
 
 # Rust/Tauri build outputs

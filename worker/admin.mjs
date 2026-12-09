@@ -1,0 +1,88 @@
+import {login, logout, authenticated, sameOrigin} from './admin-auth.mjs';
+import {createDraft, saveDraft, publish, unpublish} from './content-store.mjs';
+import {uploadImage} from './github-images.mjs';
+const noStore = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Robots-Tag':'noindex, nofollow'};
+const json = (status, body, extra = {}) => Response.json(body, {status, headers:{...noStore, ...extra}});
+async function readBytes(request, max) {
+  if (!request.body || Number(request.headers.get('Content-Length') || 0) > max) throw new Error('invalid_request');
+  const reader = request.body.getReader(), chunks = []; let n = 0;
+  try { while (true) { const {done, value} = await reader.read(); if (done) break; n += value.length; if (n > max) { await reader.cancel(); throw new Error('invalid_request'); } chunks.push(value); } }
+  finally { reader.releaseLock(); }
+  const result = new Uint8Array(n); let pos = 0; for (const chunk of chunks) { result.set(chunk, pos); pos += chunk.length; } return result;
+}
+async function bodyJson(request) {
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) throw new Error('invalid_request');
+  try { return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(await readBytes(request, 32768))); } catch { throw new Error('invalid_request'); }
+}
+function notice(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('invalid_document');
+  const {title, body, image} = input;
+  if (typeof title !== 'string' || !title.trim() || title.length > 160 || typeof body !== 'string' || !body.trim() || body.length > 4000) throw new Error('invalid_document');
+  if (image !== undefined && (typeof image !== 'string' || image.length > 500 || (image && !/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/.test(image)))) throw new Error('invalid_document');
+  return {title: title.trim(), body: body.trim(), image: image || ''};
+}
+const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Night</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/night.css"><script src="/assets/js/night.js" defer></script></head><body><main class="night"><h1>Night</h1><p>সাইটের নতুন আপডেট পরিচালনা করুন। এই সংস্করণে বিদ্যমান শিক্ষক বা রুটিন সম্পাদনা করা যায় না।</p><p id="status" role="status" aria-live="polite"></p><section id="login"><h2>লগইন</h2><form id="login-form"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">প্রবেশ করুন</button></form></section><section id="editor" hidden><div class="row"><h2>সাইটের নতুন আপডেট</h2><button id="logout" type="button">লগ আউট</button></div><label for="documents">সংরক্ষিত আপডেট</label><select id="documents"><option value="">নতুন আপডেট</option></select><form id="document-form"><label for="title">শিরোনাম</label><input id="title" maxlength="160" required><label for="body">বিস্তারিত</label><textarea id="body" rows="7" maxlength="4000" required></textarea><label for="image">ছবির লিংক (ঐচ্ছিক)</label><input id="image" type="url" readonly><label for="upload">GitHub-এ ছবি আপলোড (সর্বোচ্চ ৫১২ KB)</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="upload-button" type="button">ছবি আপলোড</button><div class="row"><button type="submit">খসড়া সংরক্ষণ</button><button id="publish" type="button" disabled>প্রকাশ</button><button id="unpublish" type="button" disabled>প্রকাশ বন্ধ</button></div></form><label for="history">আগের প্রকাশিত সংস্করণ</label><select id="history"><option value="">সংস্করণ বাছুন</option></select><button id="restore" type="button" disabled>খসড়ায় ফিরিয়ে আনুন</button></section><p><a href="/">সাইটে ফিরে যান</a></p></main></body></html>`;
+
+export async function handleAdmin(request, env) {
+  const url = new URL(request.url), path = url.pathname;
+  if (url.protocol !== 'https:' && url.hostname !== 'localhost') return json(403, {error:'https_required'});
+  if (path === '/night/' && request.method === 'GET') return new Response(ADMIN_HTML, {headers:{...noStore, 'Content-Type':'text/html; charset=utf-8', 'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer'}});
+  if (!path.startsWith('/api/night/')) return json(404, {error:'not_found'});
+  if (!env.CONTENT_DB || !/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || '')) return json(503, {error:'not_configured'});
+  if (!['GET','POST'].includes(request.method)) return json(405, {error:'method'});
+  if (request.method === 'POST' && !sameOrigin(request)) return json(403, {error:'origin'});
+  try {
+    if (path === '/api/night/login' && request.method === 'POST') {
+      const input = await bodyJson(request);
+      const cookie = await login(env, input.password, request.headers.get('CF-Connecting-IP'));
+      return json(200, {ok:true}, {'Set-Cookie':cookie});
+    }
+    if (!await authenticated(env, request)) return json(401, {error:'unauthorized'});
+    if (path === '/api/night/session' && request.method === 'GET') return json(200, {ok:true});
+    if (path === '/api/night/logout' && request.method === 'POST') return json(200, {ok:true}, {'Set-Cookie':await logout(env, request)});
+    if (path === '/api/night/documents' && request.method === 'GET') {
+      const rows = await env.CONTENT_DB.prepare("SELECT id, draft_json, revision, published_at FROM content_documents WHERE kind = 'notice' ORDER BY updated_at DESC LIMIT 100").all();
+      return json(200, {documents:rows.results.map(r => ({id:r.id, draft:JSON.parse(r.draft_json), revision:r.revision, publishedAt:r.published_at}))});
+    }
+    if (path === '/api/night/history' && request.method === 'GET') {
+      const id = url.searchParams.get('id');
+      if (!/^notice\/[0-9a-f-]{36}$/.test(id || '')) throw new Error('invalid_document');
+      const rows = await env.CONTENT_DB.prepare('SELECT revision, recorded_at FROM content_revisions WHERE document_id = ? ORDER BY revision DESC LIMIT 100').bind(id).all();
+      return json(200, {history:rows.results});
+    }
+    if (path === '/api/night/restore' && request.method === 'POST') {
+      const input = await bodyJson(request);
+      if (typeof input.id !== 'string' || !/^notice\/[0-9a-f-]{36}$/.test(input.id) || !Number.isSafeInteger(input.historyRevision) || input.historyRevision < 0) throw new Error('invalid_document');
+      const row = await env.CONTENT_DB.prepare('SELECT content_json FROM content_revisions WHERE document_id = ? AND revision = ?').bind(input.id, input.historyRevision).first();
+      if (!row) return json(404, {error:'not_found'});
+      let value; try { value = notice(JSON.parse(row.content_json)); } catch { throw new Error('invalid_document'); }
+      return json(200, await saveDraft(env.CONTENT_DB, input.id, 'notice', value, input.revision));
+    }
+    if (path === '/api/night/save' && request.method === 'POST') {
+      const input = await bodyJson(request); const value = notice(input.value);
+      if (input.id === null) {
+        return json(200, await createDraft(env.CONTENT_DB, 'notice/' + crypto.randomUUID(), 'notice', value));
+      }
+      if (typeof input.id !== 'string' || !/^notice\/[0-9a-f-]{36}$/.test(input.id)) throw new Error('invalid_document');
+      return json(200, await saveDraft(env.CONTENT_DB, input.id, 'notice', value, input.revision));
+    }
+    if ((path === '/api/night/publish' || path === '/api/night/unpublish') && request.method === 'POST') {
+      const input = await bodyJson(request);
+      if (typeof input.id !== 'string' || !/^notice\/[0-9a-f-]{36}$/.test(input.id)) throw new Error('invalid_document');
+      const action = path.endsWith('/unpublish') ? unpublish : publish;
+      return json(200, await action(env.CONTENT_DB, input.id, 'notice', input.revision));
+    }
+    if (path === '/api/night/upload' && request.method === 'POST') {
+      return json(200, await uploadImage(env, await readBytes(request, 512 * 1024)));
+    }
+    return json(404, {error:'not_found'});
+  } catch (error) {
+    const code = error && error.message;
+    if (code === 'rate_limited') return json(429, {error:code});
+    if (code === 'invalid_credentials') return json(401, {error:code});
+    if (code === 'conflict') return json(409, {error:code});
+    if (['invalid_request','invalid_document','invalid_revision','invalid_image'].includes(code)) return json(400, {error:code});
+    if (['image_storage_not_configured','invalid_app_key'].includes(code)) return json(503, {error:'image_storage_not_configured'});
+    return json(502, {error:'operation_failed'});
+  }
+}

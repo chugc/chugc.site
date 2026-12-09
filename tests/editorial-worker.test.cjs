@@ -1,0 +1,72 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {webcrypto, createHash} = require('node:crypto');
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+let DatabaseSync; try { ({DatabaseSync} = require('node:sqlite')); } catch (_) {}
+const worker = import('../worker/index.mjs');
+function setup() {
+  const db = new DatabaseSync(':memory:');
+  db.exec('PRAGMA foreign_keys = ON');
+  for (const name of ['0001_content.sql', '0002_admin.sql']) db.exec(fs.readFileSync(path.join(__dirname, '../worker/migrations', name), 'utf8'));
+  const prepare = sql => ({bind: (...args) => ({
+    run: async () => ({meta:{changes:Number(db.prepare(sql).run(...args).changes)}}),
+    first: async () => db.prepare(sql).get(...args) || null,
+    all: async () => ({results:db.prepare(sql).all(...args)}),
+  }), all: async () => ({results:db.prepare(sql).all()})});
+  return {db, prepare, async batch(stmts) { db.exec('BEGIN'); try { const results = []; for (const s of stmts) results.push(await s.run()); db.exec('COMMIT'); return results; } catch (e) { db.exec('ROLLBACK'); throw e; } }};
+}
+test('authenticated editor publishes safely rendered updates without exposing drafts', {skip: !DatabaseSync}, async () => {
+  const {default:w} = await worker, db = setup(), password = 'a-very-high-entropy-test-password';
+  const html = '<!doctype html><main><!-- editorial-updates --><p>Existing content</p></main>';
+  const env = {NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:db, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html; charset=utf-8', ETag:'old'}})}};
+  const call = (url, init={}) => w.fetch(new Request('https://example.test' + url, init), env);
+  const post = (url, data, cookie, origin='https://example.test') => call(url, {method:'POST', headers:{Origin:origin, 'Content-Type':'application/json', 'CF-Connecting-IP':'192.0.2.10', ...(cookie ? {Cookie:cookie} : {})}, body:JSON.stringify(data)});
+  try {
+    const panel = await call('/night/');
+    assert.equal(panel.status, 200);
+    assert.equal(panel.headers.get('cache-control'), 'no-store');
+    assert.match(panel.headers.get('x-robots-tag'), /noindex/);
+    assert.match(await panel.text(), /<h1>Night<\/h1>/);
+    assert.equal((await call('/api/night/documents')).status, 401);
+    assert.equal((await post('/api/night/login', {password}, '', 'https://evil.test')).status, 403);
+    const login = await post('/api/night/login', {password}); assert.equal(login.status, 200);
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    assert.equal((await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া'}}, cookie, 'https://evil.test')).status, 403);
+    const saved = await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া'}}, cookie);
+    assert.equal(saved.status, 200); const draft = await saved.json();
+    assert.doesNotMatch(await (await call('/notices/')).text(), /খসড়া/);
+    assert.equal((await post('/api/night/publish', {id:draft.id,revision:draft.revision}, cookie)).status, 200);
+    const publicPage = await call('/notices/'); const content = await publicPage.text();
+    assert.match(content, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.doesNotMatch(content, /<script>/);
+    assert.match(content, /খসড়া/); assert.match(content, /Existing content/);
+    assert.equal(publicPage.headers.get('cache-control'), 'no-store');
+    assert.equal(publicPage.headers.get('etag'), null);
+    assert.equal((await post('/api/night/save', {id:draft.id,revision:0,value:{title:'stale',body:'x'}}, cookie)).status, 409);
+    assert.equal((await post('/api/night/unpublish', {id:draft.id, revision:1}, cookie)).status, 200);
+    assert.doesNotMatch(await (await call('/notices/')).text(), /খসড়া/);
+    assert.equal(db.db.prepare('SELECT COUNT(*) AS count FROM content_revisions').get().count, 1);
+    const history = await (await call('/api/night/history?id=' + encodeURIComponent(draft.id), {headers:{Cookie:cookie}})).json();
+    assert.equal(history.history.length, 1);
+    const restore = await post('/api/night/restore', {id:draft.id, revision:2, historyRevision:history.history[0].revision}, cookie);
+    assert.equal(restore.status, 200);
+    assert.doesNotMatch(await (await call('/notices/')).text(), /খসড়া/, 'restored draft is still private');
+    assert.equal((await post('/api/night/publish', {id:draft.id, revision:3}, cookie)).status, 200);
+    assert.match(await (await call('/notices/')).text(), /খসড়া/);
+    assert.equal((await post('/api/night/logout', {}, cookie)).status, 200);
+    assert.equal((await call('/api/night/documents', {headers:{Cookie:cookie}})).status, 401);
+  } finally { db.db.close(); }
+});
+test('experimental editor stays disabled by default, even if database and password are configured', async () => {
+  const {default:w} = await worker;
+  const db = {prepare() { throw new Error('editor database must not be touched'); }};
+  const html = '<main>Original <!-- editorial-updates --></main>';
+  const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:'f'.repeat(64), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html'}})}};
+  assert.equal((await w.fetch(new Request('https://example.test/night/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), env)).status, 404);
+  assert.equal(await (await w.fetch(new Request('https://example.test/'), env)).text(), html);
+  assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), {...env, NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:undefined})).status, 503);
+});

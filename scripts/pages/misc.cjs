@@ -204,7 +204,7 @@ function mahadin() {
       <p class="kicker">পরিচিতি</p>
       <h2 style="margin:8px 0 12px">Mahadin</h2>
       <div class="grid grid-2" style="align-items:start;gap:20px">
-        <img src="/assets/photos/mahadin-480.webp" srcset="/assets/photos/mahadin-480.webp 480w, /assets/photos/mahadin-900.webp 900w" sizes="(max-width: 620px) 80vw, 280px" width="480" height="850" alt="Mahadin-এর ছবি" style="width:100%;max-width:280px;height:auto;border-radius:var(--radius-lg);margin-inline:auto">
+        <img src="/assets/photos/mahadin-2026-480.webp" srcset="/assets/photos/mahadin-2026-480.webp 480w, /assets/photos/mahadin-2026-900.webp 900w" sizes="(max-width: 620px) 80vw, 280px" width="480" height="720" alt="Mahadin-এর ছবি" style="width:100%;max-width:280px;height:auto;border-radius:var(--radius-lg);margin-inline:auto">
         <div>
           <p>এই সাইটের তথ্য ও ধারণায় Mahadin-এর অবদান রয়েছে।</p>
           <dl style="margin-top:18px">

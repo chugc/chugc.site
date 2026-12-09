@@ -273,6 +273,7 @@ function notices() {
         </section>
         <details class="panel" id="parents-meeting" style="margin-top:16px"><summary>আগের বিজ্ঞপ্তি: অভিভাবক সমাবেশ–২০২৬</summary><div class="panel__body"><p>বিজ্ঞপ্তি নং ২০২৬/৬৫, ১৭ নভেম্বর ২০২৬: বিজ্ঞান ও ব্যবসায় শিক্ষা ২৯ নভেম্বর; মানবিক ৩০ নভেম্বর ২০২৬, সকাল ১১টা, ০২ নং হলরুম। এটি পূর্বের সময়সূচি।</p><a href="/assets/photos/parents-meeting-notice-2026.jpg">পুরোনো বিজ্ঞপ্তির ছবি</a></div></details>
         <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
+        <!-- editorial-updates -->
 ${K.noticeList(data.notices.notices)}
         <h2 id="recent-sources" style="margin:44px 0 12px">সাম্প্রতিক তথ্য ও সূত্র</h2>
         <p class="small muted">অনুসন্ধানের তারিখ: ${escape(data.recentSources.checkedDateBn)}। ${escape(data.recentSources.caveatBn)}</p>

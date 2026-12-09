@@ -85,7 +85,7 @@ test('Mahadin profile is linked and searchable with source and listed details', 
   const about = read(fileFor('/about/site/'));
   assert.match(about, /<a href="\/mahadin\/">Mahadin<\/a>/);
   const profile = read(fileFor('/mahadin/'));
-  for (const text of ['Mahadin', 'তথ্য ও ধারণা', 'দ্বাদশ', 'মানবিক', 'https://hsc2027.de5.net/mahadin', '/assets/photos/mahadin-480.webp', '/assets/photos/mahadin-900.webp']) assert.ok(profile.includes(text), text);
+  for (const text of ['Mahadin', 'তথ্য ও ধারণা', 'দ্বাদশ', 'মানবিক', 'https://hsc2027.de5.net/mahadin', '/assets/photos/mahadin-2026-480.webp', '/assets/photos/mahadin-2026-900.webp']) assert.ok(profile.includes(text), text);
   assert.ok(profile.includes('href="tel:+8801974500165"'));
   assert.ok(profile.includes('href="https://wa.me/8801974500165"'));
   assert.ok(profile.includes('Mahadin-এর যোগাযোগ'));
@@ -93,8 +93,15 @@ test('Mahadin profile is linked and searchable with source and listed details', 
   assert.ok(feedback.includes('href="/mahadin/"'));
   assert.ok(!feedback.includes('https://wa.me/8801974500165'));
   assert.ok(!feedback.includes('+880 1974-500165'));
-  for (const file of ['assets/photos/mahadin-480.webp', 'assets/photos/mahadin-900.webp']) assert.ok(fs.statSync(path.join(PUBLIC, file)).size > 1000, file);
+  for (const file of ['assets/photos/mahadin-2026-480.webp', 'assets/photos/mahadin-2026-900.webp']) assert.ok(fs.statSync(path.join(PUBLIC, file)).size > 1000, file);
   for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js']) assert.ok(read(path.join(PUBLIC, file)).includes('/mahadin/'), file);
+});
+
+test('Night is not linked from public pages or listed in discovery files', () => {
+  for (const file of pages) assert.doesNotMatch(read(file), /(?:href|action)="\/(?:night|admin)(?:\/|"|\?)/i, rel(file));
+  for (const file of ['sitemap.xml', 'sitemap-pages.xml', 'assets/js/search-index.js', 'sw.js', 'robots.txt']) {
+    assert.ok(!read(path.join(PUBLIC, file)).includes('/night/'), file);
+  }
 });
 
 test('institutional facts are consistent everywhere', () => {
