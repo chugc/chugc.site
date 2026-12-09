@@ -20,7 +20,7 @@ test('installed service worker serves labeled offline pages and restores online'
       const cache = await caches.open(names[0]);
       return (await cache.keys()).map((req) => new URL(req.url).pathname);
     });
-    for (const url of ['/', '/app/', '/teachers/', '/notices/', '/subjects/physics/', '/mahadin/', '/assets/photos/mahadin-480.webp', '/assets/photos/mahadin-900.webp', '/assets/js/site.js', '/assets/css/base.css']) assert.ok(cachedUrls.includes(url), url);
+    for (const url of ['/', '/app/', '/teachers/', '/notices/', '/subjects/physics/', '/mahadin/', '/assets/photos/mahadin-2026-480.webp', '/assets/photos/mahadin-2026-900.webp', '/assets/js/site.js', '/assets/css/base.css']) assert.ok(cachedUrls.includes(url), url);
     await page.evaluate(() => localStorage.setItem('chugc:pwa-test', 'kept'));
     await context.setOffline(true);
     await page.goto(new URL('/teachers/', base).href);
