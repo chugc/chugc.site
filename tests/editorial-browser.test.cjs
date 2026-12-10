@@ -57,6 +57,12 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.getByText('খসড়া সংরক্ষিত। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।').waitFor();
     page.once('dialog', d => d.accept()); await page.locator('#publish').click();
     await page.getByText('আপডেট প্রকাশিত হয়েছে।').waitFor();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-backup').click()]);
+    const bytes = fs.readFileSync(await download.path());
+    assert.equal(JSON.parse(bytes.toString()).documents[0].published.title, 'নতুন তথ্য');
+    await page.locator('#backup-file').setInputFiles({name:'backup.json', mimeType:'application/json', buffer:bytes});
+    page.once('dialog', d => d.accept()); await page.locator('#import-backup').click();
+    await page.getByText('ব্যাকআপ ফিরিয়ে আনা যায়নি। ফাইল যাচাই করুন এবং ডেটাবেস সম্পূর্ণ খালি কি না দেখুন।').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto('http://localhost:' + server.address().port + '/notices/');
     assert.ok(await page.getByText('পরীক্ষামূলক আপডেট').isVisible());

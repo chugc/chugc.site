@@ -31,6 +31,7 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.match(panel.headers.get('x-robots-tag'), /noindex/);
     assert.match(await panel.text(), /<h1>Night<\/h1>/);
     assert.equal((await call('/api/night/documents')).status, 401);
+    assert.equal((await call('/api/night/backup')).status, 401);
     assert.equal((await post('/api/night/login', {password}, '', 'https://evil.test')).status, 403);
     const login = await post('/api/night/login', {password}); assert.equal(login.status, 200);
     const cookie = login.headers.get('set-cookie').split(';')[0];
@@ -56,6 +57,14 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.doesNotMatch(await (await call('/notices/')).text(), /খসড়া/, 'restored draft is still private');
     assert.equal((await post('/api/night/publish', {id:draft.id, revision:3}, cookie)).status, 200);
     assert.match(await (await call('/notices/')).text(), /খসড়া/);
+    const backupResponse = await call('/api/night/backup', {headers:{Cookie:cookie}});
+    assert.equal(backupResponse.status, 200);
+    assert.equal(backupResponse.headers.get('cache-control'), 'no-store');
+    const backup = await backupResponse.json();
+    assert.equal(backup.documents.length, 1);
+    assert.equal((await post('/api/night/restore-backup', backup, cookie, 'https://evil.test')).status, 403);
+    assert.equal((await post('/api/night/restore-backup', backup, cookie)).status, 502, 'refuses restore into nonempty database');
+    assert.match(await (await call('/notices/')).text(), /খসড়া/, 'refused restore does not alter content');
     assert.equal((await post('/api/night/logout', {}, cookie)).status, 200);
     assert.equal((await call('/api/night/documents', {headers:{Cookie:cookie}})).status, 401);
   } finally { db.db.close(); }

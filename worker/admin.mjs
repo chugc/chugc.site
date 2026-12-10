@@ -1,6 +1,7 @@
 import {login, logout, authenticated, sameOrigin} from './admin-auth.mjs';
 import {createDraft, saveDraft, publish, unpublish} from './content-store.mjs';
 import {uploadImage} from './github-images.mjs';
+import {exportNoticeBackup, restoreNoticeBackup} from './notice-backup.mjs';
 const noStore = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Robots-Tag':'noindex, nofollow'};
 const json = (status, body, extra = {}) => Response.json(body, {status, headers:{...noStore, ...extra}});
 async function readBytes(request, max) {
@@ -10,9 +11,9 @@ async function readBytes(request, max) {
   finally { reader.releaseLock(); }
   const result = new Uint8Array(n); let pos = 0; for (const chunk of chunks) { result.set(chunk, pos); pos += chunk.length; } return result;
 }
-async function bodyJson(request) {
+async function bodyJson(request, max = 32768) {
   if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) throw new Error('invalid_request');
-  try { return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(await readBytes(request, 32768))); } catch { throw new Error('invalid_request'); }
+  try { return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(await readBytes(request, max))); } catch { throw new Error('invalid_request'); }
 }
 function notice(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('invalid_document');
@@ -21,7 +22,7 @@ function notice(input) {
   if (image !== undefined && (typeof image !== 'string' || image.length > 500 || (image && !/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/.test(image)))) throw new Error('invalid_document');
   return {title: title.trim(), body: body.trim(), image: image || ''};
 }
-const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Night</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/night.css"><script src="/assets/js/night.js" defer></script></head><body><main class="night"><h1>Night</h1><p>সাইটের নতুন আপডেট পরিচালনা করুন। এই সংস্করণে বিদ্যমান শিক্ষক বা রুটিন সম্পাদনা করা যায় না।</p><p id="status" role="status" aria-live="polite"></p><section id="login"><h2>লগইন</h2><form id="login-form"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">প্রবেশ করুন</button></form></section><section id="editor" hidden><div class="row"><h2>সাইটের নতুন আপডেট</h2><button id="logout" type="button">লগ আউট</button></div><label for="documents">সংরক্ষিত আপডেট</label><select id="documents"><option value="">নতুন আপডেট</option></select><form id="document-form"><label for="title">শিরোনাম</label><input id="title" maxlength="160" required><label for="body">বিস্তারিত</label><textarea id="body" rows="7" maxlength="4000" required></textarea><label for="image">ছবির লিংক (ঐচ্ছিক)</label><input id="image" type="url" readonly><label for="upload">GitHub-এ ছবি আপলোড (ছবি প্রস্তুত হলে সর্বোচ্চ ৫১২ KB)</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="upload-button" type="button">ছবি আপলোড</button><div class="row"><button type="submit">খসড়া সংরক্ষণ</button><button id="publish" type="button" disabled>প্রকাশ</button><button id="unpublish" type="button" disabled>প্রকাশ বন্ধ</button></div></form><label for="history">আগের প্রকাশিত সংস্করণ</label><select id="history"><option value="">সংস্করণ বাছুন</option></select><button id="restore" type="button" disabled>খসড়ায় ফিরিয়ে আনুন</button></section><p><a href="/">সাইটে ফিরে যান</a></p></main></body></html>`;
+const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Night</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/night.css"><script src="/assets/js/night.js" defer></script></head><body><main class="night"><h1>Night</h1><p>সাইটের নতুন আপডেট পরিচালনা করুন। এই সংস্করণে বিদ্যমান শিক্ষক বা রুটিন সম্পাদনা করা যায় না।</p><p id="status" role="status" aria-live="polite"></p><section id="login"><h2>লগইন</h2><form id="login-form"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">প্রবেশ করুন</button></form></section><section id="editor" hidden><div class="row"><h2>সাইটের নতুন আপডেট</h2><button id="logout" type="button">লগ আউট</button></div><label for="documents">সংরক্ষিত আপডেট</label><select id="documents"><option value="">নতুন আপডেট</option></select><form id="document-form"><label for="title">শিরোনাম</label><input id="title" maxlength="160" required><label for="body">বিস্তারিত</label><textarea id="body" rows="7" maxlength="4000" required></textarea><label for="image">ছবির লিংক (ঐচ্ছিক)</label><input id="image" type="url" readonly><label for="upload">GitHub-এ ছবি আপলোড (ছবি প্রস্তুত হলে সর্বোচ্চ ৫১২ KB)</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="upload-button" type="button">ছবি আপলোড</button><div class="row"><button type="submit">খসড়া সংরক্ষণ</button><button id="publish" type="button" disabled>প্রকাশ</button><button id="unpublish" type="button" disabled>প্রকাশ বন্ধ</button></div></form><label for="history">আগের প্রকাশিত সংস্করণ</label><select id="history"><option value="">সংস্করণ বাছুন</option></select><button id="restore" type="button" disabled>খসড়ায় ফিরিয়ে আনুন</button><hr><h2>আপডেটের ব্যাকআপ</h2><p>এতে শুধু Night-এর আপডেট ও তাদের ইতিহাস থাকবে; ছবি ও অন্য সাইটের তথ্য থাকবে না। শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে এটি ফিরিয়ে আনা যায়।</p><button id="export-backup" type="button">ব্যাকআপ ডাউনলোড</button><label for="backup-file">ব্যাকআপ ফাইল</label><input id="backup-file" type="file" accept="application/json,.json"><button id="import-backup" type="button">খালি ডেটাবেসে ফিরিয়ে আনুন</button></section><p><a href="/">সাইটে ফিরে যান</a></p></main></body></html>`;
 
 export async function handleAdmin(request, env) {
   const url = new URL(request.url), path = url.pathname;
@@ -40,6 +41,10 @@ export async function handleAdmin(request, env) {
     if (!await authenticated(env, request)) return json(401, {error:'unauthorized'});
     if (path === '/api/night/session' && request.method === 'GET') return json(200, {ok:true});
     if (path === '/api/night/logout' && request.method === 'POST') return json(200, {ok:true}, {'Set-Cookie':await logout(env, request)});
+    if (path === '/api/night/backup' && request.method === 'GET') return json(200, await exportNoticeBackup(env.CONTENT_DB));
+    if (path === '/api/night/restore-backup' && request.method === 'POST') {
+      return json(200, await restoreNoticeBackup(env.CONTENT_DB, await bodyJson(request, 1024 * 1024), notice));
+    }
     if (path === '/api/night/documents' && request.method === 'GET') {
       const rows = await env.CONTENT_DB.prepare("SELECT id, draft_json, revision, published_at FROM content_documents WHERE kind = 'notice' ORDER BY updated_at DESC LIMIT 100").all();
       return json(200, {documents:rows.results.map(r => ({id:r.id, draft:JSON.parse(r.draft_json), revision:r.revision, publishedAt:r.published_at}))});
@@ -81,7 +86,7 @@ export async function handleAdmin(request, env) {
     if (code === 'rate_limited') return json(429, {error:code});
     if (code === 'invalid_credentials') return json(401, {error:code});
     if (code === 'conflict') return json(409, {error:code});
-    if (['invalid_request','invalid_document','invalid_revision','invalid_image'].includes(code)) return json(400, {error:code});
+    if (['invalid_request','invalid_document','invalid_revision','invalid_image','invalid_backup','backup_too_large'].includes(code)) return json(400, {error:code});
     if (['image_storage_not_configured','invalid_app_key'].includes(code)) return json(503, {error:'image_storage_not_configured'});
     return json(502, {error:'operation_failed'});
   }

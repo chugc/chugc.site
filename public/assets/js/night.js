@@ -59,6 +59,25 @@
     if (!current || !$('history').value || !confirm('আগের সংস্করণটি খসড়ায় ফিরিয়ে আনবেন?')) return;
     try { await send('restore', {id:current, revision, historyRevision:Number($('history').value)}); await refresh(current); show('আগের সংস্করণ খসড়ায় আনা হয়েছে। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); } catch (err) { error(err); }
   });
+  $('export-backup').addEventListener('click', async () => {
+    try {
+      const backup = await api('backup');
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'}));
+      const link = document.createElement('a'); link.href = url; link.download = 'night-updates-backup.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      show('শুধু Night আপডেটের ব্যাকআপ ডাউনলোড হয়েছে; ছবিগুলো এতে নেই।');
+    } catch (err) { error(err); }
+  });
+  $('import-backup').addEventListener('click', async () => {
+    const file = $('backup-file').files[0];
+    if (!file || file.size > 1024 * 1024) { show('সর্বোচ্চ ১ MB আকারের Night ব্যাকআপ নির্বাচন করুন।'); return; }
+    if (!confirm('শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে আপডেটের ব্যাকআপ ফিরিয়ে আনা যাবে। চালিয়ে যাবেন?')) return;
+    try {
+      const backup = JSON.parse(await file.text());
+      await send('restore-backup', backup); await refresh();
+      show('ব্যাকআপ ফিরিয়ে আনা হয়েছে। ছবির লিংক কার্যকর আছে কি না যাচাই করুন।');
+    } catch (err) { show('ব্যাকআপ ফিরিয়ে আনা যায়নি। ফাইল যাচাই করুন এবং ডেটাবেস সম্পূর্ণ খালি কি না দেখুন।'); }
+  });
   $('upload-button').addEventListener('click', async () => {
     const file = $('upload').files[0];
     if (!file || file.size > 10 * 1024 * 1024 || !['image/jpeg','image/png','image/webp'].includes(file.type)) { show('১০ MB-এর কম JPG, PNG বা WebP ছবি দিন।'); return; }
