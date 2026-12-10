@@ -26,7 +26,7 @@ npx --yes wrangler@4.172.1 d1 execute CONTENT_DB --remote --config wrangler.test
 npx --yes wrangler@4.172.1 d1 migrations apply CONTENT_DB --remote --config wrangler.test.jsonc
 ```
 
-`--remote` মানে আসল D1; `--local` দিলে পরীক্ষা আপনার ডিভাইসেই সীমিত থাকে। কোনো ব্যর্থতা হলে পরবর্তী ধাপ শুরু করবেন না।
+`--remote` মানে আসল D1; `--local` দিলে পরীক্ষা আপনার ডিভাইসেই সীমিত থাকে। কোনো ব্যর্থতা হলে পরবর্তী ধাপ শুরু করবেন না। বিকল্প হিসেবে খালি database-এ Dashboard → Console থেকে `worker/dashboard-initial-setup.sql`-এর সম্পূর্ণ SQL **একবার** চালানো যায়। এটি একই দুই migration-এর schema এবং Wrangler-এর `d1_migrations` রেকর্ড তৈরি করে; local workerd/D1-এ তা যাচাই করা হয়েছে। কোনো error হলে আবার চালাবেন না—প্রথমে কোন statements সম্পন্ন হয়েছে যাচাই করুন। দুটি পদ্ধতি একসঙ্গে ব্যবহার করার আগে migration ledger যাচাই করুন।
 
 ## ৩. আলাদা Worker ও নিজের গোপন password
 
