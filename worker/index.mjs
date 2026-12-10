@@ -27,6 +27,20 @@ export default {
     // The editor is incomplete. Production stays disabled unless explicitly
     // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/api/night/test-health') {
+      if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store'}});
+      if (request.method !== 'GET') return new Response(null, {status:405, headers:{'Cache-Control':'no-store'}});
+      return (async () => {
+        let schemaReady = false;
+        if (env.CONTENT_DB) {
+          try {
+            const row = await env.CONTENT_DB.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('content_documents','content_revisions','admin_sessions','admin_login_limits')").first();
+            schemaReady = row?.n === 4;
+          } catch (_) { /* Report only a boolean, never DB errors or data. */ }
+        }
+        return Response.json({databaseBound:!!env.CONTENT_DB, passwordConfigured:/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || ''), schemaReady}, {headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
+      })();
+    }
     if (path === '/night/setup/') {
       if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
       return passwordSetup(request);
