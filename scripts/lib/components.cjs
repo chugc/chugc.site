@@ -36,7 +36,8 @@ ${items.map((s) => `    <div class="stat"><b class="bn-num">${s.value}</b><span>
 /* ---------- notices ---------- */
 function noticeRow(n) {
   const [day, monthYear] = n.dateBn.split(' ');
-  return `      <a class="notice" href="${escapeAttr(n.href)}">
+  if (!/^[a-z0-9-]+$/.test(n.id)) throw new Error('Invalid notice ID');
+  return `<!-- static-notice:${n.id}:start -->      <a class="notice" href="${escapeAttr(n.href)}">
         <span class="notice__date"><b class="bn-num">${escape(day)}</b>${escape(n.dateBn.split(' ').slice(1).join(' '))}</span>
         <span>
           <span class="tag tag--${escapeAttr(n.tagTone || 'info')}">${escape(n.tag)}</span>
@@ -44,7 +45,7 @@ function noticeRow(n) {
           <p>${escape(n.bodyBn)}</p>
         </span>
         <span class="notice__go" aria-hidden="true">${icon('arrow')}</span>
-      </a>`;
+      </a><!-- static-notice:${n.id}:end -->`;
 }
 const noticeList = (items) => `    <div class="notice-list">\n${items.map(noticeRow).join('\n')}\n    </div>`;
 

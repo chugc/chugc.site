@@ -109,6 +109,15 @@ function main() {
     fs.writeFileSync(routineFile, routineContent);
   }
 
+  const noticeFile = path.join(PUBLIC, 'assets/data/site-notices.json');
+  const noticeContent = JSON.stringify(data.notices.notices) + '\n';
+  if (check) {
+    if (!fs.existsSync(noticeFile) || fs.readFileSync(noticeFile, 'utf8') !== noticeContent) { console.error('STALE public/assets/data/site-notices.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(noticeFile), {recursive: true});
+    fs.writeFileSync(noticeFile, noticeContent);
+  }
+
   // assets generated from data
   if (!check) {
     buildSearchIndex(list);

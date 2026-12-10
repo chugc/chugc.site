@@ -59,6 +59,43 @@
     if (!current || !$('history').value || !confirm('আগের সংস্করণটি খসড়ায় ফিরিয়ে আনবেন?')) return;
     try { await send('restore', {id:current, revision, historyRevision:Number($('history').value)}); await refresh(current); show('আগের সংস্করণ খসড়ায় আনা হয়েছে। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); } catch (err) { error(err); }
   });
+  let existing = null;
+  async function loadExisting(id) {
+    const result = await api('existing-notices?id=' + encodeURIComponent(id));
+    existing = result;
+    for (const key of ['title','body','date','tag','link']) $('existing-' + key).value = result.value[key];
+    $('existing-hidden').checked = result.value.hidden;
+    $('existing-save').disabled = !!result.needsMigration;
+    $('existing-publish').disabled = result.revision === null || !!result.needsMigration;
+    $('existing-unpublish').disabled = !result.publishedAt;
+    for (const key of ['title','body','date','tag','link','hidden']) $('existing-' + key).disabled = !!result.needsMigration;
+    if (result.needsMigration) show('মূল নোটিশ বদলেছে; পুরোনো খসড়া সংরক্ষিত আছে। চাইলে পরিবর্তনের প্রকাশ বন্ধ করুন।');
+  }
+  $('existing-load').addEventListener('click', async () => {
+    try {
+      const list = $('existing-list'), entries = (await api('existing-notices')).notices;
+      list.replaceChildren(); entries.forEach(x => list.add(new Option(x.title,x.id)));
+      if (!entries.length) { show('সম্পাদনাযোগ্য নোটিশ নেই।'); return; }
+      $('existing-editor').hidden = false; await loadExisting(list.value);
+      if (!existing.needsMigration) show('বিদ্যমান নোটিশ খোলা হয়েছে।');
+    } catch (err) { error(err); }
+  });
+  $('existing-list').addEventListener('change', async () => { try { await loadExisting($('existing-list').value); } catch (err) { error(err); } });
+  $('existing-save').addEventListener('click', async () => {
+    try {
+      const value = {baseline:existing.value.baseline, hidden:$('existing-hidden').checked};
+      for (const key of ['title','body','date','tag','link']) value[key] = $('existing-' + key).value;
+      await send('existing-save',{id:existing.id,revision:existing.revision,value}); await loadExisting(existing.id); show('নোটিশের খসড়া সংরক্ষিত।');
+    } catch (err) { error(err); }
+  });
+  $('existing-publish').addEventListener('click', async () => {
+    if (!confirm('সংরক্ষিত নোটিশ প্রকাশ করবেন? অসংরক্ষিত পরিবর্তন প্রকাশ হবে না।')) return;
+    try { await send('existing-publish',{id:existing.id,revision:existing.revision}); await loadExisting(existing.id); show('নোটিশের পরিবর্তন প্রকাশিত হয়েছে।'); } catch (err) { error(err); }
+  });
+  $('existing-unpublish').addEventListener('click', async () => {
+    if (!confirm('পরিবর্তনের প্রকাশ বন্ধ করবেন? পুরোনো উৎসের নোটিশ দেখানো হবে।')) return;
+    try { await send('existing-unpublish',{id:existing.id,revision:existing.revision}); await loadExisting(existing.id); show('নোটিশের পরিবর্তনের প্রকাশ বন্ধ হয়েছে।'); } catch (err) { error(err); }
+  });
   let routine = null;
   function showRoutineGroup() {
     const selected = $('routine-group').value;

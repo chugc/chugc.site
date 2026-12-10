@@ -127,3 +127,49 @@ test('routine edits require login and same origin and reject stale revisions and
     assert.equal(JSON.parse(originalDraft.draft_json).values[0],'নতুন বিষয়');
   } finally {db.db.close();}
 });
+
+test('existing generated notices can be drafted, published, hidden, and backed up securely', {skip: !DatabaseSync}, async () => {
+  const {default:w}=await worker, db=setup(), password='random-test-password';
+  let raw=fs.readFileSync(path.join(__dirname,'../public/assets/data/site-notices.json'),'utf8');
+  const pages={ '/':fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8'), '/notices/':fs.readFileSync(path.join(__dirname,'../public/notices/index.html'),'utf8') };
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'),ASSETS:{fetch:async req => {const p=new URL(req.url).pathname; return p==='/assets/data/site-notices.json' ? new Response(raw,{headers:{'Content-Type':'application/json'}}) : new Response(pages[p]||'',{headers:{'Content-Type':'text/html'}});}}};
+  const get=(url,cookie='')=>w.fetch(new Request('https://example.test'+url,{headers:{Cookie:cookie}}),env);
+  const post=(url,value,cookie='',origin='https://example.test')=>w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.3',Cookie:cookie},body:JSON.stringify(value)}),env);
+  try {
+    assert.equal((await get('/api/night/existing-notices')).status,401);
+    const login=await post('/api/night/login',{password}); const cookie=login.headers.get('set-cookie').split(';')[0];
+    const list=await (await get('/api/night/existing-notices',cookie)).json(); assert.equal(list.notices.length,4);
+    const id=list.notices[0].id;
+    const initial=await (await get('/api/night/existing-notices?id='+id,cookie)).json();
+    const value={...initial.value,title:'পরিবর্তিত <script>alert(1)</script>',link:'https://example.com/?a=1&b=2'};
+    assert.equal((await post('/api/night/existing-save',{id,revision:null,value},cookie,'https://evil.test')).status,403);
+    assert.equal((await post('/api/night/existing-save',{id,revision:null,value:{...value,link:'javascript:alert(1)'}},cookie)).status,400);
+    assert.equal((await post('/api/night/existing-save',{id,revision:null,value},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/notices/')).text(),/পরিবর্তিত &lt;script/);
+    assert.equal((await post('/api/night/existing-publish',{id,revision:0},cookie)).status,200);
+    for (const path of ['/','/notices/']) {
+      const html=await (await get(path)).text();
+      assert.match(html,/পরিবর্তিত &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+      assert.match(html,/href="https:\/\/example.com\/\?a=1&amp;b=2"/);
+      assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
+    }
+    const data=await (await get('/api/night/backup',cookie)).json();
+    assert.equal(data.version,3); assert.equal(data.documents.find(d=>d.id==='site/notice/'+id).published.title,value.title);
+    const fresh=setup();
+    try {
+      const freshEnv={...env,CONTENT_DB:fresh};
+      const freshPost=(url,input,session='')=>w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.8',Cookie:session},body:JSON.stringify(input)}),freshEnv);
+      const freshLogin=await freshPost('/api/night/login',{password}); const freshCookie=freshLogin.headers.get('set-cookie').split(';')[0];
+      assert.equal((await freshPost('/api/night/restore-backup',data,freshCookie)).status,200);
+      assert.match(await (await w.fetch(new Request('https://example.test/notices/'),freshEnv)).text(),/পরিবর্তিত &lt;script/);
+    } finally { fresh.db.close(); }
+    assert.equal((await post('/api/night/existing-save',{id,revision:1,value:{...value,hidden:true}},cookie)).status,200);
+    assert.equal((await post('/api/night/existing-publish',{id,revision:2},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/notices/')).text(),/পরিবর্তিত &lt;script/);
+    assert.equal((await post('/api/night/existing-unpublish',{id,revision:3},cookie)).status,200);
+    assert.match(await (await get('/notices/')).text(),new RegExp(initial.value.title));
+    const changed=JSON.parse(raw); changed[0].titleBn='উৎস নতুন'; raw=JSON.stringify(changed);
+    assert.equal((await (await get('/api/night/existing-notices?id='+id,cookie)).json()).needsMigration,true);
+    assert.equal((await post('/api/night/existing-publish',{id,revision:4},cookie)).status,409);
+  } finally {db.db.close();}
+});
