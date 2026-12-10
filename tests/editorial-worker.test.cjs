@@ -95,6 +95,8 @@ test('experimental editor stays disabled by default, even if database and passwo
   const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:'f'.repeat(64), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html'}})}};
   assert.equal((await w.fetch(new Request('https://example.test/night/'), env)).status, 404);
   assert.equal((await w.fetch(new Request('https://example.test/night/setup/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/night/setup-custom/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/night/setup-custom/'), {...env, NIGHT_EXPERIMENTAL:'enabled'})).status, 404);
   assert.equal((await w.fetch(new Request('https://example.test/night/setup/'), {...env, NIGHT_EXPERIMENTAL:'enabled'})).status, 404);
   const setupPage = await w.fetch(new Request('https://example.test/night/setup/'), {...env, NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled'});
   assert.equal(setupPage.status, 200);

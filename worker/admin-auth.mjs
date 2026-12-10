@@ -8,13 +8,21 @@ const MAX_ATTEMPTS = 6;
 const hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, '0')).join('');
 async function digest(text) { return hex(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text)))); }
 function config(env) {
-  // SHA-256 is safe here only for a randomly generated, 192-bit admin password,
-  // never for a human-chosen password. See scripts/create-admin-password.cjs.
+  // Legacy raw passwords must be generated with 192 bits of randomness.
+  // Human passwords must first be stretched client-side using the configured salt.
   if (!env.CONTENT_DB || !/^[0-9a-f]{64}$/.test(env.ADMIN_PASSWORD_HASH || '') ||
-      (env.ADMIN_USERNAME !== undefined && (typeof env.ADMIN_USERNAME !== 'string' || !/^[A-Za-z0-9_.-]{3,64}$/.test(env.ADMIN_USERNAME)))) throw new Error('admin_not_configured');
+      (env.ADMIN_USERNAME !== undefined && (typeof env.ADMIN_USERNAME !== 'string' || !/^[A-Za-z0-9_.-]{3,64}$/.test(env.ADMIN_USERNAME))) ||
+      (env.ADMIN_PASSWORD_SALT !== undefined && (typeof env.ADMIN_PASSWORD_SALT !== 'string' || !/^[a-f0-9]{32}$/.test(env.ADMIN_PASSWORD_SALT)))) throw new Error('admin_not_configured');
 }
 // Keep existing password-only sessions compatible until a username is configured.
-function sessionKey(env) { return env.ADMIN_USERNAME === undefined ? env.ADMIN_PASSWORD_HASH : env.ADMIN_PASSWORD_HASH + ':username:' + env.ADMIN_USERNAME; }
+function sessionKey(env) {
+  const key = env.ADMIN_USERNAME === undefined ? env.ADMIN_PASSWORD_HASH : env.ADMIN_PASSWORD_HASH + ':username:' + env.ADMIN_USERNAME;
+  return env.ADMIN_PASSWORD_SALT === undefined ? key : key + ':salt:' + env.ADMIN_PASSWORD_SALT;
+}
+export function loginConfiguration(env) {
+  config(env);
+  return env.ADMIN_PASSWORD_SALT === undefined ? {scheme:'generated-v1'} : {scheme:'pbkdf2-sha256-v1', salt:env.ADMIN_PASSWORD_SALT};
+}
 function constantEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -43,7 +51,8 @@ export async function login(env, password, ip, now = Math.floor(Date.now() / 100
       attempts = CASE WHEN excluded.window_start - window_start >= ? THEN 1 ELSE attempts + 1 END
     RETURNING attempts`).bind(key, now, WINDOW_SECONDS, WINDOW_SECONDS).first();
   if (!row || row.attempts > MAX_ATTEMPTS) throw new Error('rate_limited');
-  const passwordMatches = constantEqual(await digest(password), env.ADMIN_PASSWORD_HASH);
+  // The stretched browser value is a bearer credential; reject all other formats.
+  const passwordMatches = (env.ADMIN_PASSWORD_SALT === undefined || /^[a-f0-9]{64}$/.test(password)) && constantEqual(await digest(password), env.ADMIN_PASSWORD_HASH);
   const usernameMatches = env.ADMIN_USERNAME === undefined || constantEqual(username, env.ADMIN_USERNAME);
   if (!passwordMatches || !usernameMatches) throw new Error('invalid_credentials');
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));

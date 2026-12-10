@@ -6,6 +6,7 @@ import {addRoutine} from './routine-editor.mjs';
 import {addStaticNotices} from './static-notices.mjs';
 import {addTeachers} from './static-teachers.mjs';
 import {passwordSetup} from './night-password-setup.mjs';
+import {customPasswordSetup} from './night-custom-setup.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -41,9 +42,9 @@ export default {
         return Response.json({databaseBound:!!env.CONTENT_DB, passwordConfigured:/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || ''), schemaReady}, {headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
       })();
     }
-    if (path === '/night/setup/') {
+    if (path === '/night/setup/' || path === '/night/setup-custom/') {
       if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
-      return passwordSetup(request);
+      return path === '/night/setup/' ? passwordSetup(request) : customPasswordSetup(request);
     }
     if (path === '/night/' || path.startsWith('/api/night/')) {
       if (!nightEnabled) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}});
