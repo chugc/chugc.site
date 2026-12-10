@@ -36,7 +36,10 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     const login = await post('/api/night/login', {password}); assert.equal(login.status, 200);
     const cookie = login.headers.get('set-cookie').split(';')[0];
     assert.equal((await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া'}}, cookie, 'https://evil.test')).status, 403);
-    const saved = await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া'}}, cookie);
+    for (const link of ['javascript:alert(1)', '//evil.test', 'https://user:pass@example.com/']) {
+      assert.equal((await post('/api/night/save', {id:null,value:{title:'x',body:'x',link}}, cookie)).status, 400);
+    }
+    const saved = await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া',link:'https://example.com/?a=1&b=2'}}, cookie);
     assert.equal(saved.status, 200); const draft = await saved.json();
     assert.doesNotMatch(await (await call('/notices/')).text(), /খসড়া/);
     assert.equal((await post('/api/night/publish', {id:draft.id,revision:draft.revision}, cookie)).status, 200);
@@ -44,6 +47,11 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.match(content, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
     assert.doesNotMatch(content, /<script>/);
     assert.match(content, /খসড়া/); assert.match(content, /Existing content/);
+    assert.match(content, /href="https:\/\/example\.com\/\?a=1&amp;b=2"/);
+    const corrupt = JSON.stringify({title:'bad',body:'bad',link:'javascript:alert(1)'});
+    db.db.prepare('UPDATE content_documents SET published_json = ? WHERE id = ?').run(corrupt, draft.id);
+    assert.doesNotMatch(await (await call('/notices/')).text(), /href="javascript:/);
+    db.db.prepare('UPDATE content_documents SET published_json = draft_json WHERE id = ?').run(draft.id);
     assert.equal(publicPage.headers.get('cache-control'), 'no-store');
     assert.equal(publicPage.headers.get('etag'), null);
     assert.equal((await post('/api/night/save', {id:draft.id,revision:0,value:{title:'stale',body:'x'}}, cookie)).status, 409);
@@ -62,6 +70,17 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.equal(backupResponse.headers.get('cache-control'), 'no-store');
     const backup = await backupResponse.json();
     assert.equal(backup.documents.length, 1);
+    assert.equal(backup.documents[0].published.link, 'https://example.com/?a=1&b=2');
+    const freshDb = setup();
+    try {
+      const freshEnv = {...env, CONTENT_DB:freshDb};
+      const freshPost = (url, data, session) => w.fetch(new Request('https://example.test' + url, {method:'POST', headers:{Origin:'https://example.test', 'Content-Type':'application/json', 'CF-Connecting-IP':'192.0.2.11', ...(session ? {Cookie:session} : {})}, body:JSON.stringify(data)}), freshEnv);
+      const freshLogin = await freshPost('/api/night/login', {password});
+      const freshCookie = freshLogin.headers.get('set-cookie').split(';')[0];
+      assert.equal((await freshPost('/api/night/restore-backup', backup, freshCookie)).status, 200);
+      const restoredPage = await w.fetch(new Request('https://example.test/notices/'), freshEnv);
+      assert.match(await restoredPage.text(), /href="https:\/\/example\.com\/\?a=1&amp;b=2"/);
+    } finally { freshDb.db.close(); }
     assert.equal((await post('/api/night/restore-backup', backup, cookie, 'https://evil.test')).status, 403);
     assert.equal((await post('/api/night/restore-backup', backup, cookie)).status, 502, 'refuses restore into nonempty database');
     assert.match(await (await call('/notices/')).text(), /খসড়া/, 'refused restore does not alter content');

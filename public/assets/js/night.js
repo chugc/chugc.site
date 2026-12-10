@@ -11,12 +11,12 @@
   }
   const send = (path, data) => api(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
   function error(err) {
-    const messages = {not_configured:'Night এখনো কনফিগার করা হয়নি।', unauthorized:'সেশন শেষ হয়েছে। আবার লগইন করুন।', invalid_credentials:'পাসওয়ার্ড ভুল।', rate_limited:'অনেক চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।', conflict:'অন্য পরিবর্তন হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', invalid_document:'শিরোনাম ও বিস্তারিত যাচাই করুন।', image_storage_not_configured:'GitHub ছবি সংরক্ষণ এখনো কনফিগার করা হয়নি।', invalid_image:'সর্বোচ্চ ৫১২ KB আকারের JPG, PNG বা WebP দিন।'};
+    const messages = {not_configured:'Night এখনো কনফিগার করা হয়নি।', unauthorized:'সেশন শেষ হয়েছে। আবার লগইন করুন।', invalid_credentials:'পাসওয়ার্ড ভুল।', rate_limited:'অনেক চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।', conflict:'অন্য পরিবর্তন হয়েছে। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।', invalid_document:'শিরোনাম, বিস্তারিত ও লিংক যাচাই করুন। লিংক https:// অথবা / দিয়ে শুরু হতে হবে।', image_storage_not_configured:'GitHub ছবি সংরক্ষণ এখনো কনফিগার করা হয়নি।', invalid_image:'সর্বোচ্চ ৫১২ KB আকারের JPG, PNG বা WebP দিন।'};
     show(messages[err.message] || 'কাজটি সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
   }
   function select(id) {
     current = id || null; const item = docs.find(x => x.id === current); revision = item ? item.revision : null;
-    $('title').value = item ? item.draft.title : ''; $('body').value = item ? item.draft.body : ''; $('image').value = item ? item.draft.image || '' : '';
+    $('title').value = item ? item.draft.title : ''; $('body').value = item ? item.draft.body : ''; $('image').value = item ? item.draft.image || '' : ''; $('link').value = item ? item.draft.link || '' : '';
     $('publish').disabled = !item; $('unpublish').disabled = !item || !item.publishedAt;
     $('history').replaceChildren(new Option('সংস্করণ বাছুন', '')); $('restore').disabled = true;
     if (item) {
@@ -43,7 +43,7 @@
   $('documents').addEventListener('change', e => select(e.target.value));
   $('document-form').addEventListener('submit', async e => {
     e.preventDefault();
-    try { const result = await send('save', {id:current, revision, value:{title:$('title').value, body:$('body').value, image:$('image').value}}); await refresh(result.id); show('খসড়া সংরক্ষিত। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); }
+    try { const result = await send('save', {id:current, revision, value:{title:$('title').value, body:$('body').value, image:$('image').value, link:$('link').value}}); await refresh(result.id); show('খসড়া সংরক্ষিত। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); }
     catch (err) { error(err); }
   });
   $('publish').addEventListener('click', async () => {

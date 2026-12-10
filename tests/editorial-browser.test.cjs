@@ -46,6 +46,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#password').fill(password); await page.locator('#login-form button').click();
     await page.locator('#editor').waitFor({state:'visible'});
     await page.locator('#title').fill('নতুন তথ্য'); await page.locator('#body').fill('পরীক্ষামূলক আপডেট');
+    await page.locator('#link').fill('/routine/');
     await page.locator('#upload').setInputFiles(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
     await page.locator('#upload-button').click();
     await page.getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
@@ -66,6 +67,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.goto('http://localhost:' + server.address().port + '/notices/');
     assert.ok(await page.getByText('পরীক্ষামূলক আপডেট').isVisible());
+    assert.equal(await page.getByRole('link', {name:'বিস্তারিত দেখুন'}).first().getAttribute('href'), '/routine/');
     await page.goto('http://localhost:' + server.address().port + '/night/');
     await page.locator('#editor').waitFor({state:'visible'}); await page.locator('#logout').click();
     await page.locator('#login').waitFor({state:'visible'});
