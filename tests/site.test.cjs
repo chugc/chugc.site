@@ -270,7 +270,8 @@ test('Cloudflare config serves static pages and enables branch previews', () => 
   assert.strictEqual(config.main, './worker/index.mjs');
   assert.strictEqual(config.assets.binding, 'ASSETS');
   assert.deepStrictEqual(config.assets.run_worker_first, ['/*', '!/assets/*', '!/sw.js', '!/manifest.webmanifest']);
-  assert.deepStrictEqual(config.previews, {});
+  assert.deepStrictEqual(config.d1_databases, [{binding:'CONTENT_DB', database_name:'chugc-site', database_id:'47f99ae1-0b2c-4894-b3ac-1cb8f4e4ce17'}]);
+  assert.deepStrictEqual(config.previews, {}, 'do not declare a production D1 binding in preview config');
   assert.ok(fs.existsSync(path.resolve(__dirname, '..', config.assets.directory, 'index.html')));
 });
 

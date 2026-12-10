@@ -17,11 +17,63 @@ function configuration(env) {
   return {owner, repo, branch};
 }
 function identify(bytes) {
-  if (!(bytes instanceof Uint8Array) || bytes.length < 12 || bytes.length > MAX_IMAGE_BYTES) throw new Error('invalid_image');
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return {mime: 'image/jpeg', ext: 'jpg'};
-  if ([137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v)) return {mime: 'image/png', ext: 'png'};
-  if (String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' && String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP') return {mime: 'image/webp', ext: 'webp'};
-  throw new Error('invalid_image');
+  if (!(bytes instanceof Uint8Array) || bytes.length < 24 || bytes.length > MAX_IMAGE_BYTES) throw new Error('invalid_image');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const word = p => String.fromCharCode(...bytes.subarray(p, p + 4));
+  let width, height, type;
+  if ([137,80,78,71,13,10,26,10].every((v, i) => bytes[i] === v)) {
+    let p = 8, idat = false, end = false, first = true;
+    while (p + 12 <= bytes.length) {
+      const length = view.getUint32(p), name = word(p + 4), next = p + 12 + length;
+      if (next > bytes.length || (first && (name !== 'IHDR' || length !== 13))) throw new Error('invalid_image');
+      if (first) { width = view.getUint32(p + 8); height = view.getUint32(p + 12); }
+      if (name === 'IDAT') idat = true;
+      if (name === 'IEND') { end = length === 0 && next === bytes.length; break; }
+      first = false; p = next;
+    }
+    if (!idat || !end) throw new Error('invalid_image');
+    type = {mime:'image/png', ext:'png'};
+  } else if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[bytes.length - 2] === 0xff && bytes[bytes.length - 1] === 0xd9) {
+    let p = 2;
+    while (p + 4 <= bytes.length) {
+      if (bytes[p++] !== 0xff) throw new Error('invalid_image');
+      while (bytes[p] === 0xff) p++;
+      const marker = bytes[p++];
+      if (marker === 0xda || marker === 0xd9) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (p + 2 > bytes.length) throw new Error('invalid_image');
+      const length = view.getUint16(p);
+      if (length < 2 || p + length > bytes.length) throw new Error('invalid_image');
+      if ([0xc0,0xc1,0xc2].includes(marker)) {
+        if (length < 8) throw new Error('invalid_image');
+        height = view.getUint16(p + 3); width = view.getUint16(p + 5); break;
+      }
+      p += length;
+    }
+    type = {mime:'image/jpeg', ext:'jpg'};
+  } else if (word(0) === 'RIFF' && word(8) === 'WEBP' && view.getUint32(4, true) + 8 === bytes.length) {
+    let p = 12, found = false;
+    while (p + 8 <= bytes.length) {
+      const name = word(p), length = view.getUint32(p + 4, true), data = p + 8, next = data + length + (length & 1);
+      if (next > bytes.length) throw new Error('invalid_image');
+      if (name === 'VP8X' && length === 10) {
+        if (bytes[data] & 0x02) throw new Error('invalid_image');
+        width = 1 + bytes[data + 4] + (bytes[data + 5] << 8) + (bytes[data + 6] << 16);
+        height = 1 + bytes[data + 7] + (bytes[data + 8] << 8) + (bytes[data + 9] << 16);
+      } else if (name === 'VP8 ' && length >= 10 && bytes[data + 3] === 0x9d && bytes[data + 4] === 0x01 && bytes[data + 5] === 0x2a) {
+        const w = view.getUint16(data + 6, true) & 0x3fff, h = view.getUint16(data + 8, true) & 0x3fff;
+        width ||= w; height ||= h; found = true;
+      } else if (name === 'VP8L' && length >= 5 && bytes[data] === 0x2f) {
+        const bits = view.getUint32(data + 1, true);
+        width ||= (bits & 0x3fff) + 1; height ||= ((bits >>> 14) & 0x3fff) + 1; found = true;
+      }
+      p = next;
+    }
+    if (p !== bytes.length || !found) throw new Error('invalid_image');
+    type = {mime:'image/webp', ext:'webp'};
+  } else throw new Error('invalid_image');
+  if (!width || !height || width > 8192 || height > 8192 || width * height > 20000000) throw new Error('invalid_image');
+  return type;
 }
 function derLength(length) {
   if (length < 128) return [length];
