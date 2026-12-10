@@ -19,7 +19,7 @@ npx --yes wrangler@4.172.1 whoami
 
 ## ২. খালি D1 যাচাই ও schema তৈরি
 
-নিচের প্রথম কমান্ড কেবল টেবিলের নাম পড়ে; যদি প্রয়োজনীয় তথ্য বা আগে থেকে Night-এর টেবিল থাকে, থামুন। তারপর দ্বিতীয় কমান্ড একই আসল D1-এ Night-এর টেবিল তৈরি করে:
+নিচের প্রথম কমান্ড কেবল টেবিলের নাম পড়ে। Cloudflare-এর সংরক্ষিত `_cf_KV` টেবিল থাকাটা স্বাভাবিক; সেটি বদলাবেন না। যদি অন্য কোনো প্রয়োজনীয় তথ্য বা আগে থেকে Night-এর টেবিল থাকে, থামুন। তারপর দ্বিতীয় কমান্ড একই আসল D1-এ Night-এর টেবিল তৈরি করে:
 
 ```sh
 npx --yes wrangler@4.172.1 d1 execute CONTENT_DB --remote --config wrangler.test.jsonc --command "SELECT name FROM sqlite_master WHERE type = 'table'"
