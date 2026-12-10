@@ -7,7 +7,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { ROOT, PUBLIC } = require('./lib/core.cjs');
+const { ROOT, PUBLIC, data } = require('./lib/core.cjs');
 const S = require('./lib/structure.cjs');
 const { buildSearchIndex } = require('./lib/search.cjs');
 
@@ -97,6 +97,16 @@ function main() {
       fs.writeFileSync(file, html);
       written.push(path.relative(ROOT, file));
     }
+  }
+
+  // Static source used by the experimental editor; never contains private data.
+  const routineFile = path.join(PUBLIC, 'assets/data/class-routine.json');
+  const routineContent = JSON.stringify(data.classRoutine) + '\n';
+  if (check) {
+    if (!fs.existsSync(routineFile) || fs.readFileSync(routineFile, 'utf8') !== routineContent) { console.error('STALE public/assets/data/class-routine.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(routineFile), {recursive: true});
+    fs.writeFileSync(routineFile, routineContent);
   }
 
   // assets generated from data

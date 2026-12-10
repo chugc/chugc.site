@@ -59,19 +59,60 @@
     if (!current || !$('history').value || !confirm('আগের সংস্করণটি খসড়ায় ফিরিয়ে আনবেন?')) return;
     try { await send('restore', {id:current, revision, historyRevision:Number($('history').value)}); await refresh(current); show('আগের সংস্করণ খসড়ায় আনা হয়েছে। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।'); } catch (err) { error(err); }
   });
+  let routine = null;
+  function showRoutineGroup() {
+    const selected = $('routine-group').value;
+    const fields = $('routine-fields'); fields.replaceChildren();
+    routine.cells.forEach((cell, i) => {
+      const group = cell.key.split('-').slice(0, 3).join('-');
+      if (group !== selected) return;
+      const label = document.createElement('label'); label.htmlFor = 'routine-cell-' + i; label.textContent = 'পিরিয়ড ' + cell.period;
+      const input = document.createElement('input'); input.id = label.htmlFor; input.maxLength = 120; input.value = routine.values[i]; input.disabled = !!routine.needsMigration;
+      input.addEventListener('input', () => { routine.values[i] = input.value; });
+      fields.append(label, input);
+    });
+  }
+  async function loadRoutine(selected) {
+    routine = await api('routine');
+    const groups = new Set(), list = $('routine-group'); list.replaceChildren();
+    routine.cells.forEach(cell => {
+      const key = cell.key.split('-').slice(0, 3).join('-');
+      if (groups.has(key)) return;
+      groups.add(key); list.add(new Option(cell.day + ' · ' + cell.grade + ' · ' + cell.department, key));
+    });
+    if (groups.has(selected)) list.value = selected;
+    $('routine-save').disabled = !!routine.needsMigration;
+    $('routine-publish').disabled = routine.revision === null || !!routine.needsMigration;
+    $('routine-unpublish').disabled = !routine.publishedAt;
+    $('routine-editor').hidden = false; showRoutineGroup();
+    if (routine.needsMigration) show('মূল রুটিন বদলেছে। পুরোনো খসড়া সংরক্ষিত আছে; নতুন সংস্করণে স্থানান্তর না হওয়া পর্যন্ত সম্পাদনা বন্ধ। চাইলে প্রকাশ বন্ধ করতে পারেন।');
+  }
+  $('routine-load').addEventListener('click', async () => { try { await loadRoutine(); if (!routine.needsMigration) show('রুটিন খোলা হয়েছে।'); } catch (err) { error(err); } });
+  $('routine-group').addEventListener('change', showRoutineGroup);
+  $('routine-save').addEventListener('click', async () => {
+    try { const group = $('routine-group').value; await send('routine-save', {revision:routine.revision, value:{baseline:routine.baseline, values:routine.values}}); await loadRoutine(group); show('রুটিনের খসড়া সংরক্ষিত।'); } catch (err) { error(err); }
+  });
+  $('routine-publish').addEventListener('click', async () => {
+    if (!confirm('সংরক্ষিত রুটিন প্রকাশ করবেন? সংরক্ষণ না করা পরিবর্তন প্রকাশ হবে না।')) return;
+    try { const group = $('routine-group').value; await send('routine-publish', {revision:routine.revision}); await loadRoutine(group); show('রুটিন প্রকাশিত হয়েছে।'); } catch (err) { error(err); }
+  });
+  $('routine-unpublish').addEventListener('click', async () => {
+    if (!confirm('সম্পাদিত রুটিনের প্রকাশ বন্ধ করবেন? পুরোনো উৎসের রুটিন দেখানো হবে।')) return;
+    try { const group = $('routine-group').value; await send('routine-unpublish', {revision:routine.revision}); await loadRoutine(group); show('সম্পাদিত রুটিনের প্রকাশ বন্ধ হয়েছে।'); } catch (err) { error(err); }
+  });
   $('export-backup').addEventListener('click', async () => {
     try {
       const backup = await api('backup');
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'}));
-      const link = document.createElement('a'); link.href = url; link.download = 'night-updates-backup.json'; link.click();
+      const link = document.createElement('a'); link.href = url; link.download = 'night-content-backup.json'; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      show('শুধু Night আপডেটের ব্যাকআপ ডাউনলোড হয়েছে; ছবিগুলো এতে নেই।');
+      show('Night আপডেট ও রুটিনের ব্যাকআপ ডাউনলোড হয়েছে; ছবিগুলো এতে নেই।');
     } catch (err) { error(err); }
   });
   $('import-backup').addEventListener('click', async () => {
     const file = $('backup-file').files[0];
     if (!file || file.size > 1024 * 1024) { show('সর্বোচ্চ ১ MB আকারের Night ব্যাকআপ নির্বাচন করুন।'); return; }
-    if (!confirm('শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে আপডেটের ব্যাকআপ ফিরিয়ে আনা যাবে। চালিয়ে যাবেন?')) return;
+    if (!confirm('শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে ও একই মূল রুটিন থাকলে ব্যাকআপ ফিরিয়ে আনা যাবে। চালিয়ে যাবেন?')) return;
     try {
       const backup = JSON.parse(await file.text());
       await send('restore-backup', backup); await refresh();

@@ -98,3 +98,32 @@ test('experimental editor stays disabled by default, even if database and passwo
   assert.equal(await (await w.fetch(new Request('https://example.test/'), env)).text(), html);
   assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), {...env, NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:undefined})).status, 503);
 });
+
+test('routine edits require login and same origin and reject stale revisions and source changes', {skip: !DatabaseSync}, async () => {
+  const {default:w} = await worker, db = setup(), password='random-test-password';
+  let raw=fs.readFileSync(path.join(__dirname,'../public/assets/data/class-routine.json'),'utf8');
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'),ASSETS:{fetch:async()=>new Response(raw,{headers:{'Content-Type':'application/json'}})}};
+  const get = (url,cookie='') => w.fetch(new Request('https://example.test'+url,{headers:{Cookie:cookie}}),env);
+  const post = (url,value,cookie='',origin='https://example.test') => w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1',Cookie:cookie},body:JSON.stringify(value)}),env);
+  try {
+    assert.equal((await get('/api/night/routine')).status,401);
+    assert.equal((await post('/api/night/routine-save',{})).status,401);
+    const login=await post('/api/night/login',{password}); const cookie=login.headers.get('set-cookie').split(';')[0];
+    const routine=await (await get('/api/night/routine',cookie)).json();
+    const value={baseline:routine.baseline,values:routine.values}; value.values[0]='নতুন বিষয়';
+    assert.equal((await post('/api/night/routine-save',{revision:null,value},cookie,'https://evil.test')).status,403);
+    assert.equal((await post('/api/night/routine-save',{revision:null,value:{...value,baseline:'wrong'}},cookie)).status,400);
+    assert.equal((await post('/api/night/routine-save',{revision:null,value},cookie)).status,200);
+    assert.equal((await post('/api/night/routine-save',{revision:null,value},cookie)).status,409);
+    assert.equal((await post('/api/night/routine-publish',{revision:0},cookie)).status,200);
+    assert.equal((await post('/api/night/routine-save',{revision:0,value},cookie)).status,409);
+    raw += ' ';
+    const mismatch = await (await get('/api/night/routine',cookie)).json();
+    assert.equal(mismatch.needsMigration,true);
+    assert.equal((await post('/api/night/routine-publish',{revision:1},cookie)).status,409);
+    assert.equal((await post('/api/night/routine-save',{revision:1,value:{baseline:mismatch.baseline,values:mismatch.values}},cookie)).status,409);
+    assert.equal((await post('/api/night/routine-unpublish',{revision:1},cookie)).status,200);
+    const originalDraft=db.db.prepare("SELECT draft_json FROM content_documents WHERE id='routine/weekly'").get();
+    assert.equal(JSON.parse(originalDraft.draft_json).values[0],'নতুন বিষয়');
+  } finally {db.db.close();}
+});
