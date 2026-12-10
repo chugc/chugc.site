@@ -3,6 +3,7 @@ dist/
 .DS_Store
 *.log
 .arena/
+.wrangler/
 # Android signing material must never be committed.
 *.jks
 *.keystore

@@ -9,6 +9,14 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/*", "!/assets/*", "!/sw.js", "!/manifest.webmanifest"]
   },
-  // Required by the Cloudflare Workers Builds preview command.
+  // Production binding only; no migrations or editor activation are implied.
+  "d1_databases": [
+    {
+      "binding": "CONTENT_DB",
+      "database_name": "chugc-site",
+      "database_id": "47f99ae1-0b2c-4894-b3ac-1cb8f4e4ce17"
+    }
+  ],
+  // Do not declare a D1 binding for previews. Keep Preview Base settings isolated too.
   "previews": {}
 }
