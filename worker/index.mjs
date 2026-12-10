@@ -4,6 +4,7 @@ import {handleAdmin} from './admin.mjs';
 import {addEditorial} from './editorial.mjs';
 import {addRoutine} from './routine-editor.mjs';
 import {addStaticNotices} from './static-notices.mjs';
+import {addTeachers} from './static-teachers.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -30,6 +31,6 @@ export default {
       return handleAdmin(request, env);
     }
     const response = serveSite(request, env);
-    return nightEnabled ? response.then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)) : response;
+    return nightEnabled ? response.then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)) : response;
   },
 };

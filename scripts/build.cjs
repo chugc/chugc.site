@@ -118,6 +118,16 @@ function main() {
     fs.writeFileSync(noticeFile, noticeContent);
   }
 
+  const teacherFile = path.join(PUBLIC, 'assets/data/site-teachers.json');
+  const teacherData = [{id:'principal', teacher:data.teachers.principal}, ...data.teachers.departments.flatMap(d => d.teachers.map((teacher,i) => ({id:d.id + '-' + i, department:d.name, teacher})))];
+  const teacherContent = JSON.stringify(teacherData) + '\n';
+  if (check) {
+    if (!fs.existsSync(teacherFile) || fs.readFileSync(teacherFile, 'utf8') !== teacherContent) { console.error('STALE public/assets/data/site-teachers.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(teacherFile), {recursive: true});
+    fs.writeFileSync(teacherFile, teacherContent);
+  }
+
   // assets generated from data
   if (!check) {
     buildSearchIndex(list);

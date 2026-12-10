@@ -235,7 +235,7 @@ ${chapters}
       </div>
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">এই বিভাগের অন্য বিষয়</h3><div class="pill-row" style="margin-top:10px">${data.subjects.subjects.filter((o) => o.group === s.group && o.id !== s.id).map((o) => `<a class="chip" href="/subjects/${o.id}/">${escape(o.nameBn)}</a>`).join('')}</div></div>
-        <div class="card"><h3 style="font-size:1rem">শিক্ষক</h3>${dept ? dept.teachers.map((t) => `<p class="tiny" style="margin-top:8px"><strong>${escape(t.name)}</strong><br>${escape(t.post)}</p>`).join('') : ''}<a class="btn btn--ghost btn--block" style="margin-top:10px" href="/teachers/">সব শিক্ষক ${icon('arrow')}</a></div>
+        <div class="card"><h3 style="font-size:1rem">শিক্ষক</h3>${dept ? dept.teachers.map((t) => K.teacherSummary(t)).join('') : ''}<a class="btn btn--ghost btn--block" style="margin-top:10px" href="/teachers/">সব শিক্ষক ${icon('arrow')}</a></div>
         <div class="card"><h3 style="font-size:1rem">পড়ার পরিকল্পনা</h3><p class="small muted" style="margin-top:6px">সাপ্তাহিক পড়ার রুটিন ও ফোকাস সেশন।</p><a class="btn btn--ghost btn--block" style="margin-top:10px" href="/study/">স্টাডি প্ল্যান ${icon('arrow')}</a></div>
       </aside>
     </div>

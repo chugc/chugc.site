@@ -112,15 +112,26 @@ function domainStatus() {
 }
 
 /* ---------- teacher card ---------- */
+function teacherKey(t, principal = false) {
+  if (principal || t.name === data.teachers.principal.name) return 'principal';
+  const matches = data.teachers.departments.flatMap(d => d.teachers.map((x,i) => ({key:d.id + '-' + i, name:x.name}))).filter(x => x.name === t.name);
+  if (matches.length !== 1) throw new Error('Teacher must have a unique stable source key');
+  return matches[0].key;
+}
+function teacherSummary(t) {
+  const key = teacherKey(t);
+  return `<!-- teacher-editorial-status --><!-- teacher:${key}:summary:start --><p class="tiny" style="margin-top:8px"><strong>${escape(t.name)}</strong><br>${escape(t.post)}</p><!-- teacher:${key}:summary:end -->`;
+}
 function teacherCard(t, { principal = false } = {}) {
-  return `      <div class="teacher${principal ? ' teacher--principal' : ''}">
+  const key = teacherKey(t, principal);
+  return `<!-- teacher-editorial-status --><!-- teacher:${key}:card:start -->      <div class="teacher${principal ? ' teacher--principal' : ''}">
         ${t.photo ? `<img src="${escapeAttr(t.photo)}" alt="${escapeAttr(t.name)}" width="${principal ? 92 : 62}" height="${principal ? 92 : 62}" loading="lazy">` : ''}
         <div>
           <div class="teacher__name">${escape(t.name)}</div>
           <div class="teacher__post">${escape(t.post)}</div>
           ${t.tel ? `<a class="teacher__tel" href="tel:${escapeAttr(t.tel)}">${icon('phone')}<span dir="ltr">${escape(t.phone)}</span></a>` : ''}
         </div>
-      </div>`;
+      </div><!-- teacher:${key}:card:end -->`;
 }
 
 /* ---------- class routine table ---------- */
@@ -182,5 +193,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, domainStatus, teacherCard, classRoutineTable, routineCell, examTable, examCard, studentCommunity, subjectClassUrl, C,
+  quickFacts, callout, domainStatus, teacherCard, teacherSummary, classRoutineTable, routineCell, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };

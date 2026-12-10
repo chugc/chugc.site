@@ -96,6 +96,42 @@
     if (!confirm('পরিবর্তনের প্রকাশ বন্ধ করবেন? পুরোনো উৎসের নোটিশ দেখানো হবে।')) return;
     try { await send('existing-unpublish',{id:existing.id,revision:existing.revision}); await loadExisting(existing.id); show('নোটিশের পরিবর্তনের প্রকাশ বন্ধ হয়েছে।'); } catch (err) { error(err); }
   });
+  let teacher = null;
+  async function loadTeacher(id) {
+    const result = await api('teachers?id=' + encodeURIComponent(id)); teacher = result;
+    for (const key of ['name','post','phone','photo']) $('teacher-' + key).value = result.value[key];
+    $('teacher-save').disabled = !!result.needsMigration;
+    $('teacher-publish').disabled = result.revision === null || !!result.needsMigration;
+    $('teacher-unpublish').disabled = !result.publishedAt;
+    for (const key of ['name','post','phone','upload','upload-button','clear-photo']) $('teacher-' + key).disabled = !!result.needsMigration;
+    if (result.needsMigration) show('মূল শিক্ষক তথ্য বদলেছে; পুরোনো খসড়া রাখা আছে। চাইলে পরিবর্তনের প্রকাশ বন্ধ করুন।');
+  }
+  $('teacher-load').addEventListener('click', async () => {
+    try {
+      const list=$('teacher-list'), entries=(await api('teachers')).teachers;
+      list.replaceChildren(); entries.forEach(x=>list.add(new Option(x.department + ' · ' + x.name,x.id)));
+      if (!entries.length) { show('শিক্ষক তথ্য পাওয়া যায়নি।'); return; }
+      $('teacher-editor').hidden=false; await loadTeacher(list.value);
+      if (!teacher.needsMigration) show('শিক্ষক তালিকা খোলা হয়েছে।');
+    } catch (err) { error(err); }
+  });
+  $('teacher-list').addEventListener('change', async () => {try {await loadTeacher($('teacher-list').value);} catch(err) {error(err);}});
+  $('teacher-clear-photo').addEventListener('click',()=>{$('teacher-photo').value='';});
+  $('teacher-save').addEventListener('click', async () => {
+    try {
+      const value={baseline:teacher.value.baseline};
+      for (const key of ['name','post','phone','photo']) value[key]=$('teacher-'+key).value;
+      await send('teacher-save',{id:teacher.id,revision:teacher.revision,value}); await loadTeacher(teacher.id); show('শিক্ষকের খসড়া সংরক্ষিত।');
+    } catch(err) {error(err);}
+  });
+  $('teacher-publish').addEventListener('click',async()=>{
+    if (!confirm('সংরক্ষিত শিক্ষক পরিচিতি প্রকাশ করবেন? অসংরক্ষিত পরিবর্তন প্রকাশ হবে না।')) return;
+    try {await send('teacher-publish',{id:teacher.id,revision:teacher.revision}); await loadTeacher(teacher.id); show('শিক্ষকের পরিবর্তন প্রকাশিত হয়েছে।');} catch(err) {error(err);}
+  });
+  $('teacher-unpublish').addEventListener('click',async()=>{
+    if (!confirm('পরিবর্তনের প্রকাশ বন্ধ করবেন? পুরোনো উৎসের পরিচিতি দেখানো হবে।')) return;
+    try {await send('teacher-unpublish',{id:teacher.id,revision:teacher.revision}); await loadTeacher(teacher.id); show('শিক্ষকের পরিবর্তনের প্রকাশ বন্ধ হয়েছে।');} catch(err) {error(err);}
+  });
   let routine = null;
   function showRoutineGroup() {
     const selected = $('routine-group').value;
@@ -143,25 +179,23 @@
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], {type:'application/json'}));
       const link = document.createElement('a'); link.href = url; link.download = 'night-content-backup.json'; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
-      show('Night আপডেট ও রুটিনের ব্যাকআপ ডাউনলোড হয়েছে; ছবিগুলো এতে নেই।');
+      show('Night আপডেট, নোটিশ, শিক্ষক ও রুটিনের ব্যাকআপ ডাউনলোড হয়েছে; ছবিগুলো এতে নেই।');
     } catch (err) { error(err); }
   });
   $('import-backup').addEventListener('click', async () => {
     const file = $('backup-file').files[0];
     if (!file || file.size > 1024 * 1024) { show('সর্বোচ্চ ১ MB আকারের Night ব্যাকআপ নির্বাচন করুন।'); return; }
-    if (!confirm('শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে ও একই মূল রুটিন থাকলে ব্যাকআপ ফিরিয়ে আনা যাবে। চালিয়ে যাবেন?')) return;
+    if (!confirm('শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে ও একই মূল তথ্য থাকলে ব্যাকআপ ফিরিয়ে আনা যাবে। চালিয়ে যাবেন?')) return;
     try {
       const backup = JSON.parse(await file.text());
       await send('restore-backup', backup); await refresh();
       show('ব্যাকআপ ফিরিয়ে আনা হয়েছে। ছবির লিংক কার্যকর আছে কি না যাচাই করুন।');
     } catch (err) { show('ব্যাকআপ ফিরিয়ে আনা যায়নি। ফাইল যাচাই করুন এবং ডেটাবেস সম্পূর্ণ খালি কি না দেখুন।'); }
   });
-  $('upload-button').addEventListener('click', async () => {
-    const file = $('upload').files[0];
-    if (!file || file.size > 10 * 1024 * 1024 || !['image/jpeg','image/png','image/webp'].includes(file.type)) { show('১০ MB-এর কম JPG, PNG বা WebP ছবি দিন।'); return; }
+  async function uploadImageFile(file) {
+    if (!file || file.size > 10 * 1024 * 1024 || !['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('invalid_image');
     let bitmap;
     try {
-      // Decode and redraw to remove embedded metadata before public upload.
       bitmap = await createImageBitmap(file);
       if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 20000000) throw new Error('invalid_image');
       const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
@@ -170,11 +204,26 @@
       const context = canvas.getContext('2d'); if (!context) throw new Error('invalid_image');
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const image = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .82));
-      if (!image || image.size > 512 * 1024) { show('প্রস্তুত ছবিটি ৫১২ KB-এর বেশি হয়েছে; ছোট ছবি ব্যবহার করুন।'); return; }
+      if (!image || image.size > 512 * 1024) throw new Error('invalid_image');
       const result = await api('upload', {method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:image});
-      $('image').value = result.url; show('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।');
-    } catch (err) { error(err); }
-    finally { if (bitmap) bitmap.close(); }
+      return result.url;
+    } finally { if (bitmap) bitmap.close(); }
+  }
+  $('upload-button').addEventListener('click', async () => {
+    const selected=current;
+    try {
+      const url=await uploadImageFile($('upload').files[0]);
+      if (selected!==current) { show('ছবি আপলোড হয়েছে, কিন্তু বাছাই বদলে যাওয়ায় সেটি যুক্ত করা হয়নি।'); return; }
+      $('image').value=url; show('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।');
+    } catch(err) {error(err);}
+  });
+  $('teacher-upload-button').addEventListener('click', async () => {
+    const selected=teacher && teacher.id;
+    try {
+      const url=await uploadImageFile($('teacher-upload').files[0]);
+      if (!teacher || selected!==teacher.id) { show('ছবি আপলোড হয়েছে, কিন্তু শিক্ষক বদলে যাওয়ায় সেটি যুক্ত করা হয়নি।'); return; }
+      $('teacher-photo').value=url; show('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।');
+    } catch(err) {error(err);}
   });
   api('session').then(openEditor).catch(err => { if (err.message !== 'unauthorized') error(err); });
 }());

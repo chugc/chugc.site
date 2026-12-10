@@ -154,7 +154,7 @@ test('existing generated notices can be drafted, published, hidden, and backed u
       assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
     }
     const data=await (await get('/api/night/backup',cookie)).json();
-    assert.equal(data.version,3); assert.equal(data.documents.find(d=>d.id==='site/notice/'+id).published.title,value.title);
+    assert.equal(data.version,4); assert.equal(data.documents.find(d=>d.id==='site/notice/'+id).published.title,value.title);
     const fresh=setup();
     try {
       const freshEnv={...env,CONTENT_DB:fresh};
@@ -171,5 +171,53 @@ test('existing generated notices can be drafted, published, hidden, and backed u
     const changed=JSON.parse(raw); changed[0].titleBn='উৎস নতুন'; raw=JSON.stringify(changed);
     assert.equal((await (await get('/api/night/existing-notices?id='+id,cookie)).json()).needsMigration,true);
     assert.equal((await post('/api/night/existing-publish',{id,revision:4},cookie)).status,409);
+  } finally {db.db.close();}
+});
+
+test('teacher changes are authenticated, versioned, escaped and included in backup', {skip: !DatabaseSync}, async () => {
+  const {default:w}=await worker, db=setup(), password='random-test-password';
+  let raw=fs.readFileSync(path.join(__dirname,'../public/assets/data/site-teachers.json'),'utf8');
+  const files={'/teachers/':'teachers/index.html','/departments/science/':'departments/science/index.html','/subjects/physics/':'subjects/physics/index.html'};
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'),ASSETS:{fetch:async req => {const p=new URL(req.url).pathname; return p==='/assets/data/site-teachers.json' ? new Response(raw,{headers:{'Content-Type':'application/json'}}) : new Response(files[p] ? fs.readFileSync(path.join(__dirname,'../public',files[p]),'utf8') : '',{headers:{'Content-Type':'text/html'}});}}};
+  const get=(url,cookie='')=>w.fetch(new Request('https://example.test'+url,{headers:{Cookie:cookie}}),env);
+  const post=(url,value,cookie='',origin='https://example.test')=>w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.4',Cookie:cookie},body:JSON.stringify(value)}),env);
+  try {
+    assert.equal((await get('/api/night/teachers')).status,401);
+    const login=await post('/api/night/login',{password}), cookie=login.headers.get('set-cookie').split(';')[0];
+    const list=await (await get('/api/night/teachers',cookie)).json(); assert.ok(list.teachers.length>10);
+    const id='science-1', initial=await (await get('/api/night/teachers?id='+id,cookie)).json();
+    const value={...initial.value,name:'নতুন <script>alert(1)</script>',post:'পরিবর্তিত পদবি',phone:'01712345678'};
+    assert.equal((await post('/api/night/teacher-save',{id,revision:null,value},cookie,'https://evil.test')).status,403);
+    assert.equal((await post('/api/night/teacher-save',{id,revision:null,value:{...value,phone:'123" onclick="bad'}},cookie)).status,400);
+    assert.equal((await post('/api/night/teacher-save',{id,revision:null,value:{...value,photo:'https://evil.test/tracker'}},cookie)).status,400);
+    assert.equal((await post('/api/night/teacher-save',{id,revision:null,value},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/teachers/')).text(),/নতুন &lt;script/);
+    assert.equal((await post('/api/night/teacher-publish',{id,revision:0},cookie)).status,200);
+    for (const path of ['/teachers/','/departments/science/','/subjects/physics/']) {
+      const html=await (await get(path)).text();
+      assert.match(html,/নতুন &lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+      assert.match(html,/পরিবর্তিত পদবি/); assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
+      if (!path.startsWith('/subjects/')) assert.match(html,/href="tel:\+8801712345678"/);
+    }
+    assert.equal((await post('/api/night/teacher-save',{id,revision:0,value},cookie)).status,409);
+    const updated={...value,post:'আরেকটি পদবি'};
+    assert.equal((await post('/api/night/teacher-save',{id,revision:1,value:updated},cookie)).status,200);
+    assert.equal((await post('/api/night/teacher-publish',{id,revision:2},cookie)).status,200);
+    const data=await (await get('/api/night/backup',cookie)).json();
+    assert.equal(data.version,4); assert.equal(data.documents.find(d=>d.id==='teacher/'+id).published.name,value.name);
+    assert.equal(data.history.find(h=>h.id==='teacher/'+id).value.post,value.post);
+    const fresh=setup();
+    try {
+      const freshEnv={...env,CONTENT_DB:fresh};
+      const freshPost=(url,input,session='')=>w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.8',Cookie:session},body:JSON.stringify(input)}),freshEnv);
+      const login2=await freshPost('/api/night/login',{password}), cookie2=login2.headers.get('set-cookie').split(';')[0];
+      assert.equal((await freshPost('/api/night/restore-backup',data,cookie2)).status,200);
+      assert.match(await (await w.fetch(new Request('https://example.test/teachers/'),freshEnv)).text(),/নতুন &lt;script/);
+    } finally {fresh.db.close();}
+    assert.equal((await post('/api/night/teacher-unpublish',{id,revision:3},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/teachers/')).text(),/নতুন &lt;script/);
+    const changed=JSON.parse(raw); changed.find(x=>x.id===id).teacher.post='উৎস বদল'; raw=JSON.stringify(changed);
+    assert.equal((await (await get('/api/night/teachers?id='+id,cookie)).json()).needsMigration,true);
+    assert.equal((await post('/api/night/teacher-publish',{id,revision:4},cookie)).status,409);
   } finally {db.db.close();}
 });
