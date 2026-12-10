@@ -18,7 +18,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
   const prepare = sql => ({bind:(...args) => ({run:async () => ({meta:{changes:Number(db.prepare(sql).run(...args).changes)}}), first:async () => db.prepare(sql).get(...args) || null, all:async () => ({results:db.prepare(sql).all(...args)})}), all:async () => ({results:db.prepare(sql).all()})});
   const binding = {prepare, async batch(stmts) { db.exec('BEGIN'); try { const result=[]; for (const s of stmts) result.push(await s.run()); db.exec('COMMIT'); return result; } catch (e) { db.exec('ROLLBACK'); throw e; } }};
   const password = 'a-random-test-password-with-high-entropy';
-  const env = {NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:binding, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async request => {
+  const env = {NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled', CONTENT_DB:binding, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async request => {
     const url = new URL(request.url); const rel = url.pathname === '/' ? 'index.html' : url.pathname.endsWith('/') ? url.pathname.slice(1)+'index.html' : url.pathname.slice(1);
     const file = path.resolve(__dirname, '../public', rel);
     if (!file.startsWith(path.resolve(__dirname, '../public') + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return new Response('Not found', {status:404});
@@ -42,6 +42,13 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     const fakeImage = 'https://raw.githubusercontent.com/example/example-repo/' + 'a'.repeat(40) + '/public/assets/uploads/00000000-0000-4000-8000-000000000000.webp';
     await page.route('**/api/night/upload', async route => { uploaded = route.request().postDataBuffer(); await route.fulfill({status:200, contentType:'application/json', body:JSON.stringify({url:fakeImage})}); });
     await page.route('https://raw.githubusercontent.com/**', route => route.abort());
+    await page.goto('http://localhost:' + server.address().port + '/night/setup/');
+    await page.locator('#generate').click();
+    await page.locator('#result').waitFor({state:'visible'});
+    const generatedPassword = await page.locator('#password').inputValue();
+    const generatedHash = await page.locator('#hash').inputValue();
+    assert.match(generatedPassword, /^[A-Za-z0-9_-]{32}$/);
+    assert.equal(generatedHash, createHash('sha256').update(generatedPassword).digest('hex'));
     await page.goto('http://localhost:' + server.address().port + '/night/');
     await page.locator('#password').fill(password); await page.locator('#login-form button').click();
     await page.locator('#editor').waitFor({state:'visible'});

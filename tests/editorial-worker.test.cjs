@@ -94,6 +94,13 @@ test('experimental editor stays disabled by default, even if database and passwo
   const html = '<main>Original <!-- editorial-updates --></main>';
   const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:'f'.repeat(64), ASSETS:{fetch:async () => new Response(html, {headers:{'Content-Type':'text/html'}})}};
   assert.equal((await w.fetch(new Request('https://example.test/night/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/night/setup/'), env)).status, 404);
+  assert.equal((await w.fetch(new Request('https://example.test/night/setup/'), {...env, NIGHT_EXPERIMENTAL:'enabled'})).status, 404);
+  const setupPage = await w.fetch(new Request('https://example.test/night/setup/'), {...env, NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled'});
+  assert.equal(setupPage.status, 200);
+  assert.equal(setupPage.headers.get('cache-control'), 'no-store');
+  assert.match(setupPage.headers.get('content-security-policy'), /connect-src 'none'/);
+  assert.equal((await w.fetch(new Request('http://example.test/night/setup/'), {...env, NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled'})).status, 403);
   assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), env)).status, 404);
   assert.equal(await (await w.fetch(new Request('https://example.test/'), env)).text(), html);
   assert.equal((await w.fetch(new Request('https://example.test/api/night/session'), {...env, NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:undefined})).status, 503);

@@ -5,6 +5,7 @@ import {addEditorial} from './editorial.mjs';
 import {addRoutine} from './routine-editor.mjs';
 import {addStaticNotices} from './static-notices.mjs';
 import {addTeachers} from './static-teachers.mjs';
+import {passwordSetup} from './night-password-setup.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -26,6 +27,10 @@ export default {
     // The editor is incomplete. Production stays disabled unless explicitly
     // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/night/setup/') {
+      if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
+      return passwordSetup(request);
+    }
     if (path === '/night/' || path.startsWith('/api/night/')) {
       if (!nightEnabled) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}});
       return handleAdmin(request, env);

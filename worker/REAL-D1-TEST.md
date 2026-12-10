@@ -35,7 +35,7 @@ npx --yes wrangler@4.172.1 deploy --config wrangler.test.jsonc
 node scripts/create-admin-password.cjs
 ```
 
-দ্বিতীয় কমান্ড নিজের ডিভাইসেই একটি দৈব password এবং তার hash দেখায়। password নিরাপদ password manager-এ রাখুন। **মানুষের বানানো password-এর hash ব্যবহার করবেন না**: এই পরীক্ষামূলক সংস্করণ শুধুমাত্র স্ক্রিপ্টের দীর্ঘ দৈব password-এর জন্য তৈরি।
+দ্বিতীয় কমান্ড নিজের ডিভাইসেই একটি দৈব password এবং তার hash দেখায়। বিকল্প হিসেবে শুধু test Worker-এর `/night/setup/` পেজ ব্যবহার করা যায়: সেটি HTTPS-এ আপনার ডিভাইসের Web Crypto দিয়ে দৈব password ও hash তৈরি করে, সার্ভারে পাঠায় না। password নিরাপদ password manager-এ রাখুন। **মানুষের বানানো password-এর hash ব্যবহার করবেন না**: এই পরীক্ষামূলক সংস্করণ শুধুমাত্র দীর্ঘ দৈব password-এর জন্য তৈরি।
 
 Cloudflare Dashboard → Workers & Pages → `chugc-night-test` → Settings → Variables and Secrets → Add: type **Secret**, name `ADMIN_PASSWORD_HASH`, value হিসেবে script-এর দেওয়া **hash** দিন। Deploy করুন। Password বা hash GitHub, chat, screenshot বা public log-এ দেবেন না। Worker `workers.dev`-এ ইন্টারনেট থেকে দেখা যায়; প্যানেল এখনও পরীক্ষামূলক, শুধু পরীক্ষার সময় চালু রাখুন। Secret যোগের আগ পর্যন্ত Night API fail-closed থাকবে।
 

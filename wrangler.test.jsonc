@@ -23,5 +23,5 @@
   ],
   // Editor still requires ADMIN_PASSWORD_HASH secret and applied D1 migrations.
   // Never put passwords, GitHub keys, or tokens in this configuration.
-  "vars": {"NIGHT_EXPERIMENTAL": "enabled"}
+  "vars": {"NIGHT_EXPERIMENTAL": "enabled", "NIGHT_PASSWORD_SETUP": "enabled"}
 }
