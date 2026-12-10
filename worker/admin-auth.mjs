@@ -10,8 +10,11 @@ async function digest(text) { return hex(new Uint8Array(await crypto.subtle.dige
 function config(env) {
   // SHA-256 is safe here only for a randomly generated, 192-bit admin password,
   // never for a human-chosen password. See scripts/create-admin-password.cjs.
-  if (!env.CONTENT_DB || !/^[0-9a-f]{64}$/.test(env.ADMIN_PASSWORD_HASH || '')) throw new Error('admin_not_configured');
+  if (!env.CONTENT_DB || !/^[0-9a-f]{64}$/.test(env.ADMIN_PASSWORD_HASH || '') ||
+      (env.ADMIN_USERNAME !== undefined && (typeof env.ADMIN_USERNAME !== 'string' || !/^[A-Za-z0-9_.-]{3,64}$/.test(env.ADMIN_USERNAME)))) throw new Error('admin_not_configured');
 }
+// Keep existing password-only sessions compatible until a username is configured.
+function sessionKey(env) { return env.ADMIN_USERNAME === undefined ? env.ADMIN_PASSWORD_HASH : env.ADMIN_PASSWORD_HASH + ':username:' + env.ADMIN_USERNAME; }
 function constantEqual(a, b) {
   if (a.length !== b.length) return false;
   let diff = 0; for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
@@ -28,9 +31,9 @@ export function sameOrigin(request) {
   const origin = request.headers.get('Origin');
   return !!origin && origin === new URL(request.url).origin;
 }
-export async function login(env, password, ip, now = Math.floor(Date.now() / 1000)) {
+export async function login(env, password, ip, now = Math.floor(Date.now() / 1000), username = '') {
   config(env);
-  if (typeof ip !== 'string' || !ip || ip.length > 80 || typeof password !== 'string' || password.length > 256) throw new Error('invalid_request');
+  if (typeof ip !== 'string' || !ip || ip.length > 80 || typeof password !== 'string' || password.length > 256 || typeof username !== 'string' || username.length > 64) throw new Error('invalid_request');
   // Keep only a pseudonymous IP key in the database, not the IP address.
   const key = await digest(env.ADMIN_PASSWORD_HASH + ':' + ip);
   const db = env.CONTENT_DB;
@@ -40,20 +43,22 @@ export async function login(env, password, ip, now = Math.floor(Date.now() / 100
       attempts = CASE WHEN excluded.window_start - window_start >= ? THEN 1 ELSE attempts + 1 END
     RETURNING attempts`).bind(key, now, WINDOW_SECONDS, WINDOW_SECONDS).first();
   if (!row || row.attempts > MAX_ATTEMPTS) throw new Error('rate_limited');
-  if (!constantEqual(await digest(password), env.ADMIN_PASSWORD_HASH)) throw new Error('invalid_credentials');
+  const passwordMatches = constantEqual(await digest(password), env.ADMIN_PASSWORD_HASH);
+  const usernameMatches = env.ADMIN_USERNAME === undefined || constantEqual(username, env.ADMIN_USERNAME);
+  if (!passwordMatches || !usernameMatches) throw new Error('invalid_credentials');
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-  await db.prepare('INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token), now + SESSION_SECONDS).run();
+  await db.prepare('INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)').bind(await digest(sessionKey(env) + ':' + token), now + SESSION_SECONDS).run();
   return `${COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
 }
 export async function authenticated(env, request, now = Math.floor(Date.now() / 1000)) {
   config(env);
   const token = cookieValue(request); if (!token) return false;
-  const row = await env.CONTENT_DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash = ? AND expires_at > ?').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token), now).first();
+  const row = await env.CONTENT_DB.prepare('SELECT expires_at FROM admin_sessions WHERE token_hash = ? AND expires_at > ?').bind(await digest(sessionKey(env) + ':' + token), now).first();
   return !!row;
 }
 export async function logout(env, request) {
   config(env);
   const token = cookieValue(request);
-  if (token) await env.CONTENT_DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await digest(env.ADMIN_PASSWORD_HASH + ':' + token)).run();
+  if (token) await env.CONTENT_DB.prepare('DELETE FROM admin_sessions WHERE token_hash = ?').bind(await digest(sessionKey(env) + ':' + token)).run();
   return `${COOKIE}=; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=0`;
 }

@@ -36,7 +36,7 @@
   async function openEditor() { $('login').hidden = true; $('editor').hidden = false; await refresh(); }
   $('login-form').addEventListener('submit', async e => {
     e.preventDefault();
-    try { await send('login', {password:$('password').value}); $('password').value = ''; await openEditor(); show('লগইন হয়েছে।'); }
+    try { await send('login', {username:$('username').value, password:$('password').value}); $('password').value = ''; await openEditor(); show('লগইন হয়েছে।'); }
     catch (err) { error(err); }
   });
   $('logout').addEventListener('click', async () => { try { await send('logout', {}); location.reload(); } catch (err) { error(err); } });

@@ -228,3 +228,14 @@ test('teacher changes are authenticated, versioned, escaped and included in back
     assert.equal((await post('/api/night/teacher-publish',{id,revision:4},cookie)).status,409);
   } finally {db.db.close();}
 });
+
+test('configured Night username is enforced through the login API', {skip: !DatabaseSync}, async () => {
+  const {default:w}=await worker, db=setup(), password='test-random-high-entropy-password';
+  const env={NIGHT_EXPERIMENTAL:'enabled', CONTENT_DB:db, ADMIN_USERNAME:'owner', ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex')};
+  const post=data=>w.fetch(new Request('https://example.test/api/night/login',{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.20'},body:JSON.stringify(data)}),env);
+  try {
+    assert.equal((await post({password})).status,401);
+    assert.equal((await post({username:'wrong',password})).status,401);
+    assert.equal((await post({username:'owner',password})).status,200);
+  } finally {db.db.close();}
+});
