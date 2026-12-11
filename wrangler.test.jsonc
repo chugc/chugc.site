@@ -23,5 +23,12 @@
   ],
   // Editor still requires ADMIN_PASSWORD_HASH secret and applied D1 migrations.
   // Never put passwords, GitHub keys, or tokens in this configuration.
-  "vars": {"NIGHT_EXPERIMENTAL": "enabled", "NIGHT_PASSWORD_SETUP": "enabled"}
+  "vars": {
+    "NIGHT_EXPERIMENTAL": "enabled",
+    "NIGHT_PASSWORD_SETUP": "enabled",
+    // Test uploads must stay on this session's branch, never main.
+    "GITHUB_IMAGE_OWNER": "chugc",
+    "GITHUB_IMAGE_REPO": "chugc.site",
+    "GITHUB_IMAGE_BRANCH": "arena/3faa7a72-chugc-site"
+  }
 }

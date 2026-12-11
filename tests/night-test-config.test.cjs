@@ -17,7 +17,7 @@ test('test Worker is separate from production but intentionally uses the owner-a
   assert.equal(test.d1_databases[0].binding,'CONTENT_DB');
   assert.equal(test.d1_databases[0].database_id,prod.d1_databases[0].database_id);
   assert.equal(test.d1_databases[0].migrations_dir,'worker/migrations');
-  assert.deepEqual(test.vars,{NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled'});
+  assert.deepEqual(test.vars,{NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled', GITHUB_IMAGE_OWNER:'chugc', GITHUB_IMAGE_REPO:'chugc.site', GITHUB_IMAGE_BRANCH:'arena/3faa7a72-chugc-site'});
   assert.equal(prod.vars?.NIGHT_EXPERIMENTAL,undefined);
   assert.equal(prod.vars?.NIGHT_PASSWORD_SETUP,undefined);
 });
