@@ -38,9 +38,9 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
   const browser = await chromium.launch({executablePath, args:['--no-sandbox','--disable-dev-shm-usage']});
   try {
     const page = await browser.newPage({viewport:{width:375,height:844}});
-    let uploaded;
+    let uploaded, failUpload = false;
     const fakeImage = 'https://raw.githubusercontent.com/example/example-repo/' + 'a'.repeat(40) + '/public/assets/uploads/00000000-0000-4000-8000-000000000000.webp';
-    await page.route('**/api/night/upload', async route => { uploaded = route.request().postDataBuffer(); await route.fulfill({status:200, contentType:'application/json', body:JSON.stringify({url:fakeImage})}); });
+    await page.route('**/api/night/upload', async route => { uploaded = route.request().postDataBuffer(); await route.fulfill({status:failUpload ? 502 : 200, contentType:'application/json', body:JSON.stringify(failUpload ? {error:'github_upload_failed'} : {url:fakeImage})}); });
     await page.route('https://raw.githubusercontent.com/**', route => route.abort());
     await page.goto('http://localhost:' + server.address().port + '/night/setup/');
     await page.locator('#generate').click();
@@ -54,9 +54,13 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#editor').waitFor({state:'visible'});
     await page.locator('#title').fill('নতুন তথ্য'); await page.locator('#body').fill('পরীক্ষামূলক আপডেট');
     await page.locator('#link').fill('/routine/');
-    await page.locator('#upload').setInputFiles(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
     await page.locator('#upload-button').click();
-    await page.getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
+    await page.locator('#upload-status').getByText('সর্বোচ্চ ৫১২ KB আকারের JPG, PNG বা WebP দিন।').waitFor();
+    await page.locator('#upload').setInputFiles(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
+    failUpload = true; await page.locator('#upload-button').click();
+    await page.locator('#upload-status').getByText('GitHub-এ ছবি পাঠানো যায়নি। App-এর অনুমতি ও সেটিং পরীক্ষা করতে হবে।').waitFor();
+    failUpload = false; await page.locator('#upload-button').click();
+    await page.locator('#upload-status').getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
     assert.equal(uploaded.subarray(0, 4).toString(), 'RIFF');
     assert.equal(uploaded.subarray(8, 12).toString(), 'WEBP');
     assert.ok(uploaded.length <= 512 * 1024);
@@ -93,7 +97,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#teacher-name').fill('পরিবর্তিত শিক্ষক');
     await page.locator('#teacher-upload').setInputFiles(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
     await page.locator('#teacher-upload-button').click();
-    await page.getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
+    await page.locator('#teacher-upload-status').getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
     assert.equal(await page.locator('#teacher-photo').inputValue(), fakeImage);
     await page.locator('#teacher-save').click(); await page.getByText('শিক্ষকের খসড়া সংরক্ষিত।').waitFor();
     page.once('dialog', d => d.accept()); await page.locator('#teacher-publish').click();
