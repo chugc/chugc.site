@@ -31,10 +31,12 @@ test('authenticated editor publishes safely rendered updates without exposing dr
     assert.match(panel.headers.get('x-robots-tag'), /noindex/);
     assert.match(await panel.text(), /<h1>Night<\/h1>/);
     assert.equal((await call('/api/night/documents')).status, 401);
+    assert.equal((await post('/api/night/image-check', {})).status, 401);
     assert.equal((await call('/api/night/backup')).status, 401);
     assert.equal((await post('/api/night/login', {password}, '', 'https://evil.test')).status, 403);
     const login = await post('/api/night/login', {password}); assert.equal(login.status, 200);
     const cookie = login.headers.get('set-cookie').split(';')[0];
+    assert.equal((await post('/api/night/image-check', {}, cookie)).status,404, 'diagnostic is unavailable without test setup flag');
     assert.equal((await post('/api/night/save', {id:null,value:{title:'<script>alert(1)</script>',body:'খসড়া'}}, cookie, 'https://evil.test')).status, 403);
     for (const link of ['javascript:alert(1)', '//evil.test', 'https://user:pass@example.com/']) {
       assert.equal((await post('/api/night/save', {id:null,value:{title:'x',body:'x',link}}, cookie)).status, 400);

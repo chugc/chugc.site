@@ -85,3 +85,23 @@ test('fails closed if GitHub refuses a token or does not return a commit', async
   let count = 0;
   await assert.rejects(uploadImage(env, png, async () => Response.json(++count === 1 ? {token:'x'} : {})), /github_request_failed/);
 });
+
+test('test connection reports safe diagnostics and never writes to a repository', async () => {
+  const {checkImageConnection} = await modulePromise;
+  assert.deepEqual(await checkImageConnection({}, () => { throw Error('unexpected'); }),{ok:false,stage:'configuration'});
+  assert.deepEqual(await checkImageConnection({...env,GITHUB_APP_PRIVATE_KEY:'bad'}, () => {throw Error('unexpected');}),{ok:false,stage:'private-key'});
+  assert.deepEqual(await checkImageConnection(env,async()=>new Response('',{status:403})),{ok:false,stage:'installation',status:403});
+  assert.deepEqual(await checkImageConnection(env,async()=>{throw Error('contains fake sensitive data');}),{ok:false,stage:'network'});
+  const calls=[];
+  const result=await checkImageConnection(env,async (url,init)=>{
+    calls.push({url,method:init.method});
+    if (calls.length===1) return Response.json({token:'secret-token-must-not-leak'});
+    return Response.json({name:'test/images'});
+  });
+  assert.deepEqual(result,{ok:true,stage:'ready'});
+  assert.deepEqual(calls.map(x=>x.method),['POST','GET']);
+  assert.match(calls[1].url,/\/branches\/test%2Fimages$/);
+  assert.doesNotMatch(JSON.stringify(result),/secret-token|PRIVATE KEY/);
+  let count=0;
+  assert.deepEqual(await checkImageConnection(env,async()=> ++count === 1 ? Response.json({token:'x'}) : new Response('',{status:404})),{ok:false,stage:'branch',status:404});
+});

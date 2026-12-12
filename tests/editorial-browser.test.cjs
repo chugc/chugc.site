@@ -52,6 +52,8 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.goto('http://localhost:' + server.address().port + '/night/');
     await page.locator('#password').fill(password); await page.locator('#login-form button').click();
     await page.locator('#editor').waitFor({state:'visible'});
+    await page.locator('#image-check').click();
+    await page.locator('#image-check-status').getByText('সেটিং অসম্পূর্ণ [configuration]').waitFor();
     await page.locator('#title').fill('নতুন তথ্য'); await page.locator('#body').fill('পরীক্ষামূলক আপডেট');
     await page.locator('#link').fill('/routine/');
     await page.locator('#upload-button').click();
