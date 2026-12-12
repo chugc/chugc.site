@@ -91,7 +91,10 @@ test('test connection reports safe diagnostics and never writes to a repository'
   assert.deepEqual(await checkImageConnection({}, () => { throw Error('unexpected'); }),{ok:false,stage:'configuration'});
   assert.deepEqual(await checkImageConnection({...env,GITHUB_APP_PRIVATE_KEY:'bad'}, () => {throw Error('unexpected');}),{ok:false,stage:'private-key'});
   assert.deepEqual(await checkImageConnection(env,async()=>new Response('',{status:403})),{ok:false,stage:'installation',status:403});
-  assert.deepEqual(await checkImageConnection(env,async()=>{throw Error('contains fake sensitive data');}),{ok:false,stage:'network'});
+  assert.deepEqual(await checkImageConnection(env,async()=>{throw Error('contains fake sensitive data');}),{ok:false,stage:'installation-network',error:'Error'});
+  let failedCount=0;
+  assert.deepEqual(await checkImageConnection(env,async()=> ++failedCount === 1 ? Response.json({token:'x'}) : Promise.reject(new TypeError('sensitive'))),{ok:false,stage:'branch-network',error:'TypeError'});
+  assert.deepEqual(await checkImageConnection(env,async()=>new Response('not json')),{ok:false,stage:'installation-response',error:'SyntaxError'});
   const calls=[];
   const result=await checkImageConnection(env,async (url,init)=>{
     calls.push({url,method:init.method});

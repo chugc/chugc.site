@@ -140,19 +140,27 @@ export async function checkImageConnection(env, fetcher = fetch) {
   let jwt;
   try { jwt = await appJwt(env); } catch { return {ok:false, stage:'private-key'}; }
   const headers = {'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', 'User-Agent':'chugc-image-manager'};
+  // Exception names are strictly allowlisted; messages, stack traces, response
+  // bodies, JWTs and tokens must never reach the caller or logs.
+  const errorName = e => ['TypeError','TimeoutError','AbortError','SyntaxError','Error'].includes(e?.name) ? e.name : 'Other';
+  let response;
   try {
-    const response = await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
+    response = await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
       method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
       headers:{...headers, Authorization:`Bearer ${jwt}`, 'Content-Type':'application/json'},
       body:JSON.stringify({repositories:[config.repo], permissions:{contents:'write'}})
     });
-    if (!response.ok) return {ok:false,stage:'installation',status:response.status};
-    const data = await response.json();
-    if (typeof data.token !== 'string' || !data.token) return {ok:false,stage:'installation'};
-    const branch = await fetcher(`https://api.github.com/repos/${config.owner}/${config.repo}/branches/${encodeURIComponent(config.branch)}`, {
+  } catch (e) {return {ok:false,stage:'installation-network',error:errorName(e)};}
+  if (!response.ok) return {ok:false,stage:'installation',status:response.status};
+  let data;
+  try {data = await response.json();} catch (e) {return {ok:false,stage:'installation-response',error:errorName(e)};}
+  if (typeof data.token !== 'string' || !data.token) return {ok:false,stage:'installation-response'};
+  let branch;
+  try {
+    branch = await fetcher(`https://api.github.com/repos/${config.owner}/${config.repo}/branches/${encodeURIComponent(config.branch)}`, {
       method:'GET', redirect:'error', signal:AbortSignal.timeout(15000), headers:{...headers, Authorization:`Bearer ${data.token}`}
     });
-    if (!branch.ok) return {ok:false,stage:'branch',status:branch.status};
-    return {ok:true,stage:'ready'};
-  } catch {return {ok:false,stage:'network'};}
+  } catch (e) {return {ok:false,stage:'branch-network',error:errorName(e)};}
+  if (!branch.ok) return {ok:false,stage:'branch',status:branch.status};
+  return {ok:true,stage:'ready'};
 }
