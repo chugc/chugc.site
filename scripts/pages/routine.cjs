@@ -50,7 +50,7 @@ ${R.days.slice(0, 2).map((d, di) => `            <details class="panel"><summary
 ${R.days.map((d, di) => `      <details class="panel"><summary><span>${escape(d.day)}</span></summary><div class="panel__body">
         <div class="tablewrap" tabindex="0" role="region" aria-label="${escape(d.day)} রুটিন">
           <table class="data" style="min-width:720px">
-            <thead><tr><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${['৯.১০–১০.০০', '১০.০০–১০.৫০', '১০.৫০–১১.৪০', '১১.৪০–১২.৩০', '১২.৩০–১.২০', '১.৫০–২.৪০', '২.৪০–৩.৩০'].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead>
+            <thead><tr><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${R.periods.slice(0,7).map((x,i) => `<th scope="col">${K.routineTime(bn(x.replaceAll(':','.').replace('-', '–')),i)}</th>`).join('')}</tr></thead>
             <tbody>
 ${d.classes.map((cls, ci) => cls.departments.map((dep, pi) => `              <tr><th scope="row" style="white-space:nowrap">${escape(cls.grade)}</th><th scope="row" style="white-space:nowrap">${escape(dep.name)}</th>${dep.periods.map((x, i) => `<td>${K.routineCell(x, di, ci, pi, i)}</td>`).join('')}</tr>`).join('')).join('\n')}
             </tbody>

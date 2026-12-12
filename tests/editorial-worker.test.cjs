@@ -290,3 +290,28 @@ test('new teachers can be drafted, published across pages, counted, backed up an
     const hidden=await (await get('/teachers/')).text(); assert.doesNotMatch(hidden,/নতুন শিক্ষক &lt;script/); assert.match(hidden,/data-teacher-count="science" data-base-count="3">৩<\/span>/);
   } finally {db.db.close();}
 });
+
+test('routine time edits survive old clients, draft/publication and backup', {skip: !DatabaseSync}, async () => {
+  const {default:w}=await worker, db=setup(), password='test-entropy-for-routine-times';
+  const raw=fs.readFileSync(path.join(__dirname,'../public/assets/data/class-routine.json'),'utf8');
+  const files={'/routine/':'routine/index.html','/departments/science/':'departments/science/index.html'};
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ASSETS:{fetch:async req=>{const p=new URL(req.url).pathname;return new Response(p==='/assets/data/class-routine.json'?raw:files[p]?fs.readFileSync(path.join(__dirname,'../public',files[p]),'utf8'):'',{headers:{'Content-Type':p.endsWith('.json')?'application/json':'text/html'}});}}};
+  const get=(url,cookie)=>w.fetch(new Request('https://example.test'+url,{headers:cookie?{Cookie:cookie}:{}}),env);
+  const post=(url,data,cookie)=>w.fetch(new Request('https://example.test'+url,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.31',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(data)}),env);
+  try {
+    const cookie=(await post('/api/night/login',{password})).headers.get('set-cookie').split(';')[0];
+    const initial=await (await get('/api/night/routine',cookie)).json(); assert.equal(initial.times[0],'৯.১০–১০.০০');
+    const times=initial.times.slice();times[0]='৯.২০–১০.১০';
+    assert.equal((await post('/api/night/routine-save',{revision:null,value:{baseline:initial.baseline,values:initial.values,times}},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/routine/')).text(),/৯.২০–১০.১০/);
+    assert.equal((await post('/api/night/routine-publish',{revision:0},cookie)).status,200);
+    for(const path of ['/routine/','/departments/science/']) assert.match(await (await get(path)).text(),/data-routine-time="0">৯.২০–১০.১০/);
+    // Previous clients submit only subjects; their save must retain times.
+    assert.equal((await post('/api/night/routine-save',{revision:1,value:{baseline:initial.baseline,values:initial.values}},cookie)).status,200);
+    const saved=await (await get('/api/night/routine',cookie)).json(); assert.equal(saved.times[0],'৯.২০–১০.১০');
+    assert.equal((await post('/api/night/routine-save',{revision:2,value:{baseline:initial.baseline,values:initial.values,times:['bad']}},cookie)).status,400);
+    const backup=await (await get('/api/night/backup',cookie)).json();assert.equal(backup.documents.find(x=>x.id==='routine/weekly').draft.times[0],'৯.২০–১০.১০');
+    assert.equal((await post('/api/night/routine-unpublish',{revision:2},cookie)).status,200);
+    assert.doesNotMatch(await (await get('/routine/')).text(),/৯.২০–১০.১০/);
+  } finally {db.db.close();}
+});

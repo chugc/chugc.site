@@ -145,7 +145,8 @@ function teacherCard(t, { principal = false } = {}) {
 }
 
 /* ---------- class routine table ---------- */
-const PERIODS = ['৯.১০–১০.০০', '১০.০০–১০.৫০', '১০.৫০–১১.৪০', '১১.৪০–১২.৩০', '১২.৩০–১.২০', '১.৫০–২.৪০', '২.৪০–৩.৩০'];
+const PERIODS = data.classRoutine.periods.slice(0,7).map(p => bn(p.replaceAll(':','.').replace('-', '–')));
+function routineTime(value, index) {return `<span data-routine-time="${index}">${escape(value)}</span>`;}
 // Repeat row headers and shared subjects: every filtered row remains a complete,
 // accessible timetable even when the other departments are hidden.
 function routineCell(period, day, grade, department, slot) {
@@ -156,7 +157,7 @@ function classRoutineTable() {
     const cells = dep.periods.map((period, i) => `${i === 5 ? '<td class="rt-break">বিরতি</td>' : ''}<td>${routineCell(period, di, ci, pi, i)}</td>`).join('');
     return `<tr data-dept="${escapeAttr(dep.name)}"><th scope="row">${escape(day.day)}</th><td>${escape(cls.grade)}</td><td>${escape(dep.name)}</td>${cells}</tr>`;
   }))).join('\n');
-  const head = `<tr><th scope="col">বার</th><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${PERIODS.slice(0, 5).map(p => `<th scope="col">${p}</th>`).join('')}<th scope="col">বিরতি</th>${PERIODS.slice(5).map(p => `<th scope="col">${p}</th>`).join('')}</tr>`;
+  const head = `<tr><th scope="col">বার</th><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${PERIODS.slice(0, 5).map((p,i) => `<th scope="col">${routineTime(p,i)}</th>`).join('')}<th scope="col">বিরতি</th>${PERIODS.slice(5).map((p,i) => `<th scope="col">${routineTime(p,i+5)}</th>`).join('')}</tr>`;
   return `<!-- routine-editorial-status --><div class="tablewrap" tabindex="0" role="region" aria-label="সাপ্তাহিক ক্লাস রুটিন"><table class="data rt"><caption>একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস রুটিন</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="table-note">ছোট পর্দায় টেবিলটি ডানে-বাঁয়ে সরানো যায়।</p>`;
 }
 
@@ -203,5 +204,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, domainStatus, teacherCard, teacherSummary, teacherCount, newTeacherSlot, classRoutineTable, routineCell, examTable, examCard, studentCommunity, subjectClassUrl, C,
+  quickFacts, callout, domainStatus, teacherCard, teacherSummary, teacherCount, newTeacherSlot, classRoutineTable, routineCell, routineTime, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };

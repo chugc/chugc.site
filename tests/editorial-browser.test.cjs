@@ -135,6 +135,7 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#routine-load').click();
     await page.locator('#routine-cell-0').waitFor({state:'visible'});
     await page.locator('#routine-cell-0').fill('পরীক্ষার বিষয় <script>');
+    await page.locator('#routine-time-0').fill('৯.২০–১০.১০');
     await page.locator('#routine-save').click();
     await page.getByText('রুটিনের খসড়া সংরক্ষিত।').waitFor();
     await page.goto('http://localhost:' + server.address().port + '/routine/');
@@ -143,10 +144,13 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#editor').waitFor({state:'visible'}); await page.locator('#routine-load').click();
     await page.locator('#routine-cell-0').waitFor({state:'visible'});
     assert.equal(await page.locator('#routine-cell-0').inputValue(), 'পরীক্ষার বিষয় <script>');
+    assert.equal(await page.locator('#routine-time-0').inputValue(), '৯.২০–১০.১০');
     page.once('dialog', d => d.accept()); await page.locator('#routine-publish').click();
     await page.getByText('রুটিন প্রকাশিত হয়েছে।').waitFor();
     await page.goto('http://localhost:' + server.address().port + '/routine/');
     assert.equal(await page.locator('[data-routine-cell="0-0-0-0"]').count(), 3);
+    assert.equal(await page.locator('[data-routine-time="0"]').count(),6);
+    for (const el of await page.locator('[data-routine-time="0"]').all()) assert.equal(await el.textContent(),'৯.২০–১০.১০');
     for (const el of await page.locator('[data-routine-cell="0-0-0-0"]').all()) assert.equal(await el.textContent(), 'পরীক্ষার বিষয় <script>');
     assert.equal(await page.locator('[data-routine-cell="0-0-0-0"] script').count(), 0);
     await page.goto('http://localhost:' + server.address().port + '/departments/science/');

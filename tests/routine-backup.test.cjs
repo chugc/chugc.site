@@ -26,9 +26,10 @@ test('backup round trips routine drafts, publication and history alongside notic
     await store.createDraft(a,'routine/weekly','routine',routine);
     await store.publish(a,'routine/weekly','routine',0);
     routine.values[0] = 'নতুন বিষয়';
+    routine.times = baseline.times.slice(); routine.times[0] = '৯.২০–১০.১০';
     await store.saveDraft(a,'routine/weekly','routine',routine,1);
     await store.publish(a,'routine/weekly','routine',2);
-    routine.values[1] = 'খসড়া';
+    routine.values[1] = 'খসড়া'; routine.times[0] = '৯.৩০–১০.২০';
     await store.saveDraft(a,'routine/weekly','routine',routine,3);
     const id='notice/00000000-0000-4000-8000-000000000001';
     await store.createDraft(a,id,'notice',{title:'নোটিশ',body:'তথ্য',image:'',link:''});
@@ -36,6 +37,10 @@ test('backup round trips routine drafts, publication and history alongside notic
     assert.equal(data.version,5);
     assert.equal(data.documents.length,2);
     assert.equal(data.history.length,1);
+    const saved = data.documents.find(x=>x.id==='routine/weekly');
+    assert.equal(saved.published.times[0], '৯.২০–১০.১০');
+    assert.equal(saved.draft.times[0], '৯.৩০–১০.২০');
+    assert.equal(data.history[0].value.times, undefined); // pre-time legacy history remains restorable
     assert.equal((await backup.restoreNoticeBackup(b,data,notice,validate)).documents,2);
     assert.deepEqual(await backup.exportNoticeBackup(b),data);
     await assert.rejects(backup.restoreNoticeBackup(b,data,notice,validate));

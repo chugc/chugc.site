@@ -41,3 +41,23 @@ test('routine drafts are bounded and source-versioned; public rendering escapes 
   const unavailable = await response('/departments/science/', department, {...env,CONTENT_DB:brokenDb});
   assert.match(await unavailable.text(), /হালনাগাদ রুটিন এখন দেখানো যাচ্ছে না/);
 });
+
+test('routine times validate, render safely in every table, and retain source fallback', async () => {
+  const {routineBaseline,validateRoutine,addRoutine}=await import('../worker/routine-editor.mjs');
+  const baseline=await routineBaseline({ASSETS:assets},'https://example.test/');
+  assert.equal(baseline.times.length,7); assert.equal(baseline.times[0],'৯.১০–১০.০০');
+  const legacy={baseline:baseline.hash,values:baseline.cells.map(c=>c.subject)};
+  assert.deepEqual(validateRoutine(legacy,baseline),legacy);
+  const value={...legacy,times:baseline.times.slice()}; value.times[0]='<script>বদল</script>';
+  assert.deepEqual(validateRoutine(value,baseline),value);
+  for(const times of [null,[],['x'],Array(7).fill(''),Array(7).fill('x'.repeat(41)),Array(7).fill('a\nb')]) assert.throws(()=>validateRoutine({...value,times},baseline),/invalid_document/);
+  const env={CONTENT_DB:{prepare:()=>({bind:()=>({first:async()=>({published_json:JSON.stringify(value)})})})},ASSETS:assets};
+  for (const [url,html,expected] of [['/routine/',original,6],['/departments/science/',department,1]]) {
+    const res=await addRoutine(new Response(html,{headers:{'Content-Type':'text/html'}}),env,new Request('https://example.test'+url));
+    const result=await res.text(); assert.equal((result.match(/data-routine-time="0">&lt;script&gt;বদল&lt;\/script&gt;/g)||[]).length,expected);
+    assert.doesNotMatch(result,/<script>বদল<\/script>/);
+  }
+  const changed={fetch:async()=>new Response(raw+' ')};
+  const fallback=await addRoutine(new Response(original,{headers:{'Content-Type':'text/html'}}),{...env,ASSETS:changed},new Request('https://example.test/routine/'));
+  assert.doesNotMatch(await fallback.text(),/&lt;script&gt;বদল/);
+});
