@@ -89,7 +89,7 @@ ${K.departmentCards()}
 ${deptOrder.map((d) => {
   const subs = data.subjects.subjects.filter((s) => s.group === d.group);
   const dept = data.teachers.departments.find((x) => x.id === d.id);
-  return `            <tr><th scope="row">${escape(d.nameBn)}</th><td>${bn(subs.length)}</td><td>${bn(subs.reduce((n, s) => n + s.chapters.length, 0))}</td><td>${bn(dept ? dept.teachers.length : 0)}</td></tr>`;
+  return `            <tr><th scope="row">${escape(d.nameBn)}</th><td>${bn(subs.length)}</td><td>${bn(subs.reduce((n, s) => n + s.chapters.length, 0))}</td><td>${K.teacherCount(d.id, dept ? dept.teachers.length : 0)}</td></tr>`;
 }).join('\n')}
           </tbody>
         </table>
@@ -117,11 +117,11 @@ function departmentPages() {
       <div>
         <p class="kicker">বিভাগ</p>
         <h1>${escape(meta.nameBn)}</h1>
-        <p class="lead">${escape(meta.labBn)}। বিভাগের ${bn(subs.length)}টি বিষয়ের ${bn(subs.reduce((n, s) => n + s.chapters.length, 0))}টি অধ্যায় এবং ${bn(dept ? dept.teachers.length : 0)} জন শিক্ষকের তথ্য এক জায়গায়।</p>
+        <p class="lead">${escape(meta.labBn)}। বিভাগের ${bn(subs.length)}টি বিষয়ের ${bn(subs.reduce((n, s) => n + s.chapters.length, 0))}টি অধ্যায় এবং ${K.teacherCount(d.id, dept ? dept.teachers.length : 0)} জন শিক্ষকের তথ্য এক জায়গায়।</p>
       </div>
       <div class="pagehead__aside">
         <div class="factrow"><span>বিষয়</span><b>${bn(subs.length)}</b></div>
-        <div class="factrow"><span>শিক্ষক</span><b>${bn(dept ? dept.teachers.length : 0)}</b></div>
+        <div class="factrow"><span>শিক্ষক</span><b>${K.teacherCount(d.id, dept ? dept.teachers.length : 0)}</b></div>
         <div class="factrow"><span>রুটিন</span><b><a href="/routine/">দেখুন</a></b></div>
       </div>
     </div>
@@ -137,6 +137,7 @@ ${subs.map((s) => `        <a class="dir__item" href="/subjects/${s.id}/">${icon
       <div class="section-head" style="margin-top:52px"><p class="kicker">শিক্ষক</p><h2>বিভাগীয় শিক্ষক</h2><p class="small muted">বিভাগের শিক্ষক পরিচিতি ও যোগাযোগ।</p></div>
       <div class="teacher-grid">
 ${(dept ? dept.teachers : []).map((t) => K.teacherCard(t)).join('\n')}
+${K.newTeacherSlot(d.id, 'card')}
       </div>
 
       <div class="section-head" style="margin-top:52px"><p class="kicker">রুটিন</p><h2>সাপ্তাহিক ক্লাস সময়সূচি</h2><p class="small muted">বিভাগ অনুযায়ী সাপ্তাহিক সময়সূচি। <a href="/routine/">সম্পূর্ণ রুটিন ও উৎস দেখুন</a>।</p></div>
@@ -235,7 +236,7 @@ ${chapters}
       </div>
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">এই বিভাগের অন্য বিষয়</h3><div class="pill-row" style="margin-top:10px">${data.subjects.subjects.filter((o) => o.group === s.group && o.id !== s.id).map((o) => `<a class="chip" href="/subjects/${o.id}/">${escape(o.nameBn)}</a>`).join('')}</div></div>
-        <div class="card"><h3 style="font-size:1rem">শিক্ষক</h3>${dept ? dept.teachers.map((t) => K.teacherSummary(t)).join('') : ''}<a class="btn btn--ghost btn--block" style="margin-top:10px" href="/teachers/">সব শিক্ষক ${icon('arrow')}</a></div>
+        <div class="card"><h3 style="font-size:1rem">শিক্ষক</h3>${dept ? dept.teachers.map((t) => K.teacherSummary(t)).join('') + K.newTeacherSlot(dept.id, 'summary') : ''}<a class="btn btn--ghost btn--block" style="margin-top:10px" href="/teachers/">সব শিক্ষক ${icon('arrow')}</a></div>
         <div class="card"><h3 style="font-size:1rem">পড়ার পরিকল্পনা</h3><p class="small muted" style="margin-top:6px">সাপ্তাহিক পড়ার রুটিন ও ফোকাস সেশন।</p><a class="btn btn--ghost btn--block" style="margin-top:10px" href="/study/">স্টাডি প্ল্যান ${icon('arrow')}</a></div>
       </aside>
     </div>

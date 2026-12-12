@@ -41,3 +41,14 @@ test('draft changes are private, publishing records old content and rejects stal
     await assert.rejects(s.createDraft(db, 'a', 'notice', {large:'x'.repeat(131073)}), /invalid_document/);
   } finally { db.db.close(); }
 });
+
+test('teacher draft creation is capped atomically at 100 records', {skip: !DatabaseSync}, async () => {
+  const {createDraft}=await import('../worker/content-store.mjs');
+  const db=d1();
+  try {
+    for (let i=0;i<100;i++) await createDraft(db, 'teacher/test-'+i, 'teacher', {name:'test'});
+    await assert.rejects(createDraft(db,'teacher/overflow','teacher',{name:'test'}),/conflict/);
+    assert.equal(db.db.prepare("SELECT count(*) AS n FROM content_documents WHERE kind = 'teacher'").get().n,100);
+    await createDraft(db,'notice/test','notice',{title:'still works'});
+  } finally {db.db.close();}
+});

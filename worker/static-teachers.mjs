@@ -1,5 +1,8 @@
 // Experimental, source-versioned updates to existing teacher cards.
 const ID = /^[a-z0-9-]{1,80}$/;
+const NEW_ID = /^new-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+export const isNewTeacherId = id => typeof id === 'string' && NEW_ID.test(id);
+export const teacherDepartments = Object.freeze({bangla:'বাংলা বিভাগ', english:'ইংরেজি বিভাগ', science:'বিজ্ঞান বিভাগ', humanities:'মানবিক বিভাগ', commerce:'ব্যবসায় শিক্ষা বিভাগ'});
 const upload = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/;
 const hex = bytes => [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,6 +31,32 @@ export function validateTeacher(value, base) {
   if (typeof value.photo!=='string' || (value.photo && value.photo!==base.value.photo && !upload.test(value.photo))) throw new Error('invalid_document');
   return {baseline:base.hash,name:value.name.trim(),post:value.post.trim(),phone:value.phone,photo:value.photo};
 }
+// New teachers are independent of source baselines and explicitly versioned.
+export function validateNewTeacher(value) {
+  if (!value || value.type !== 'new-v1' || !Object.hasOwn(teacherDepartments, value.department)) throw new Error('invalid_document');
+  for (const field of ['name','post']) {
+    if (typeof value[field] !== 'string' || !value[field].trim() || value[field].length > 160 || /[\u0000-\u001f\u007f]/.test(value[field])) throw new Error('invalid_document');
+  }
+  if (typeof value.phone !== 'string' || (value.phone && !/^\+?[0-9]{5,16}$/.test(value.phone))) throw new Error('invalid_document');
+  if (typeof value.photo !== 'string' || (value.photo && !upload.test(value.photo))) throw new Error('invalid_document');
+  return {type:'new-v1', department:value.department, name:value.name.trim(), post:value.post.trim(), phone:value.phone, photo:value.photo};
+}
+export async function getNewTeacher(db,id) {
+  if (!isNewTeacherId(id)) throw new Error('invalid_document');
+  const row=await db.prepare('SELECT draft_json, revision, published_at FROM content_documents WHERE id = ? AND kind = ?').bind(teacherId(id),'teacher').first();
+  if (!row) return null;
+  return {id, value:validateNewTeacher(JSON.parse(row.draft_json)), revision:row.revision, publishedAt:row.published_at, isNew:true};
+}
+export async function listNewTeachers(db) {
+  const rows=(await db.prepare("SELECT id, draft_json FROM content_documents WHERE kind = 'teacher' AND id LIKE 'teacher/new-%' LIMIT 101").all()).results;
+  if (rows.length>100) throw new Error('teacher_unavailable');
+  return rows.map(row => {
+    const id=row.id.slice('teacher/'.length);
+    if (!isNewTeacherId(id)) throw new Error('teacher_unavailable');
+    const value=validateNewTeacher(JSON.parse(row.draft_json));
+    return {id, name:value.name, department:teacherDepartments[value.department], isNew:true};
+  });
+}
 export async function getTeacher(db,base) {
   const row=await db.prepare('SELECT draft_json, revision, published_at FROM content_documents WHERE id = ? AND kind = ?').bind(teacherId(base.id),'teacher').first();
   if (!row) return {id:base.id,value:{baseline:base.hash,...base.value},revision:null,publishedAt:null};
@@ -41,9 +70,9 @@ function render(value,id,type) {
 }
 export async function addTeachers(response,env,request) {
   const path=new URL(request.url).pathname;
-  if (!env.CONTENT_DB || request.method!=='GET' || !(path.startsWith('/teachers/') || path.startsWith('/departments/') || path.startsWith('/subjects/') || path.startsWith('/about/governance/')) || response.status!==200 || !(response.headers.get('content-type')||'').includes('text/html')) return response;
+  if (!env.CONTENT_DB || request.method!=='GET' || !(path === '/' || path === '/index.html' || path.startsWith('/academics/') || path.startsWith('/teachers/') || path.startsWith('/departments/') || path.startsWith('/subjects/') || path.startsWith('/about/governance/')) || response.status!==200 || !(response.headers.get('content-type')||'').includes('text/html')) return response;
   const html=await response.text();
-  if (!html.includes('<!-- teacher:')) return new Response(html,response);
+  if (!html.includes('<!-- teacher:') && !html.includes('<!-- new-teachers:') && !html.includes('data-teacher-count=')) return new Response(html,response);
   const headers=new Headers(response.headers); for (const name of ['ETag','Last-Modified','Content-Length','Content-Encoding','Content-Range']) headers.delete(name);
   headers.set('Cache-Control','no-store');
   try {
@@ -52,7 +81,14 @@ export async function addTeachers(response,env,request) {
     if (rows.length>100) throw new Error('teacher_unavailable');
     const bases=await teacherBaseline(env,request.url), byId=new Map(bases.map(base=>[teacherId(base.id),base]));
     let out=html, stale=false, changed=false;
+    const added = Object.fromEntries(Object.keys(teacherDepartments).map(id => [id, []]));
     for (const row of rows) {
+      const shortId=row.id.slice('teacher/'.length);
+      if (isNewTeacherId(shortId)) {
+        try {const value=validateNewTeacher(JSON.parse(row.published_json)); added[value.department].push({id:shortId,value});}
+        catch {stale=true;}
+        continue;
+      }
       const base=byId.get(row.id); if (!base) {stale=true;continue;}
       let value; try {value=validateTeacher(JSON.parse(row.published_json),base);} catch {stale=true;continue;}
       for (const type of ['card','summary']) {
@@ -65,6 +101,20 @@ export async function addTeachers(response,env,request) {
           changed=true; from=out.indexOf(start,from+replacement.length);
         }
       }
+    }
+    const counts=Object.fromEntries(Object.entries(added).map(([id,values])=>[id,values.length]));
+    const total=Object.values(counts).reduce((a,b)=>a+b,0);
+    if (total) {
+      if (out.includes('data-teacher-count=')) changed=true;
+      for (const [dept,values] of Object.entries(added)) {
+        for (const type of ['card','summary']) {
+          const marker=`<!-- new-teachers:${dept}:${type} -->`;
+          if (values.length && out.includes(marker)) {out=out.replaceAll(marker, values.map(x=>render(x.value,x.id,type)).join('')+marker); changed=true;}
+        }
+      }
+      const bn = n => String(n).replace(/[0-9]/g,c=>'০১২৩৪৫৬৭৮৯'[Number(c)]);
+      out=out.replace(/(<span data-teacher-count="(total|bangla|english|science|humanities|commerce)" data-base-count="(\d+)">)[^<]*(<\/span>)/g,
+        (whole,start,id,base,end)=>start+bn(Number(base)+(id==='total'?total:counts[id]))+end);
     }
     const status=stale ? 'কিছু সম্পাদিত শিক্ষক তথ্য দেখানো যাচ্ছে না; উৎসের পুরোনো তথ্য থাকতে পারে।' : changed ? 'শিক্ষক পরিচিতিতে সাইট টিমের পরিবর্তন দেখানো হচ্ছে; পরিষদের পুরোনো তালিকা আলাদা। কলেজে তথ্য যাচাই করুন।' : '';
     if (status) out=out.replace('<!-- teacher-editorial-status -->',`<p class="small muted" role="status">${status}</p>`);

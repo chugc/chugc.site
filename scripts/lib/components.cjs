@@ -58,7 +58,7 @@ function chapterCountNote() {
 
 /* ---------- department cards ---------- */
 function departmentCards() {
-  return `    <div class="dept-grid">
+  return `    <!-- teacher-editorial-status --><div class="dept-grid">
 ${deptOrder.map((d, i) => {
   const dept = data.teachers.departments.find((x) => x.id === d.id);
   const subs = data.subjects.subjects.filter((s) => s.group === d.group);
@@ -69,7 +69,7 @@ ${deptOrder.map((d, i) => {
           <span class="dept__count">${bn(subs.length)} বিষয় · ${bn(count)} তালিকা-এন্ট্রি</span>
         </div>
         <h3>${escape(d.nameBn)} বিভাগ</h3>
-        <p>${dept ? escape(dept.teachers.length + ' জন শিক্ষক') : ''} · বিষয়, অধ্যায় ও রুটিন দেখুন।</p>
+        <p>${dept ? teacherCount(dept.id, dept.teachers.length) + ' জন শিক্ষক' : ''} · বিষয়, অধ্যায় ও রুটিন দেখুন।</p>
         <div class="subj-chips">${subs.map((s) => `<span class="chip">${escape(s.nameBn)}</span>`).join('')}</div>
         <div class="card__foot"><span>বিভাগ দেখুন</span>${icon('arrow')}</div>
       </a>`;
@@ -109,6 +109,16 @@ const callout = (text, { tone = '', title = '', ic = 'info' } = {}) =>
 function domainStatus() {
   const status = data.domainStatus;
   return `<p class="small muted domain-status">${escape(status.reportSourceBn)}, ডোমেইনের স্ট্যাটাস “${escape(status.statusAsReported)}” এবং মেয়াদ ছিল ${escape(status.validTillDisplayed)} পর্যন্ত। দেখানো তথ্য অনুযায়ী ডোমেইনটি নিষ্ক্রিয় এবং মেয়াদ শেষ। অবস্থা পরিবর্তিত হতে পারে। <a href="/domain-renewal/">নবায়নের দাবি ও বিস্তারিত</a>।</p>`;
+}
+
+// Stable hooks for adding published Night teachers without replacing static sources.
+function teacherCount(id, n) {
+  if (!/^(?:total|bangla|english|science|humanities|commerce)$/.test(id) || !Number.isInteger(n) || n < 0) throw new Error('Invalid teacher count');
+  return `<span data-teacher-count="${id}" data-base-count="${n}">${bn(n)}</span>`;
+}
+function newTeacherSlot(id, type) {
+  if (!/^(?:bangla|english|science|humanities|commerce)$/.test(id) || !/^(?:card|summary)$/.test(type)) throw new Error('Invalid teacher slot');
+  return `<!-- new-teachers:${id}:${type} -->`;
 }
 
 /* ---------- teacher card ---------- */
@@ -193,5 +203,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, domainStatus, teacherCard, teacherSummary, classRoutineTable, routineCell, examTable, examCard, studentCommunity, subjectClassUrl, C,
+  quickFacts, callout, domainStatus, teacherCard, teacherSummary, teacherCount, newTeacherSlot, classRoutineTable, routineCell, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };
