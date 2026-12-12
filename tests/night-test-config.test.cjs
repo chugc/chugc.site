@@ -1,0 +1,23 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+function config(file) { return JSON.parse(fs.readFileSync(path.join(__dirname,'..',file),'utf8').replace(/^\s*\/\/.*$/gm,'')); }
+test('test Worker is separate from production but intentionally uses the owner-approved empty D1', () => {
+  const prod=config('wrangler.jsonc'), test=config('wrangler.test.jsonc');
+  assert.notEqual(test.name,prod.name);
+  assert.equal(test.name,'chugc-night-test');
+  assert.equal(test.main,prod.main);
+  assert.equal(test.workers_dev,true);
+  assert.equal(test.routes,undefined);
+  assert.equal(test.route,undefined);
+  assert.deepEqual(test.assets,prod.assets);
+  assert.equal(test.d1_databases.length,1);
+  assert.equal(test.d1_databases[0].binding,'CONTENT_DB');
+  assert.equal(test.d1_databases[0].database_id,prod.d1_databases[0].database_id);
+  assert.equal(test.d1_databases[0].migrations_dir,'worker/migrations');
+  assert.deepEqual(test.vars,{NIGHT_EXPERIMENTAL:'enabled', NIGHT_PASSWORD_SETUP:'enabled', GITHUB_IMAGE_OWNER:'chugc', GITHUB_IMAGE_REPO:'chugc.site', GITHUB_IMAGE_BRANCH:'arena/3faa7a72-chugc-site'});
+  assert.equal(prod.vars?.NIGHT_EXPERIMENTAL,undefined);
+  assert.equal(prod.vars?.NIGHT_PASSWORD_SETUP,undefined);
+});

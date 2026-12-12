@@ -1,0 +1,34 @@
+{
+  // Isolated test Worker only. It deliberately uses the SAME D1 database as
+  // production: test writes are real and must be cleaned up deliberately.
+  // Never deploy this configuration as the production Worker "main".
+  "name": "chugc-night-test",
+  "compatibility_date": "2026-11-25",
+  "main": "./worker/index.mjs",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*", "!/assets/*", "!/sw.js", "!/manifest.webmanifest"]
+  },
+  "d1_databases": [
+    {
+      "binding": "CONTENT_DB",
+      "database_name": "chugc-site",
+      "database_id": "47f99ae1-0b2c-4894-b3ac-1cb8f4e4ce17",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  // Editor still requires ADMIN_PASSWORD_HASH secret and applied D1 migrations.
+  // Never put passwords, GitHub keys, or tokens in this configuration.
+  "vars": {
+    "NIGHT_EXPERIMENTAL": "enabled",
+    "NIGHT_PASSWORD_SETUP": "enabled",
+    // Test uploads must stay on this session's branch, never main.
+    "GITHUB_IMAGE_OWNER": "chugc",
+    "GITHUB_IMAGE_REPO": "chugc.site",
+    "GITHUB_IMAGE_BRANCH": "arena/3faa7a72-chugc-site"
+  }
+}

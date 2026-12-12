@@ -20,7 +20,11 @@ function changes(result) { return result && result.meta && result.meta.changes |
 
 export async function createDraft(db, id, kind, value, now = new Date().toISOString()) {
   const json = validate(id, kind, value);
-  const result = await db.prepare('INSERT INTO content_documents (id, kind, draft_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING').bind(id, kind, json, now).run();
+  // Bound published teacher rendering and backups even when admins create records concurrently.
+  const sql = kind === 'teacher'
+    ? "INSERT INTO content_documents (id, kind, draft_json, updated_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM content_documents WHERE kind = 'teacher') < 100 ON CONFLICT(id) DO NOTHING"
+    : 'INSERT INTO content_documents (id, kind, draft_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING';
+  const result = await db.prepare(sql).bind(id, kind, json, now).run();
   if (changes(result) !== 1) throw new Error('conflict');
   return {id, revision: 0};
 }

@@ -1,7 +1,11 @@
-import {login, logout, authenticated, sameOrigin} from './admin-auth.mjs';
+import {login, logout, authenticated, sameOrigin, loginConfiguration} from './admin-auth.mjs';
 import {createDraft, saveDraft, publish, unpublish} from './content-store.mjs';
-import {uploadImage} from './github-images.mjs';
+import {uploadImage, checkImageConnection} from './github-images.mjs';
 import {exportNoticeBackup, restoreNoticeBackup} from './notice-backup.mjs';
+import {editorialLink} from './editorial-links.mjs';
+import {ROUTINE_ID, routineBaseline, currentRoutine, validateRoutine} from './routine-editor.mjs';
+import {staticNoticeId, noticeBaseline, getStaticNotice, validateStaticNotice} from './static-notices.mjs';
+import {teacherId, teacherBaseline, getTeacher, validateTeacher, validateNewTeacher, getNewTeacher, listNewTeachers, isNewTeacherId} from './static-teachers.mjs';
 const noStore = {'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff', 'X-Robots-Tag':'noindex, nofollow'};
 const json = (status, body, extra = {}) => Response.json(body, {status, headers:{...noStore, ...extra}});
 async function readBytes(request, max) {
@@ -20,30 +24,124 @@ function notice(input) {
   const {title, body, image} = input;
   if (typeof title !== 'string' || !title.trim() || title.length > 160 || typeof body !== 'string' || !body.trim() || body.length > 4000) throw new Error('invalid_document');
   if (image !== undefined && (typeof image !== 'string' || image.length > 500 || (image && !/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/.test(image)))) throw new Error('invalid_document');
-  return {title: title.trim(), body: body.trim(), image: image || ''};
+  const link = editorialLink(input.link);
+  if (link === null) throw new Error('invalid_document');
+  return {title: title.trim(), body: body.trim(), image: image || '', link};
 }
-const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Night</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/night.css"><script src="/assets/js/night.js" defer></script></head><body><main class="night"><h1>Night</h1><p>সাইটের নতুন আপডেট পরিচালনা করুন। এই সংস্করণে বিদ্যমান শিক্ষক বা রুটিন সম্পাদনা করা যায় না।</p><p id="status" role="status" aria-live="polite"></p><section id="login"><h2>লগইন</h2><form id="login-form"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">প্রবেশ করুন</button></form></section><section id="editor" hidden><div class="row"><h2>সাইটের নতুন আপডেট</h2><button id="logout" type="button">লগ আউট</button></div><label for="documents">সংরক্ষিত আপডেট</label><select id="documents"><option value="">নতুন আপডেট</option></select><form id="document-form"><label for="title">শিরোনাম</label><input id="title" maxlength="160" required><label for="body">বিস্তারিত</label><textarea id="body" rows="7" maxlength="4000" required></textarea><label for="image">ছবির লিংক (ঐচ্ছিক)</label><input id="image" type="url" readonly><label for="upload">GitHub-এ ছবি আপলোড (ছবি প্রস্তুত হলে সর্বোচ্চ ৫১২ KB)</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="upload-button" type="button">ছবি আপলোড</button><div class="row"><button type="submit">খসড়া সংরক্ষণ</button><button id="publish" type="button" disabled>প্রকাশ</button><button id="unpublish" type="button" disabled>প্রকাশ বন্ধ</button></div></form><label for="history">আগের প্রকাশিত সংস্করণ</label><select id="history"><option value="">সংস্করণ বাছুন</option></select><button id="restore" type="button" disabled>খসড়ায় ফিরিয়ে আনুন</button><hr><h2>আপডেটের ব্যাকআপ</h2><p>এতে শুধু Night-এর আপডেট ও তাদের ইতিহাস থাকবে; ছবি ও অন্য সাইটের তথ্য থাকবে না। শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে এটি ফিরিয়ে আনা যায়।</p><button id="export-backup" type="button">ব্যাকআপ ডাউনলোড</button><label for="backup-file">ব্যাকআপ ফাইল</label><input id="backup-file" type="file" accept="application/json,.json"><button id="import-backup" type="button">খালি ডেটাবেসে ফিরিয়ে আনুন</button></section><p><a href="/">সাইটে ফিরে যান</a></p></main></body></html>`;
+const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Night</title><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/night.css"><script src="/assets/js/night-kdf-v1.js" defer></script><script src="/assets/js/night-login-v7.js" defer></script></head><body><main class="night"><h1>Night</h1><p>সাইটের নতুন আপডেট পরিচালনা করুন। শিক্ষক পরিচিতি সম্পাদনা ও যোগ করা যায়; পরিষদের আর্কাইভ আলাদা। রুটিনের বিষয় ও পিরিয়ডের সময় বদলানো যায়।</p><p id="status" role="status" aria-live="polite"></p><section id="login"><h2>লগইন</h2><form id="login-form"><label for="username">ইউজারনেম (সেট করা থাকলে)</label><input id="username" type="text" maxlength="64" autocomplete="username"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" required autocomplete="current-password"><button type="submit">প্রবেশ করুন</button></form></section><section id="editor" hidden><div class="row"><h2>সাইটের নতুন আপডেট</h2><button id="logout" type="button">লগ আউট</button></div><label for="documents">সংরক্ষিত আপডেট</label><select id="documents"><option value="">নতুন আপডেট</option></select><form id="document-form"><label for="title">শিরোনাম</label><input id="title" maxlength="160" required><label for="body">বিস্তারিত</label><textarea id="body" rows="7" maxlength="4000" required></textarea><label for="link">তথ্যের লিংক (ঐচ্ছিক; https:// অথবা / দিয়ে শুরু)</label><input id="link" type="text" maxlength="1000" placeholder="https://example.com/ অথবা /routine/"><label for="image">ছবির লিংক (ঐচ্ছিক)</label><input id="image" type="url" readonly><label for="upload">GitHub-এ ছবি আপলোড (ছবি প্রস্তুত হলে সর্বোচ্চ ৫১২ KB)</label><input id="upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="upload-button" type="button">ছবি আপলোড</button><p id="upload-status" role="status" aria-live="polite"></p><!-- image-connection-check --><div class="row"><button type="submit">খসড়া সংরক্ষণ</button><button id="publish" type="button" disabled>প্রকাশ</button><button id="unpublish" type="button" disabled>প্রকাশ বন্ধ</button></div></form><label for="history">আগের প্রকাশিত সংস্করণ</label><select id="history"><option value="">সংস্করণ বাছুন</option></select><button id="restore" type="button" disabled>খসড়ায় ফিরিয়ে আনুন</button><hr><h2>বিদ্যমান সাইট নোটিশ</h2><p>এখানে তালিকাভুক্ত চারটি সাইট নোটিশ সম্পাদনা বা লুকানো যায়। আলাদা কলেজ বিজ্ঞপ্তি ও আর্কাইভ এখানে সম্পাদনাযোগ্য নয়।</p><button id="existing-load" type="button">বিদ্যমান নোটিশ খুলুন</button><div id="existing-editor" hidden><label for="existing-list">নোটিশ বাছুন</label><select id="existing-list"></select><label for="existing-title">শিরোনাম</label><input id="existing-title" maxlength="160"><label for="existing-body">বিস্তারিত</label><textarea id="existing-body" rows="5" maxlength="4000"></textarea><label for="existing-date">তারিখ</label><input id="existing-date" maxlength="80"><label for="existing-tag">ধরন</label><input id="existing-tag" maxlength="80"><label for="existing-link">লিংক</label><input id="existing-link" maxlength="1000"><label><input type="checkbox" id="existing-hidden"> প্রকাশের পর নোটিশ লুকিয়ে রাখুন</label><div class="row"><button id="existing-save" type="button">খসড়া সংরক্ষণ</button><button id="existing-publish" type="button">সংরক্ষিত খসড়া প্রকাশ</button><button id="existing-unpublish" type="button">পরিবর্তন বন্ধ করুন</button></div></div><hr><h2>শিক্ষক পরিচিতি</h2><p>বিদ্যমান শিক্ষক তালিকা, বিভাগ ও বিষয় পৃষ্ঠার পরিচিতি বদলান। পুরোনো শিক্ষক পরিষদের তালিকা এবং আর্কাইভ এখানে বদলায় না। নতুন শিক্ষকও যোগ করা যায়। কেবল প্রকাশের সম্মতি থাকা ছবি ও যোগাযোগ দিন। সাইটের সার্চ ও অফলাইন কপিতে নতুন শিক্ষক এখনো যোগ হয় না।</p><button id="teacher-load" type="button">শিক্ষক তালিকা খুলুন</button><button id="teacher-new" type="button">নতুন শিক্ষক যোগ করুন</button><div id="teacher-editor" hidden><label for="teacher-list">শিক্ষক বাছুন</label><select id="teacher-list"></select><div id="teacher-department-row" hidden><label for="teacher-department">বিভাগ</label><select id="teacher-department"><option value="bangla">বাংলা বিভাগ</option><option value="english">ইংরেজি বিভাগ</option><option value="science">বিজ্ঞান বিভাগ</option><option value="humanities">মানবিক বিভাগ</option><option value="commerce">ব্যবসায় শিক্ষা বিভাগ</option></select></div><label for="teacher-name">নাম</label><input id="teacher-name" maxlength="160"><label for="teacher-post">পদবি</label><input id="teacher-post" maxlength="160"><label for="teacher-phone">ফোন নম্বর (শুধু সংখ্যা বা +)</label><input id="teacher-phone" type="tel" maxlength="17"><label for="teacher-photo">ছবির লিংক</label><input id="teacher-photo" type="text" readonly><button id="teacher-clear-photo" type="button">ছবি সরান</button><label for="teacher-upload">নতুন ছবি</label><input id="teacher-upload" type="file" accept="image/png,image/jpeg,image/webp"><button id="teacher-upload-button" type="button">ছবি আপলোড</button><p id="teacher-upload-status" role="status" aria-live="polite"></p><div class="row"><button id="teacher-save" type="button">খসড়া সংরক্ষণ</button><button id="teacher-publish" type="button">খসড়া প্রকাশ</button><button id="teacher-unpublish" type="button">পরিবর্তন বন্ধ করুন</button></div></div><hr><h2>ক্লাস রুটিনের বিষয়</h2><p>দিন, শ্রেণি ও বিভাগ বেছে বিষয় বদলান; পিরিয়ডের সময় সব বিভাগের জন্য একসঙ্গে বদলায়। দিন, পিরিয়ডের সংখ্যা ও বিরতির কাঠামো বদলানো যায় না। কলেজে তথ্য যাচাই করুন।</p><button id="routine-load" type="button">রুটিন খুলুন</button><div id="routine-editor" hidden><label for="routine-group">দিন, শ্রেণি ও বিভাগ</label><select id="routine-group"></select><div id="routine-fields"></div><h3>পিরিয়ডের সময় (সব বিভাগের জন্য)</h3><div id="routine-times"></div><div class="row"><button id="routine-save" type="button">রুটিনের খসড়া সংরক্ষণ</button><button id="routine-publish" type="button">সংরক্ষিত রুটিন প্রকাশ</button><button id="routine-unpublish" type="button">রুটিনের প্রকাশ বন্ধ</button></div></div><hr><h2>Night ব্যাকআপ</h2><p>এতে Night-এর আপডেট, সম্পাদিত নোটিশ, শিক্ষক ও রুটিন এবং তাদের ইতিহাস থাকবে। ছবি ও অন্য সাইটের তথ্য থাকবে না। শুধু সম্পূর্ণ খালি সম্পাদক ডেটাবেসে এবং একই মূল তথ্য থাকলে এটি ফিরিয়ে আনা যায়।</p><button id="export-backup" type="button">ব্যাকআপ ডাউনলোড</button><label for="backup-file">ব্যাকআপ ফাইল</label><input id="backup-file" type="file" accept="application/json,.json"><button id="import-backup" type="button">খালি ডেটাবেসে ফিরিয়ে আনুন</button></section><p><a href="/">সাইটে ফিরে যান</a></p></main></body></html>`;
 
 export async function handleAdmin(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (url.protocol !== 'https:' && url.hostname !== 'localhost') return json(403, {error:'https_required'});
-  if (path === '/night/' && request.method === 'GET') return new Response(ADMIN_HTML, {headers:{...noStore, 'Content-Type':'text/html; charset=utf-8', 'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer'}});
+  if (path === '/night/' && request.method === 'GET') return new Response(env.NIGHT_PASSWORD_SETUP === 'enabled' ? ADMIN_HTML.replace('<!-- image-connection-check -->', '<button id="image-check" type="button">GitHub সংযোগ পরীক্ষা</button><p id="image-check-status" role="status" aria-live="polite"></p>') : ADMIN_HTML, {headers:{...noStore, 'Content-Type':'text/html; charset=utf-8', 'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer'}});
   if (!path.startsWith('/api/night/')) return json(404, {error:'not_found'});
   if (!env.CONTENT_DB || !/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || '')) return json(503, {error:'not_configured'});
   if (!['GET','POST'].includes(request.method)) return json(405, {error:'method'});
   if (request.method === 'POST' && !sameOrigin(request)) return json(403, {error:'origin'});
   try {
+    if (path === '/api/night/login-config' && request.method === 'GET') return json(200, loginConfiguration(env));
     if (path === '/api/night/login' && request.method === 'POST') {
       const input = await bodyJson(request);
-      const cookie = await login(env, input.password, request.headers.get('CF-Connecting-IP'));
+      const cookie = await login(env, input.password, request.headers.get('CF-Connecting-IP'), undefined, input.username ?? '');
       return json(200, {ok:true}, {'Set-Cookie':cookie});
     }
     if (!await authenticated(env, request)) return json(401, {error:'unauthorized'});
     if (path === '/api/night/session' && request.method === 'GET') return json(200, {ok:true});
+    if (path === '/api/night/image-check' && request.method === 'POST' && env.NIGHT_PASSWORD_SETUP === 'enabled') return json(200, await checkImageConnection(env));
+    if (path === '/api/night/teachers' && request.method === 'GET') {
+      const bases=await teacherBaseline(env,request.url), id=url.searchParams.get('id');
+      if (!id) return json(200,{teachers:[...bases.map(base=>({id:base.id,name:base.value.name,department:base.department})), ...await listNewTeachers(env.CONTENT_DB)]});
+      if (isNewTeacherId(id)) {const item=await getNewTeacher(env.CONTENT_DB,id); return item ? json(200,item) : json(404,{error:'not_found'});}
+      const base=bases.find(item=>item.id===id); if (!base) return json(404,{error:'not_found'});
+      return json(200,await getTeacher(env.CONTENT_DB,base));
+    }
+    if (['/api/night/teacher-save','/api/night/teacher-publish','/api/night/teacher-unpublish'].includes(path) && request.method === 'POST') {
+      const input=await bodyJson(request);
+      if (path.endsWith('/teacher-save') && input.id === null && input.revision === null) {
+        const value=validateNewTeacher(input.value), id='new-'+crypto.randomUUID();
+        return json(200,{...(await createDraft(env.CONTENT_DB,teacherId(id),'teacher',value)), teacherId:id});
+      }
+      if (isNewTeacherId(input.id)) {
+        const id=teacherId(input.id);
+        if (path.endsWith('/teacher-unpublish')) return json(200,await unpublish(env.CONTENT_DB,id,'teacher',input.revision));
+        const item=await getNewTeacher(env.CONTENT_DB,input.id);
+        if (!item) return json(404,{error:'not_found'});
+        if (path.endsWith('/teacher-publish')) return json(200,await publish(env.CONTENT_DB,id,'teacher',input.revision));
+        return json(200,await saveDraft(env.CONTENT_DB,id,'teacher',validateNewTeacher(input.value),input.revision));
+      }
+      const base=(await teacherBaseline(env,request.url)).find(item=>item.id===input.id);
+      if (!base) throw new Error('invalid_document');
+      const id=teacherId(base.id);
+      if (path.endsWith('/teacher-unpublish')) return json(200,await unpublish(env.CONTENT_DB,id,'teacher',input.revision));
+      if ((await getTeacher(env.CONTENT_DB,base)).needsMigration) throw new Error('routine_source_changed');
+      if (path.endsWith('/teacher-publish')) return json(200,await publish(env.CONTENT_DB,id,'teacher',input.revision));
+      const value=validateTeacher(input.value,base);
+      return json(200,input.revision===null ? await createDraft(env.CONTENT_DB,id,'teacher',value) : await saveDraft(env.CONTENT_DB,id,'teacher',value,input.revision));
+    }
+    if (path === '/api/night/existing-notices' && request.method === 'GET') {
+      const bases = await noticeBaseline(env, request.url);
+      const id = url.searchParams.get('id');
+      if (!id) return json(200, {notices:bases.map(base => ({id:base.id,title:base.value.title}))});
+      const base = bases.find(item => item.id === id);
+      if (!base) return json(404, {error:'not_found'});
+      return json(200, await getStaticNotice(env.CONTENT_DB,base));
+    }
+    if (['/api/night/existing-save','/api/night/existing-publish','/api/night/existing-unpublish'].includes(path) && request.method === 'POST') {
+      const input = await bodyJson(request);
+      const base = (await noticeBaseline(env,request.url)).find(item => item.id === input.id);
+      if (!base) throw new Error('invalid_document');
+      const id = staticNoticeId(base.id);
+      if (path.endsWith('/existing-unpublish')) return json(200,await unpublish(env.CONTENT_DB,id,'site',input.revision));
+      if ((await getStaticNotice(env.CONTENT_DB,base)).needsMigration) throw new Error('routine_source_changed');
+      if (path.endsWith('/existing-publish')) return json(200,await publish(env.CONTENT_DB,id,'site',input.revision));
+      const value=validateStaticNotice(input.value,base);
+      return json(200,input.revision === null ? await createDraft(env.CONTENT_DB,id,'site',value) : await saveDraft(env.CONTENT_DB,id,'site',value,input.revision));
+    }
+    if (path === '/api/night/routine' && request.method === 'GET') {
+      const baseline = await routineBaseline(env, request.url);
+      return json(200, await currentRoutine(env.CONTENT_DB, baseline));
+    }
+    if (path === '/api/night/routine-save' && request.method === 'POST') {
+      const input = await bodyJson(request, 100000);
+      const baseline = await routineBaseline(env, request.url);
+      const current = await currentRoutine(env.CONTENT_DB, baseline);
+      if (current.needsMigration) throw new Error('routine_source_changed');
+      // Old clients do not send times. Preserve the current draft rather than
+      // silently reverting an administrator's edits after a deployment.
+      const value = validateRoutine({...input.value, times:input.value?.times === undefined ? current.times : input.value.times}, baseline);
+      if (input.revision === null) return json(200, await createDraft(env.CONTENT_DB, ROUTINE_ID, 'routine', value));
+      return json(200, await saveDraft(env.CONTENT_DB, ROUTINE_ID, 'routine', value, input.revision));
+    }
+    if (path === '/api/night/routine-publish' && request.method === 'POST') {
+      const input = await bodyJson(request);
+      // A stale baseline must never be published after the source changes.
+      if ((await currentRoutine(env.CONTENT_DB, await routineBaseline(env, request.url))).needsMigration) throw new Error('routine_source_changed');
+      return json(200, await publish(env.CONTENT_DB, ROUTINE_ID, 'routine', input.revision));
+    }
+    if (path === '/api/night/routine-unpublish' && request.method === 'POST') {
+      const input = await bodyJson(request);
+      return json(200, await unpublish(env.CONTENT_DB, ROUTINE_ID, 'routine', input.revision));
+    }
     if (path === '/api/night/logout' && request.method === 'POST') return json(200, {ok:true}, {'Set-Cookie':await logout(env, request)});
     if (path === '/api/night/backup' && request.method === 'GET') return json(200, await exportNoticeBackup(env.CONTENT_DB));
     if (path === '/api/night/restore-backup' && request.method === 'POST') {
-      return json(200, await restoreNoticeBackup(env.CONTENT_DB, await bodyJson(request, 1024 * 1024), notice));
+      const backup = await bodyJson(request, 1024 * 1024);
+      const hasRoutine = Array.isArray(backup?.documents) && backup.documents.some(d => d?.id === ROUTINE_ID);
+      const baseline = hasRoutine ? await routineBaseline(env, request.url) : null;
+      const hasExisting = Array.isArray(backup?.documents) && backup.documents.some(d => typeof d?.id === 'string' && d.id.startsWith('site/notice/'));
+      const bases = hasExisting ? await noticeBaseline(env,request.url) : [];
+      const hasTeachers = Array.isArray(backup?.documents) && backup.documents.some(d => typeof d?.id === 'string' && d.id.startsWith('teacher/'));
+      const teachers = hasTeachers ? await teacherBaseline(env,request.url) : [];
+      return json(200, await restoreNoticeBackup(env.CONTENT_DB, backup, notice, value => validateRoutine(value, baseline), (value,id) => {
+        const base = bases.find(item => staticNoticeId(item.id) === id);
+        if (!base) throw new Error('invalid_backup');
+        return validateStaticNotice(value,base);
+      }, (value,id) => {
+        if (isNewTeacherId(id.slice('teacher/'.length))) return validateNewTeacher(value);
+        const base=teachers.find(item=>teacherId(item.id)===id);
+        if (!base) throw new Error('invalid_backup');
+        return validateTeacher(value,base);
+      }));
     }
     if (path === '/api/night/documents' && request.method === 'GET') {
       const rows = await env.CONTENT_DB.prepare("SELECT id, draft_json, revision, published_at FROM content_documents WHERE kind = 'notice' ORDER BY updated_at DESC LIMIT 100").all();
@@ -84,9 +182,11 @@ export async function handleAdmin(request, env) {
   } catch (error) {
     const code = error && error.message;
     if (code === 'rate_limited') return json(429, {error:code});
+    if (code === 'admin_not_configured') return json(503, {error:'not_configured'});
     if (code === 'invalid_credentials') return json(401, {error:code});
-    if (code === 'conflict') return json(409, {error:code});
+    if (code === 'conflict' || code === 'routine_source_changed') return json(409, {error:code});
     if (['invalid_request','invalid_document','invalid_revision','invalid_image','invalid_backup','backup_too_large'].includes(code)) return json(400, {error:code});
+    if (code === 'github_request_failed') return json(502, {error:'github_upload_failed'});
     if (['image_storage_not_configured','invalid_app_key'].includes(code)) return json(503, {error:'image_storage_not_configured'});
     return json(502, {error:'operation_failed'});
   }

@@ -2,6 +2,11 @@ import {handle as feedback} from './feedback.mjs';
 import {serveSite} from './site.mjs';
 import {handleAdmin} from './admin.mjs';
 import {addEditorial} from './editorial.mjs';
+import {addRoutine} from './routine-editor.mjs';
+import {addStaticNotices} from './static-notices.mjs';
+import {addTeachers} from './static-teachers.mjs';
+import {passwordSetup} from './night-password-setup.mjs';
+import {customPasswordSetup} from './night-custom-setup.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -23,11 +28,29 @@ export default {
     // The editor is incomplete. Production stays disabled unless explicitly
     // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/api/night/test-health') {
+      if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store'}});
+      if (request.method !== 'GET') return new Response(null, {status:405, headers:{'Cache-Control':'no-store'}});
+      return (async () => {
+        let schemaReady = false;
+        if (env.CONTENT_DB) {
+          try {
+            const row = await env.CONTENT_DB.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('content_documents','content_revisions','admin_sessions','admin_login_limits')").first();
+            schemaReady = row?.n === 4;
+          } catch (_) { /* Report only a boolean, never DB errors or data. */ }
+        }
+        return Response.json({databaseBound:!!env.CONTENT_DB, passwordConfigured:/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || ''), schemaReady}, {headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
+      })();
+    }
+    if (path === '/night/setup/' || path === '/night/setup-custom/') {
+      if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
+      return path === '/night/setup/' ? passwordSetup(request) : customPasswordSetup(request);
+    }
     if (path === '/night/' || path.startsWith('/api/night/')) {
       if (!nightEnabled) return new Response('Not found', {status: 404, headers: {'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow'}});
       return handleAdmin(request, env);
     }
     const response = serveSite(request, env);
-    return nightEnabled ? response.then(result => addEditorial(result, env, request)) : response;
+    return nightEnabled ? response.then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)) : response;
   },
 };

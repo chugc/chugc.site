@@ -14,18 +14,19 @@ function page() {
   const body = T.departments.map((d) => `      <section style="margin-bottom:38px">
         <div class="section-head section-head--row" style="margin-bottom:16px">
           <div><p class="kicker">${escape(d.name)}</p><h2>${escape(d.name)}</h2></div>
-          <span class="dept__count">${bn(d.teachers.length)} জন শিক্ষক</span>
+          <span class="dept__count">${K.teacherCount(d.id, d.teachers.length)} জন শিক্ষক</span>
         </div>
         <div class="teacher-grid">
 ${d.teachers.map((t) => K.teacherCard(t)).join('\n')}
+${K.newTeacherSlot(d.id, 'card')}
         </div>
       </section>`).join('\n');
 
   const main = `${L.pageHero({
     page: p,
     title: 'শিক্ষক <span style="color:var(--emerald)">পরিচিতি</span>',
-    lede: `${bn(totalTeachers)} জন বিভাগীয় শিক্ষক ও অধ্যক্ষের নাম, পদবি ও যোগাযোগের তথ্য।`,
-    aside: `<div class="factrow"><span>শিক্ষক</span><b>${bn(totalTeachers)}</b></div><div class="factrow"><span>বিভাগ</span><b>${bn(T.departments.length)}</b></div><div class="factrow"><span>পরিষদ</span><b>${bn(T.council.length)}</b></div>`,
+    lede: `${K.teacherCount('total', totalTeachers)} জন বিভাগীয় শিক্ষক ও অধ্যক্ষের নাম, পদবি ও যোগাযোগের তথ্য।`,
+    aside: `<div class="factrow"><span>শিক্ষক</span><b>${K.teacherCount('total', totalTeachers)}</b></div><div class="factrow"><span>বিভাগ</span><b>${bn(T.departments.length)}</b></div><div class="factrow"><span>পরিষদ</span><b>${bn(T.council.length)}</b></div>`,
   })}
   <section class="section">
     <div class="wrap">

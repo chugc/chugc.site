@@ -207,7 +207,7 @@ ${council.map((m) => `          <div class="card"><div class="card__head"><span 
       </div>
       <aside class="stack" style="--stack-gap:14px">
         <div class="card"><h3 style="font-size:1rem">বিভাগসমূহ</h3><div class="pill-row" style="margin-top:10px">${[['science', 'বিজ্ঞান'], ['humanities', 'মানবিক'], ['commerce', 'ব্যবসায় শিক্ষা']].map(([id, name]) => `<a class="chip" href="/departments/${id}/">${name}</a>`).join('')}</div></div>
-        <div class="card"><h3 style="font-size:1rem">শিক্ষক তালিকা</h3><p class="small muted" style="margin-top:6px">${bn(data.teachers.departments.reduce((n, d) => n + d.teachers.length, 0))} জন শিক্ষক ও অধ্যক্ষের পূর্ণ পরিচিতি।</p><a class="btn btn--ghost btn--block" style="margin-top:12px" href="/teachers/">দেখুন ${icon('arrow')}</a></div>
+        <div class="card"><h3 style="font-size:1rem">শিক্ষক তালিকা</h3><p class="small muted" style="margin-top:6px">${K.teacherCount('total', data.teachers.departments.reduce((n, d) => n + d.teachers.length, 0))} জন শিক্ষক ও অধ্যক্ষের পূর্ণ পরিচিতি।</p><a class="btn btn--ghost btn--block" style="margin-top:12px" href="/teachers/">দেখুন ${icon('arrow')}</a></div>
       </aside>
     </div>
   </section>`;

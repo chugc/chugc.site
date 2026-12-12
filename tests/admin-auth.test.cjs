@@ -45,3 +45,34 @@ test('same-origin check and missing configuration fail closed', async () => {
   assert.equal(a.sameOrigin(new Request('https://example.test/api/night/')), false);
   await assert.rejects(a.login({}, 'x', '192.0.2.1'), /admin_not_configured/);
 });
+test('configured username is required and rotation invalidates sessions', {skip: !DatabaseSync}, async () => {
+  const a = await auth, db = setup();
+  const password = 'high-entropy-test-password-only';
+  const env = {CONTENT_DB:db, ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'), ADMIN_USERNAME:'night-admin'};
+  try {
+    await assert.rejects(a.login(env,password,'192.0.2.4',1000), /invalid_credentials/);
+    await assert.rejects(a.login(env,password,'192.0.2.4',1000,'wrong-name'), /invalid_credentials/);
+    await assert.rejects(a.login(env,'wrong','192.0.2.4',1000,'night-admin'), /invalid_credentials/);
+    const cookie=await a.login(env,password,'192.0.2.4',1000,'night-admin');
+    const req=new Request('https://example.test/night/', {headers:{Cookie:cookie.split(';')[0]}});
+    assert.equal(await a.authenticated(env,req,1001),true);
+    assert.equal(await a.authenticated({...env, ADMIN_USERNAME:'new-name'},req,1001),false);
+    assert.equal(await a.authenticated({...env, ADMIN_USERNAME:undefined},req,1001),false);
+    await assert.rejects(a.login({...env,ADMIN_USERNAME:''},password,'192.0.2.4'),/admin_not_configured/);
+  } finally { db.db.close(); }
+});
+test('chosen password mode requires derived input and validates salt configuration', {skip: !DatabaseSync}, async () => {
+  const {pbkdf2Sync} = require('node:crypto');
+  const a=await auth, db=setup(), password='correct only for a test phrase', salt='1234567890abcdef1234567890abcdef';
+  const derived=pbkdf2Sync(password,Buffer.from(salt,'hex'),600000,32,'sha256').toString('hex');
+  const env={CONTENT_DB:db,ADMIN_USERNAME:'owner',ADMIN_PASSWORD_SALT:salt,ADMIN_PASSWORD_HASH:createHash('sha256').update(derived).digest('hex')};
+  try {
+    assert.deepEqual(a.loginConfiguration(env),{scheme:'pbkdf2-sha256-v1',salt});
+    await assert.rejects(a.login(env,password,'192.0.2.9',1000,'owner'),/invalid_credentials/);
+    const cookie=await a.login(env,derived,'192.0.2.9',1000,'owner');
+    const req=new Request('https://example.test/',{headers:{Cookie:cookie.split(';')[0]}});
+    assert.equal(await a.authenticated(env,req,1001),true);
+    assert.equal(await a.authenticated({...env,ADMIN_PASSWORD_SALT:'a'.repeat(32)},req,1001),false);
+    assert.throws(()=>a.loginConfiguration({...env,ADMIN_PASSWORD_SALT:''}),/admin_not_configured/);
+  } finally {db.db.close();}
+});

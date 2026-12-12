@@ -7,7 +7,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { ROOT, PUBLIC } = require('./lib/core.cjs');
+const { ROOT, PUBLIC, data } = require('./lib/core.cjs');
 const S = require('./lib/structure.cjs');
 const { buildSearchIndex } = require('./lib/search.cjs');
 
@@ -97,6 +97,35 @@ function main() {
       fs.writeFileSync(file, html);
       written.push(path.relative(ROOT, file));
     }
+  }
+
+  // Static source used by the experimental editor; never contains private data.
+  const routineFile = path.join(PUBLIC, 'assets/data/class-routine.json');
+  const routineContent = JSON.stringify(data.classRoutine) + '\n';
+  if (check) {
+    if (!fs.existsSync(routineFile) || fs.readFileSync(routineFile, 'utf8') !== routineContent) { console.error('STALE public/assets/data/class-routine.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(routineFile), {recursive: true});
+    fs.writeFileSync(routineFile, routineContent);
+  }
+
+  const noticeFile = path.join(PUBLIC, 'assets/data/site-notices.json');
+  const noticeContent = JSON.stringify(data.notices.notices) + '\n';
+  if (check) {
+    if (!fs.existsSync(noticeFile) || fs.readFileSync(noticeFile, 'utf8') !== noticeContent) { console.error('STALE public/assets/data/site-notices.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(noticeFile), {recursive: true});
+    fs.writeFileSync(noticeFile, noticeContent);
+  }
+
+  const teacherFile = path.join(PUBLIC, 'assets/data/site-teachers.json');
+  const teacherData = [{id:'principal', teacher:data.teachers.principal}, ...data.teachers.departments.flatMap(d => d.teachers.map((teacher,i) => ({id:d.id + '-' + i, department:d.name, teacher})))];
+  const teacherContent = JSON.stringify(teacherData) + '\n';
+  if (check) {
+    if (!fs.existsSync(teacherFile) || fs.readFileSync(teacherFile, 'utf8') !== teacherContent) { console.error('STALE public/assets/data/site-teachers.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(teacherFile), {recursive: true});
+    fs.writeFileSync(teacherFile, teacherContent);
   }
 
   // assets generated from data
