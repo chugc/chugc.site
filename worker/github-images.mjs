@@ -102,6 +102,8 @@ async function appJwt(env) {
   const input = compact({alg: 'RS256', typ: 'JWT'}) + '.' + compact({iat: now - 60, exp: now + 540, iss: env.GITHUB_APP_ID});
   return input + '.' + b64url(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, encoder.encode(input))));
 }
+// Workers does not support redirect:'error'. 'manual' prevents credentials from
+// following redirects; response.ok rejects all 3xx responses explicitly.
 async function responseJson(response) {
   if (!response.ok) throw new Error('github_request_failed');
   try { return await response.json(); } catch { throw new Error('github_request_failed'); }
@@ -115,7 +117,7 @@ export async function uploadImage(env, bytes, fetcher = fetch) {
   const jwt = await appJwt(env);
   const headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'chugc-image-manager'};
   const access = await responseJson(await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${jwt}`, 'Content-Type': 'application/json'},
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${jwt}`, 'Content-Type': 'application/json'},
     body: JSON.stringify({repositories: [repo], permissions: {contents: 'write'}}),
   }));
   if (typeof access.token !== 'string' || !access.token) throw new Error('github_request_failed');
@@ -124,7 +126,7 @@ export async function uploadImage(env, bytes, fetcher = fetch) {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
   const result = await responseJson(await fetcher(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-    method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${access.token}`, 'Content-Type': 'application/json'},
+    method: 'PUT', redirect: 'manual', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${access.token}`, 'Content-Type': 'application/json'},
     body: JSON.stringify({message: 'Add uploaded site image', content: btoa(binary), branch}),
   }));
   const commit = result && result.commit && result.commit.sha;
@@ -146,7 +148,7 @@ export async function checkImageConnection(env, fetcher = fetch) {
   let response;
   try {
     response = await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
-      method:'POST', redirect:'error', signal:AbortSignal.timeout(15000),
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(15000),
       headers:{...headers, Authorization:`Bearer ${jwt}`, 'Content-Type':'application/json'},
       body:JSON.stringify({repositories:[config.repo], permissions:{contents:'write'}})
     });
@@ -158,7 +160,7 @@ export async function checkImageConnection(env, fetcher = fetch) {
   let branch;
   try {
     branch = await fetcher(`https://api.github.com/repos/${config.owner}/${config.repo}/branches/${encodeURIComponent(config.branch)}`, {
-      method:'GET', redirect:'error', signal:AbortSignal.timeout(15000), headers:{...headers, Authorization:`Bearer ${data.token}`}
+      method:'GET', redirect:'manual', signal:AbortSignal.timeout(15000), headers:{...headers, Authorization:`Bearer ${data.token}`}
     });
   } catch (e) {return {ok:false,stage:'branch-network',error:errorName(e)};}
   if (!branch.ok) return {ok:false,stage:'branch',status:branch.status};
