@@ -5,6 +5,7 @@ import {addEditorial} from './editorial.mjs';
 import {addRoutine} from './routine-editor.mjs';
 import {addStaticNotices} from './static-notices.mjs';
 import {addTeachers} from './static-teachers.mjs';
+import {addPageEdits} from './page-editor.mjs';
 import {passwordSetup} from './night-password-setup.mjs';
 import {customPasswordSetup} from './night-custom-setup.mjs';
 
@@ -51,6 +52,6 @@ export default {
       return handleAdmin(request, env);
     }
     const response = serveSite(request, env);
-    return nightEnabled ? response.then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)) : response;
+    return nightEnabled ? response.then(result => addPageEdits(result, env, request)).then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)) : response;
   },
 };

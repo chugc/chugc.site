@@ -1,6 +1,6 @@
 # Experimental chosen-password login (test Worker only)
 
-Do not enable Night on production based on this experiment alone. This is a partial implementation, not a completed site editor or security review. GitHub uploads and live D1 publishing have not been verified. Never put an actual password, username, salt, hash, token, derived credential or session cookie in a chat, screenshot, commit or log.
+Do not enable Night on production based on this experiment alone. This is a partial implementation, not a completed site editor or security review. A GitHub upload and a test update were verified on the test Worker; the broader editing and recovery flows still need live D1 verification. Never put an actual password, username, salt, hash, token, derived credential or session cookie in a chat, screenshot, commit or log.
 
 ## Design and limitations
 

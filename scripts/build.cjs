@@ -99,6 +99,15 @@ function main() {
     }
   }
 
+  // Explicit route allowlist for the experimental per-page editor.
+  const pageFile = path.join(PUBLIC, 'assets/data/night-pages.json');
+  const pageContent = JSON.stringify(list.filter(r => /^\/(?:[a-z0-9-]+\/)*$/.test(r.path)).map(r => ({path:r.path,title:((r.html.match(/<title>([^<]+)<\/title>/) || [])[1] || r.path)}))) + '\n';
+  if (check) {
+    if (!fs.existsSync(pageFile) || fs.readFileSync(pageFile, 'utf8') !== pageContent) { console.error('STALE public/assets/data/night-pages.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(pageFile), {recursive:true}); fs.writeFileSync(pageFile, pageContent);
+  }
+
   // Static source used by the experimental editor; never contains private data.
   const routineFile = path.join(PUBLIC, 'assets/data/class-routine.json');
   const routineContent = JSON.stringify(data.classRoutine) + '\n';

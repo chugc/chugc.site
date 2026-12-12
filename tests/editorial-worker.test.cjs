@@ -165,7 +165,7 @@ test('existing generated notices can be drafted, published, hidden, and backed u
       assert.doesNotMatch(html,/<script>alert\(1\)<\/script>/);
     }
     const data=await (await get('/api/night/backup',cookie)).json();
-    assert.equal(data.version,5); assert.equal(data.documents.find(d=>d.id==='site/notice/'+id).published.title,value.title);
+    assert.equal(data.version,6); assert.equal(data.documents.find(d=>d.id==='site/notice/'+id).published.title,value.title);
     const fresh=setup();
     try {
       const freshEnv={...env,CONTENT_DB:fresh};
@@ -215,7 +215,7 @@ test('teacher changes are authenticated, versioned, escaped and included in back
     assert.equal((await post('/api/night/teacher-save',{id,revision:1,value:updated},cookie)).status,200);
     assert.equal((await post('/api/night/teacher-publish',{id,revision:2},cookie)).status,200);
     const data=await (await get('/api/night/backup',cookie)).json();
-    assert.equal(data.version,5); assert.equal(data.documents.find(d=>d.id==='teacher/'+id).published.name,value.name);
+    assert.equal(data.version,6); assert.equal(data.documents.find(d=>d.id==='teacher/'+id).published.name,value.name);
     assert.equal(data.history.find(h=>h.id==='teacher/'+id).value.post,value.post);
     const fresh=setup();
     try {
@@ -275,7 +275,7 @@ test('new teachers can be drafted, published across pages, counted, backed up an
     assert.equal((await post('/api/night/teacher-save',{id,revision:1,value:updated},cookie)).status,200);
     assert.equal((await post('/api/night/teacher-publish',{id,revision:2},cookie)).status,200);
     const backup=await (await get('/api/night/backup',cookie)).json();
-    assert.equal(backup.version,5); assert.equal(backup.history.find(x=>x.id==='teacher/'+id).value.post,'প্রভাষক');
+    assert.equal(backup.version,6); assert.equal(backup.history.find(x=>x.id==='teacher/'+id).value.post,'প্রভাষক');
     const old={...backup,version:4}, empty=setup();
     try {
       const freshEnv={...env,CONTENT_DB:empty};

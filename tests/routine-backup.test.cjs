@@ -34,7 +34,7 @@ test('backup round trips routine drafts, publication and history alongside notic
     const id='notice/00000000-0000-4000-8000-000000000001';
     await store.createDraft(a,id,'notice',{title:'নোটিশ',body:'তথ্য',image:'',link:''});
     const data = await backup.exportNoticeBackup(a);
-    assert.equal(data.version,5);
+    assert.equal(data.version,6);
     assert.equal(data.documents.length,2);
     assert.equal(data.history.length,1);
     const saved = data.documents.find(x=>x.id==='routine/weekly');
