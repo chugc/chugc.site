@@ -1,7 +1,7 @@
 import {login, logout, authenticated, sameOrigin, loginConfiguration} from './admin-auth.mjs';
 import {createDraft, saveDraft, publish, unpublish, deleteUnpublished} from './content-store.mjs';
 import {uploadImage, checkImageConnection} from './github-images.mjs';
-import {putNightImage} from './night-images.mjs';
+import {putNightImage, listNightImages, verifiedNightImage, restoreNightImage} from './night-images.mjs';
 import {isEditorialImage} from './image-links.mjs';
 import {exportNoticeBackup, restoreNoticeBackup} from './notice-backup.mjs';
 import {editorialLink} from './editorial-links.mjs';
@@ -154,6 +154,20 @@ export async function handleAdmin(request, env) {
       return json(200, await unpublish(env.CONTENT_DB, ROUTINE_ID, 'routine', input.revision));
     }
     if (path === '/api/night/logout' && request.method === 'POST') return json(200, {ok:true}, {'Set-Cookie':await logout(env, request)});
+    // Backup tooling remains experimental and unavailable until D1 images have
+    // been explicitly enabled after migration. Same-origin/auth checks apply.
+    if (env.NIGHT_D1_IMAGES === 'enabled' && path === '/api/night/image-inventory' && request.method === 'GET') {
+      return json(200, await listNightImages(env.CONTENT_DB, url.searchParams.get('after') || ''));
+    }
+    if (env.NIGHT_D1_IMAGES === 'enabled' && path === '/api/night/image-backup' && request.method === 'GET') {
+      const image = await verifiedNightImage(env.CONTENT_DB, url.searchParams.get('url') || '');
+      if (!image) return json(404, {error:'not_found'});
+      return new Response(image.bytes, {headers:{...noStore, 'Content-Type':'application/octet-stream', 'Content-Length':String(image.bytes.length), 'Content-Disposition':`attachment; filename="${image.id}"`, 'X-Night-SHA256':image.sha256, 'X-Night-Image-Type':image.mime, 'X-Night-Created':image.createdAt}});
+    }
+    if (env.NIGHT_D1_IMAGES === 'enabled' && path === '/api/night/restore-image' && request.method === 'POST') {
+      const bytes=await readBytes(request, 512 * 1024);
+      return json(200, await restoreNightImage(env.CONTENT_DB, bytes, {id:request.headers.get('X-Night-Image-Id'),sha256:request.headers.get('X-Night-SHA256'),createdAt:request.headers.get('X-Night-Created')}));
+    }
     if (path === '/api/night/backup' && request.method === 'GET') return json(200, await exportNoticeBackup(env.CONTENT_DB));
     if (path === '/api/night/restore-backup' && request.method === 'POST') {
       const backup = await bodyJson(request, 1024 * 1024);
@@ -226,6 +240,7 @@ export async function handleAdmin(request, env) {
     if (code === 'rate_limited') return json(429, {error:code});
     if (code === 'admin_not_configured') return json(503, {error:'not_configured'});
     if (code === 'invalid_credentials') return json(401, {error:code});
+    if (code === 'image_corrupt') return json(409, {error:code});
     if (code === 'image_storage_full') return json(409, {error:code});
     if (code === 'conflict' || code === 'routine_source_changed' || code === 'page_source_changed') return json(409, {error:code});
     if (['invalid_request','invalid_document','invalid_revision','invalid_image','invalid_backup','backup_too_large'].includes(code)) return json(400, {error:code});

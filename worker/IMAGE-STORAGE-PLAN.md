@@ -1,23 +1,41 @@
-# Night: ছবি কোথায় থাকবে (কাজ চলছে)
+# Night: ছবি ও ব্যাকআপের পূর্ণ তালিকা (কাজ চলছে)
 
-এটি পরিকল্পনা, সম্পূর্ণ বা চালু করা ব্যবস্থা নয়। `0003_images.sql` আগে আসল D1-এ চালানো হয়নি। বিদ্যমান টেস্ট সাইটের GitHub upload এখনো বদলায়নি। `night-images.mjs`-এ কেবল স্থানীয়ভাবে পরীক্ষিত ভিত্তি আছে; API-তে পরীক্ষামূলক flag-এর পেছনে সংযোগ যোগ করা হয়েছে, কিন্তু flag বন্ধ। Night UI, ছবিসহ backup/restore এবং auto-update বাকি।
+এটি সম্মত উদ্দেশ্য ও বাস্তব অবস্থার তালিকা, সম্পূর্ণ চালু ব্যবস্থা নয়। বর্তমানে সব D1 লেখা ও নতুন ছবি GitHub-এ স্বয়ংক্রিয়ভাবে ব্যাকআপ হয় না। নতুন D1 image migration `0003_images.sql` আসল D1-এ প্রয়োগ করা হয়নি; Night-এর পরীক্ষায় আগের GitHub upload-ই ব্যবহৃত হচ্ছে। নতুন ডাটাবেস কোড পরীক্ষামূলক flag-এর পেছনে।
 
-## ছবির তালিকা ও নীতি
+## ভবিষ্যতে কোন ছবির কী হবে
 
-| ছবির ধরন | কোথায় | মন্তব্য |
-| --- | --- | --- |
-| বিদ্যমান অধ্যক্ষ ও শিক্ষকদের ছবি | মূল সাইটের `public/assets/teachers/` | ছবিগুলো সাইটের source ও Cloudflare deployed assets-এ থাকে। আগে যেমন আছে তেমনই থাকবে। অবস্থান কোনো ব্যক্তির বর্তমান পরিচয় বা সম্মতির প্রমাণ নয়। |
-| কলেজের logo, icon, ক্যাম্পাস ও সাইটের পরিচিতির দীর্ঘস্থায়ী ছবি | মূল সাইটের assets | এগুলো code release-এর সঙ্গে পরিবর্তিত হয়; যাচাই ছাড়া বিদ্যমান ছবি সরাবেন না। |
-| সাধারণ নোটিশ, অনুষ্ঠান, রুটিন, সময়সীমাভিত্তিক তথ্যের নতুন ছবি | Night-এর মাধ্যমে D1 (পরিকল্পিত) | ছবি ও তথ্য পেতে GitHub লাগবে না; upload করা মানেই স্বয়ংক্রিয়ভাবে মোছা বা মেয়াদ শেষ হওয়া নয়। |
-| Night-এ নতুন বা পরিবর্তিত শিক্ষকের ছবি | প্রথমে D1 (পরিকল্পিত) | নাম, ছবি ও যোগাযোগ প্রকাশে অনুমতি যাচাই করতে হবে। দীর্ঘদিনের জন্য মূল assets-এ নিতে আলাদা যাচাই ও code release দরকার; Night তা এখন করে না। |
-| আগে প্রকাশিত GitHub image URL | আপাতত আগের অবস্থায় | স্বয়ংক্রিয় স্থানান্তর নেই; যদি এ ধরনের প্রয়োজনীয় ছবি থেকে থাকে, উৎস চিহ্নিত করে পরে backup ও পরীক্ষাসহ স্থানান্তর করতে হবে। |
+নিচে **D1** = চালু ওয়েবসাইটের নতুন ছবি; **backup branch** = আলাদাভাবে সংরক্ষিত কপি; **main** = মূল source-এ দীর্ঘমেয়াদি কপি, যেখান থেকে Cloudflare assets deploy হয়। D1-এর ছবির আপলোড সফল হলেই ব্যাকআপ বা main-এ কপি হয়েছে—এমন ধরে নেওয়া যাবে না। প্রস্তাবিত backup সম্পূর্ণ encrypted হবে; এখনও তৈরি বা চালু হয়নি।
 
-ছবি সর্বজনীন: অনুমান করা কঠিন URL হলেও আপলোডের পর লিংক জানা থাকলে যে কেউ দেখতে পারবেন, এমনকি লেখা প্রকাশের আগেও। ব্যক্তিগত ছবি বা নথি দেবেন না। D1 ও Cloudflare একই অ্যাকাউন্টের ওপর নির্ভরশীল; GitHub বন্ধ হলেও D1 চালু থাকলে কাজ করবে, কিন্তু Cloudflare অ্যাকাউন্ট হারালে আলাদা backup দরকার। ছবিসহ backup/restore প্রস্তুত না হওয়া পর্যন্ত নতুন পদ্ধতি production-এ চালু করা যাবে না।
+| ছবির ধরন | চালু কপি | backup branch | main-এ কপি |
+| --- | --- | --- | --- |
+| অধ্যক্ষ, শিক্ষক ও দীর্ঘস্থায়ী কর্মকর্তা পরিচিতি | বিদ্যমান main assets; Night-এ নতুন ছবি প্রথমে D1 | D1-তে যোগ করা ছবি ব্যাকআপের পরিকল্পনা | দীর্ঘস্থায়ী ছবি যাচাই ও সম্মতির পর source release দিয়ে; বিদ্যমান ছবিগুলো ইতিমধ্যে আছে |
+| কলেজের logo, favicon, app icon ও সাইটের পরিচয়চিত্র | বর্তমান main assets | main নিজেই source copy; নতুন D1 সংস্করণ থাকলে সেটিরও backup পরিকল্পিত | থাকবে; পরিবর্তন যাচাই করে release |
+| কলেজ ভবন, ক্যাম্পাস ও স্থায়ী পরিচিতির ছবি | বিদ্যমান main assets; Night-এ পরিবর্তিত ছবি D1 | D1 সংস্করণের backup পরিকল্পিত | দীর্ঘস্থায়ী ও অনুমোদিত হলে থাকবে |
+| সাইট টিম/ব্যক্তির দীর্ঘস্থায়ী profile photo | বিদ্যমান main assets; Night-এ নতুন সংস্করণ D1 | D1 সংস্করণের backup পরিকল্পিত | সম্মতি ও যাচাইয়ের পর রাখা যাবে |
+| অনুষদ/বিভাগের স্থায়ী পরিচিতি, ইতিহাস বা প্রকাশনার ছবি | পুরোনো source ছবি main; Night-এর নতুন ছবি D1 | নতুন D1 ছবির backup পরিকল্পিত | দীর্ঘমেয়াদি ও যাচাইকৃত ছবি থাকবে; উৎস-সতর্কতা বজায় থাকবে |
+| সাধারণ নোটিশ, ভর্তি, পরীক্ষা, বিজ্ঞপ্তির scan | নতুন ছবি D1 | পরিকল্পিত encrypted backup | সাধারণত নয়; গুরুত্বপূর্ণ নির্দিষ্ট ঐতিহাসিক source আলাদা যাচাইয়ের পর রাখা যাবে |
+| ক্লাস বা পরীক্ষার রুটিনের পরিবর্তনশীল ছবি | নতুন ছবি D1 | পরিকল্পিত encrypted backup | সাধারণত নয়; পুরোনো উৎস হিসেবে থাকা বর্তমান ছবি সরানো হবে না |
+| অনুষ্ঠান, meeting, সভা, সাময়িক প্রচার, ব্যানার | নতুন ছবি D1 | পরিকল্পিত encrypted backup | সাধারণত নয়; গুরুত্বপূর্ণ স্থায়ী ঐতিহাসিক ছবি আলাদা অনুমোদনে রাখা যাবে |
+| গ্যালারি বা পৃষ্ঠায় Night দিয়ে যোগ করা অন্য ছবি | D1 | পরিকল্পিত encrypted backup | দীর্ঘমেয়াদি/অনুমোদিত হলে বেছে নেওয়া; বাকি নয় |
+| Night-এর অন্য সব ছবি, যেগুলো উপরের কোনো ভাগে পড়ে না | প্রথমে D1 | পরিকল্পিত encrypted backup | আলাদা যাচাই করে নির্বাচন; নিজে থেকে স্থায়ী ধরা হবে না |
+| আগের ওয়েব আর্কাইভ থেকে দেখানো gallery ছবি | আপাতত আগের external archive URL | এখনও আমাদের backup নয় | এখন নেই; অধিকার/অনুমতি ও কপি যাচাই ছাড়া সরানো বা কপি নয় |
 
-## সীমা ও পরবর্তী কাজ
+**Night-এর D1 আপলোড main-এ নিজে কপি করে না।** দীর্ঘস্থায়ী নতুন শিক্ষক-ছবি main-এ নিতে source-এ পরিবর্তন, যাচাই ও release লাগবে; এই সেশন সরাসরি main বা অন্য branch-এ push করতে পারে না। main-এ স্থায়ী ছবি আছে মানেই সেটির ব্যক্তি, পদবি, সময়কাল বা প্রকাশের অনুমতি এখন যাচাইকৃত নয়।
 
-- ভিত্তিতে পরীক্ষামূলক সীমা ৫০০ ছবি, মোট ১০০ MiB, প্রতিটি সর্বোচ্চ ৫১২ KiB। এগুলো app-এর নিরাপত্তা সীমা, Cloudflare-এর প্রকৃত free quota-এর নিশ্চয়তা নয়; বর্তমান provider limit ও খরচ ব্যবহারের আগে যাচাই করতে হবে। বাদ দেওয়া বা পুরোনো সংস্করণে থাকা ছবি এখনো স্বয়ংক্রিয়ভাবে পরিষ্কার হয় না।
-- একই origin-এর public image GET, authenticated same-origin upload ও অনুমোদিত image URL validation পরীক্ষামূলক flag-এর পেছনে সংযুক্ত; browser UI ও পূর্ণ পরীক্ষা করতে হবে; বিদ্যমান GitHub লিংক ভাঙা যাবে না। পূর্ণ decode নয়, server কেবল format structure ও dimension যাচাই করে; browser পুনরায় encode করার ব্যবস্থা আছে।
-- ছবি ও metadata-এর bounded export/import, hash verification এবং content-এর backup-এর সঙ্গে দুর্যোগ পুনরুদ্ধার বাস্তবে পরীক্ষা করতে হবে; শুধু content JSON backup-এ ছবির bytes নেই। খালি ডেটাবেস ছাড়া destructive restore নয়।
-- refresh ছাড়া update-এর ক্ষেত্রে page খোলা থাকলে নিয়মিত backend request লাগে এবং ফ্রি D1 quota খরচ হয়। offline/static fallback, user input, interactive widgets, active focus, accessibility ও একই পৃষ্ঠায় যোগ/মুছা পরীক্ষা ছাড়া DOM replace বা automatic page reload করবেন না। hidden tab-এ polling বন্ধ এবং ভুল/অপ্রাপ্য network-এ backoff বিবেচনা করুন।
-- D1 migration স্থানীয় workerd-এ পরীক্ষা করা হয়েছে। `chugc-site` test ও production দুটির shared বাস্তব database; migration প্রয়োগ ও production rollout আগে নিরাপত্তা পরীক্ষা ও backup পরিকল্পনা সম্পূর্ণ করা প্রয়োজন।
+## ইতিমধ্যে main-এ থাকা ছবির বাস্তব তালিকা
+
+এই তালিকা বর্তমান `origin/main`-এর `public/assets` পরীক্ষা করে লেখা; আগের ফাইল সরানো হয়নি।
+
+- সাইট পরিচয়: `logo.png`, `icons/app-192.png`, `icons/app-512.png`, `icons/favicon.svg`।
+- অধ্যক্ষ ও শিক্ষক (`teachers/`): `principal.jpg`, `accounting-one.jpg`, `accounting-two.jpg`, `bangla.jpg`, `botany.jpg`, `economics.jpg`, `english.jpg`, `history-one.jpg`, `history-two.jpg`, `management.jpg`, `math.jpg`, `physics.jpg`, `political-one.jpg`, `political-two.jpg`।
+- দীর্ঘমেয়াদি পরিচয়/উৎস (`photos/`): `campus.webp`, `college-profile.jpg`, `honours-bangla.jpg`, `honours-history.jpg`, `mahadin-2026-480.webp`, `mahadin-2026-900.webp`, `vigilance.jpg`। এগুলোর উৎস ও তারিখ সংক্রান্ত বর্তমান সতর্কতা অপরিবর্তিত।
+- পুরোনো রুটিন/নোটিশের source copy (`photos/`): `class-routine.jpg`, `class-suspended-notice-2026.jpg`, `parents-meeting-notice-2026.jpg`। এগুলো archive/source হিসেবে ইতিমধ্যে main-এ; নতুন সাময়িক ছবি সেখানে স্বয়ংক্রিয়ভাবে যাবে না এবং পুরোনো তথ্য বর্তমান বলে ধরা যাবে না।
+
+## D1, backup ও প্রকাশ্যতার সীমা
+
+- D1-এর ছবি প্রকাশ্য URL-এ রাখা পরিকল্পনা: URL জানা থাকলে লেখা প্রকাশের আগেও ছবি দেখা যাবে। ব্যক্তিগত নথি বা অনুমতিবিহীন ছবি আপলোড করবেন না। ছবি স্বয়ংক্রিয়ভাবে মেয়াদ শেষে মুছে যাবে না।
+- repository `chugc/chugc.site` **পাবলিক**: নতুন branch-ও পাবলিক। Night-এর খসড়া, ব্যক্তিগত যোগাযোগ এবং ব্যাকআপের বিষয়বস্তু সুরক্ষার জন্য plaintext content backup public branch-এ রাখা যাবে না। আলাদা, এলোমেলো encryption key দিয়ে content এবং image backup encrypt করার কাজ চলছে; key backup branch বা chat-এ যাবে না। key হারালে encrypted backup উদ্ধার করা যাবে না—একটি নিরাপদ offline copy রাখতে হবে।
+- GitHub backup branch একই GitHub account-এর ওপর নির্ভরশীল। GitHub suspend হলে সেখানকার backup সাময়িক বা স্থায়ীভাবে অপ্রাপ্য হতে পারে, কিন্তু আলাদা D1 চালু থাকলে সাইটের নতুন ছবির serving GitHub-নির্ভর হবে না। Cloudflare account হারালে সম্পূর্ণ আলাদা নিরাপদ backup দরকার।
+- GitHub App-এর Contents write পুরো repository-তে প্রযোজ্য, একটি branch বা folder-এ সীমাবদ্ধ নয়। ব্রাঞ্চ বা App-এর উপস্থিতি backup সফল হওয়ার প্রমাণ নয়; সাফল্য, error, পুনরায় চেষ্টা ও পরীক্ষিত restore প্রয়োজন। Backup থেকে ছবি ও document উভয়ই ফিরিয়ে আনার পরিকল্পনা; secret/session কখনো backup নয়।
+- পরীক্ষামূলক D1 সীমা ৫০০ ছবি, মোট ১০০ MiB, ছবি সর্বোচ্চ ৫১২ KiB; এগুলো app-এর সীমা, Cloudflare free quota-এর নিশ্চয়তা নয়। ছবিসহ ব্যাকআপ UI, GitHub-এ encrypted backup transport, backup health/restore ও বাস্তব D1 পরীক্ষা অসম্পূর্ণ।
+- refresh ছাড়া update-এর জন্য active page polling এবং quota লাগে। অফলাইন fallback, form input, interactive widget ও accessibility নষ্ট না করে পরীক্ষা ছাড়া automatic page reload বা পুরো DOM replace করবেন না। auto-update এখনো চালু নয়।
