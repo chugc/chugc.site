@@ -1,12 +1,12 @@
 import {editorialLink} from './editorial-links.mjs';
+import {isEditorialImage} from './image-links.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
-const imagePattern = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/;
 function render(rows) {
   const items = [];
   for (const row of rows) {
     let data; try { data = JSON.parse(row.published_json); } catch { continue; }
     if (!data || typeof data.title !== 'string' || typeof data.body !== 'string' || !data.title.trim() || !data.body.trim() || data.title.length > 160 || data.body.length > 4000) continue;
-    const image = typeof data.image === 'string' && imagePattern.test(data.image) ? `<img src="${escape(data.image)}" alt="" loading="lazy" style="display:block;max-width:100%;height:auto;margin-top:12px">` : '';
+    const image = typeof data.image === 'string' && isEditorialImage(data.image) ? `<img src="${escape(data.image)}" alt="" loading="lazy" style="display:block;max-width:100%;height:auto;margin-top:12px">` : '';
     const safeLink = editorialLink(data.link);
     const link = safeLink ? `<p><a href="${escape(safeLink)}" rel="noopener noreferrer">বিস্তারিত দেখুন</a></p>` : '';
     items.push(`<article class="card"><h3 style="font-size:1.05rem">${escape(data.title)}</h3><p style="white-space:pre-wrap">${escape(data.body)}</p>${link}${image}</article>`);

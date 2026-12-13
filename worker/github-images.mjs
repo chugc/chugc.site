@@ -16,7 +16,7 @@ function configuration(env) {
       typeof env.GITHUB_APP_PRIVATE_KEY !== 'string') throw new Error('image_storage_not_configured');
   return {owner, repo, branch};
 }
-function identify(bytes) {
+export function identify(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length < 24 || bytes.length > MAX_IMAGE_BYTES) throw new Error('invalid_image');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const word = p => String.fromCharCode(...bytes.subarray(p, p + 4));

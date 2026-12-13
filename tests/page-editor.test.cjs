@@ -22,6 +22,9 @@ test('page extraction protects warnings, teacher and routine blocks and rejects 
   for(const value of ['javascript:alert(1)','//evil.test','https://user:pass@example.test/'])assert.throws(()=>validatePage({baseline:base.hash,changes:[{id:link.id,value}]},base),/invalid_document/);
   for(const value of ['https://evil.test/a.png','/assets/pic.jpg','javascript:alert(1)'])assert.throws(()=>validatePage({baseline:base.hash,changes:[{id:photo.id,value}]},base),/invalid_document/);
   assert.equal(validatePage({baseline:base.hash,changes:[{id:photo.id,value:image}]},base).changes[0].value,image);
+  const d1image='/media/night/00000000-0000-4000-8000-000000000000.webp';
+  assert.equal(validatePage({baseline:base.hash,changes:[{id:photo.id,value:d1image}]},base).changes[0].value,d1image);
+  assert.throws(()=>validatePage({baseline:base.hash,changes:[{id:photo.id,value:d1image+'?x=1'}]},base),/invalid_document/);
   assert.throws(()=>validatePage({baseline:base.hash,changes:[],blocks:[{title:'ok',body:'ok',link:'javascript:alert(1)',image:''}]},base),/invalid_document/);
   assert.throws(()=>validatePage({baseline:base.hash,changes:[],blocks:Array(11).fill({title:'ok',body:'ok',link:'',image:''})},base),/invalid_document/);
   assert.throws(()=>validatePage({baseline:base.hash,changes:[{id:0,value:'a'},{id:0,value:'b'}]},base),/invalid_document/);

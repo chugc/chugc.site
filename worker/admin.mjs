@@ -1,6 +1,8 @@
 import {login, logout, authenticated, sameOrigin, loginConfiguration} from './admin-auth.mjs';
 import {createDraft, saveDraft, publish, unpublish, deleteUnpublished} from './content-store.mjs';
 import {uploadImage, checkImageConnection} from './github-images.mjs';
+import {putNightImage} from './night-images.mjs';
+import {isEditorialImage} from './image-links.mjs';
 import {exportNoticeBackup, restoreNoticeBackup} from './notice-backup.mjs';
 import {editorialLink} from './editorial-links.mjs';
 import {pageList, pageBaseline, pageRestoreBaselines, pageId, currentPage, validatePage, rebasePage, validatePageHistory} from './page-editor.mjs';
@@ -24,7 +26,7 @@ function notice(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('invalid_document');
   const {title, body, image} = input;
   if (typeof title !== 'string' || !title.trim() || title.length > 160 || typeof body !== 'string' || !body.trim() || body.length > 4000) throw new Error('invalid_document');
-  if (image !== undefined && (typeof image !== 'string' || image.length > 500 || (image && !/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/.test(image)))) throw new Error('invalid_document');
+  if (image !== undefined && (typeof image !== 'string' || image.length > 500 || (image && !isEditorialImage(image)))) throw new Error('invalid_document');
   const link = editorialLink(input.link);
   if (link === null) throw new Error('invalid_document');
   return {title: title.trim(), body: body.trim(), image: image || '', link};
@@ -215,7 +217,8 @@ export async function handleAdmin(request, env) {
       return json(200, await action(env.CONTENT_DB, input.id, 'notice', input.revision));
     }
     if (path === '/api/night/upload' && request.method === 'POST') {
-      return json(200, await uploadImage(env, await readBytes(request, 512 * 1024)));
+      const bytes = await readBytes(request, 512 * 1024);
+      return json(200, env.NIGHT_D1_IMAGES === 'enabled' ? await putNightImage(env.CONTENT_DB, bytes) : await uploadImage(env, bytes));
     }
     return json(404, {error:'not_found'});
   } catch (error) {
@@ -223,6 +226,7 @@ export async function handleAdmin(request, env) {
     if (code === 'rate_limited') return json(429, {error:code});
     if (code === 'admin_not_configured') return json(503, {error:'not_configured'});
     if (code === 'invalid_credentials') return json(401, {error:code});
+    if (code === 'image_storage_full') return json(409, {error:code});
     if (code === 'conflict' || code === 'routine_source_changed' || code === 'page_source_changed') return json(409, {error:code});
     if (['invalid_request','invalid_document','invalid_revision','invalid_image','invalid_backup','backup_too_large'].includes(code)) return json(400, {error:code});
     if (code === 'github_request_failed') return json(502, {error:'github_upload_failed'});

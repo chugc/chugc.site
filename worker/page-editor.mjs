@@ -1,9 +1,9 @@
 // Experimental, source-versioned edits to conservative static-page slots.
 // Admin input never becomes markup. Special editors and source warnings remain separate.
 import {editorialLink} from './editorial-links.mjs';
+import {isEditorialImage} from './image-links.mjs';
 const enc=new TextEncoder();
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const imagePattern=/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/;
 const pathPattern=/^\/(?:[a-z0-9-]+\/)*$/;
 const warning=/সতর্ক|যাচাই|অনিশ্চিত|অনানুষ্ঠানিক|নয়|নয়|পুরোনো|সংরক্ষিত|আর্কাইভ|সিলেবাস|হতে পারে|নিশ্চিত নয়|নিশ্চিত নয়|অনুমান|সম্ভাব্য|আনুষ্ঠানিক নয়|আনুষ্ঠানিক নয়|অনুমোদন|দাবি নয়|দাবি নয়|সূত্র|উৎস|অ্যাট্রিবিউশন|অনুমতি|syllabus|unverified|disclaimer|warning|attribution/i;
 const blockedTags=new Set(['script','style','svg','form','button','select','option','textarea','picture','noscript','code','pre']);
@@ -139,14 +139,14 @@ export function validatePage(value,base) {
     const slot=base.slots[change.id], v=change.value;
     if(!slot || typeof v!=='string' || !v.trim() || v.length>(slot.type==='text'?4000:1000) || /[\u0000-\u0008\u000b-\u001f\u007f]/.test(v))throw new Error('invalid_document');
     if(slot.type==='link' && !pageLink(v))throw new Error('invalid_document');
-    if(slot.type==='image' && !imagePattern.test(v))throw new Error('invalid_document');
+    if(slot.type==='image' && !isEditorialImage(v))throw new Error('invalid_document');
     seen.add(change.id); if(v!==slot.original)changes.push({id:change.id,value:v,type:slot.type,original:slot.original});
   }
   const blocks=value.blocks===undefined ? [] : value.blocks;
   if(!Array.isArray(blocks)||blocks.length>10)throw new Error('invalid_document');
   const cleanBlocks=blocks.map(block=>{
     if(!block||typeof block.title!=='string'||!block.title.trim()||block.title.length>160||typeof block.body!=='string'||!block.body.trim()||block.body.length>4000||/[\u0000-\u0008\u000b-\u001f\u007f]/.test(block.title+block.body))throw new Error('invalid_document');
-    if(typeof block.link!=='string'||(block.link&&!pageLink(block.link))||typeof block.image!=='string'||(block.image&&!imagePattern.test(block.image)))throw new Error('invalid_document');
+    if(typeof block.link!=='string'||(block.link&&!pageLink(block.link))||typeof block.image!=='string'||(block.image&&!isEditorialImage(block.image)))throw new Error('invalid_document');
     return {title:block.title.trim(),body:block.body.trim(),link:block.link,image:block.image};
   });
   return {baseline:base.hash,changes,blocks:cleanBlocks};

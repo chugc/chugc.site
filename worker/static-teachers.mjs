@@ -3,7 +3,7 @@ const ID = /^[a-z0-9-]{1,80}$/;
 const NEW_ID = /^new-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 export const isNewTeacherId = id => typeof id === 'string' && NEW_ID.test(id);
 export const teacherDepartments = Object.freeze({bangla:'বাংলা বিভাগ', english:'ইংরেজি বিভাগ', science:'বিজ্ঞান বিভাগ', humanities:'মানবিক বিভাগ', commerce:'ব্যবসায় শিক্ষা বিভাগ'});
-const upload = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/public\/assets\/uploads\/[0-9a-f-]+\.(?:png|jpg|webp)$/;
+import {isEditorialImage} from './image-links.mjs';
 const hex = bytes => [...bytes].map(x=>x.toString(16).padStart(2,'0')).join('');
 const escape = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const teacherId = id => 'teacher/' + id;
@@ -28,7 +28,7 @@ export function validateTeacher(value, base) {
     if (typeof value[field]!=='string' || !value[field].trim() || value[field].length>max || /[\u0000-\u001f\u007f]/.test(value[field])) throw new Error('invalid_document');
   }
   if (typeof value.phone!=='string' || (value.phone && !/^\+?[0-9]{5,16}$/.test(value.phone))) throw new Error('invalid_document');
-  if (typeof value.photo!=='string' || (value.photo && value.photo!==base.value.photo && !upload.test(value.photo))) throw new Error('invalid_document');
+  if (typeof value.photo!=='string' || (value.photo && value.photo!==base.value.photo && !isEditorialImage(value.photo))) throw new Error('invalid_document');
   return {baseline:base.hash,name:value.name.trim(),post:value.post.trim(),phone:value.phone,photo:value.photo};
 }
 // New teachers are independent of source baselines and explicitly versioned.
@@ -38,7 +38,7 @@ export function validateNewTeacher(value) {
     if (typeof value[field] !== 'string' || !value[field].trim() || value[field].length > 160 || /[\u0000-\u001f\u007f]/.test(value[field])) throw new Error('invalid_document');
   }
   if (typeof value.phone !== 'string' || (value.phone && !/^\+?[0-9]{5,16}$/.test(value.phone))) throw new Error('invalid_document');
-  if (typeof value.photo !== 'string' || (value.photo && !upload.test(value.photo))) throw new Error('invalid_document');
+  if (typeof value.photo !== 'string' || (value.photo && !isEditorialImage(value.photo))) throw new Error('invalid_document');
   return {type:'new-v1', department:value.department, name:value.name.trim(), post:value.post.trim(), phone:value.phone, photo:value.photo};
 }
 export async function getNewTeacher(db,id) {

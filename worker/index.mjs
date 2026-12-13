@@ -8,6 +8,7 @@ import {addTeachers} from './static-teachers.mjs';
 import {addPageEdits} from './page-editor.mjs';
 import {passwordSetup} from './night-password-setup.mjs';
 import {customPasswordSetup} from './night-custom-setup.mjs';
+import {getNightImage, isNightImageUrl} from './night-images.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -24,6 +25,19 @@ async function siteVersion(request, env) {
 export default {
   fetch(request, env) {
     const path = new URL(request.url).pathname;
+    // Published image URLs remain available even when Night itself is disabled.
+    // Editorial drafts are not served here; uploads are public even before publication.
+    if (path.startsWith('/media/night/')) {
+      if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+      if (!env.CONTENT_DB || !isNightImageUrl(path)) return new Response('Not found',{status:404});
+      return (async () => {
+        try {
+          const image = await getNightImage(env.CONTENT_DB,path);
+          if (!image) return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
+          return new Response(request.method === 'HEAD' ? null : image.bytes,{headers:{'Content-Type':image.mime,'Content-Length':String(image.bytes.length),'Cache-Control':'public, max-age=3600','X-Content-Type-Options':'nosniff'}});
+        } catch (_) { return new Response('Unavailable',{status:503,headers:{'Cache-Control':'no-store'}}); }
+      })();
+    }
     if (path === '/api/feedback') return feedback(request, env);
     if (path === '/api/site-version') return siteVersion(request, env);
     // The editor is incomplete. Production stays disabled unless explicitly
