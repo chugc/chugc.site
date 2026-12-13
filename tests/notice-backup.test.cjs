@@ -39,3 +39,21 @@ test('notice backups preserve drafts, published data and history without leaking
     finally { empty.db.close(); }
   } finally { a.db.close(); b.db.close(); }
 });
+
+test('export rejects data whose escaped restore payload exceeds the restore limit', {skip: !DatabaseSync}, async () => {
+  const [, backup] = await modules, source=d1(), target=d1();
+  const insert=source.db.prepare('INSERT INTO content_documents (id, kind, draft_json, published_json, revision, updated_at, published_at) VALUES (?, ?, ?, NULL, 0, ?, NULL)');
+  try {
+    // Backslashes double in persisted JSON and double again inside the D1 restore
+    // batch. The 800 KB database preflight alone does not catch this case.
+    const draft=JSON.stringify({title:'test',body:'\\'.repeat(3500),image:''});
+    for (let i=0;i<40;i++) insert.run('notice/'+String(i).padStart(8,'0')+'-0000-4000-8000-000000000000','notice',draft,'2026-01-01T00:00:00.000Z');
+    const smaller=await backup.exportNoticeBackup(source);
+    assert.ok(Buffer.byteLength(JSON.stringify(smaller)) < 1024*1024);
+    assert.deepEqual(await backup.restoreNoticeBackup(target,smaller,validate),{documents:40,revisions:0});
+    for (let i=40;i<80;i++) insert.run('notice/'+String(i).padStart(8,'0')+'-0000-4000-8000-000000000000','notice',draft,'2026-01-01T00:00:00.000Z');
+    const total=source.db.prepare('SELECT sum(length(CAST(draft_json AS BLOB))) AS n FROM content_documents').get().n;
+    assert.ok(total < 800000);
+    await assert.rejects(backup.exportNoticeBackup(source), /backup_too_large/);
+  } finally {source.db.close();target.db.close();}
+});

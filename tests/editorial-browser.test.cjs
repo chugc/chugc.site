@@ -74,9 +74,20 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-backup').click()]);
     const bytes = fs.readFileSync(await download.path());
     assert.equal(JSON.parse(bytes.toString()).documents[0].published.title, 'নতুন তথ্য');
+    assert.equal(bytes.toString(), JSON.stringify(JSON.parse(bytes.toString())), 'downloaded backup is compact and fits the import limit');
     await page.locator('#backup-file').setInputFiles({name:'backup.json', mimeType:'application/json', buffer:bytes});
     page.once('dialog', d => d.accept()); await page.locator('#import-backup').click();
     await page.getByText('ব্যাকআপ ফিরিয়ে আনা যায়নি। ফাইল যাচাই করুন এবং ডেটাবেস সম্পূর্ণ খালি কি না দেখুন।').waitFor();
+    // Older indented exports can exceed 1 MiB even though their compact body
+    // fits the server limit. Confirm that such a file reaches the server.
+    const padded = Buffer.concat([bytes, Buffer.alloc(1024*1024, ' ')]);
+    await page.locator('#backup-file').setInputFiles({name:'older.json', mimeType:'application/json', buffer:padded});
+    page.once('dialog', d => d.accept());
+    const [restoreResponse] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/night/restore-backup')), page.locator('#import-backup').click()]);
+    assert.notEqual(restoreResponse.status(), 200, 'nonempty database must not be overwritten');
+    await page.locator('#backup-file').setInputFiles({name:'huge.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify({value:'a'.repeat(1024*1024)}))});
+    page.once('dialog', d => d.accept()); await page.locator('#import-backup').click();
+    await page.getByText('ব্যাকআপের তথ্যের আকার ১ MB সীমা অতিক্রম করেছে; রিস্টোর করা হয়নি।').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.locator('#existing-load').click();
     await page.locator('#existing-title').waitFor({state:'visible'});

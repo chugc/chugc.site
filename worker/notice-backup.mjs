@@ -22,7 +22,14 @@ export async function exportNoticeBackup(db) {
     id:d.id, draft:JSON.parse(d.draft_json), published:d.published_json === null ? null : JSON.parse(d.published_json),
     revision:d.revision, updatedAt:d.updated_at, publishedAt:d.published_at,
   })), history:history.map(r => ({id:r.document_id, revision:r.revision, value:JSON.parse(r.content_json), recordedAt:r.recorded_at}))};
-  if (new TextEncoder().encode(JSON.stringify(backup)).length > 900000) throw new Error('backup_too_large');
+  // The restore batch stores JSON as JSON strings, so escaping can make its
+  // payload larger than the exported file. Never offer an export that our own
+  // restore size guard will inevitably reject. This does not validate source
+  // baselines or guarantee a successful production recovery.
+  const restoreDocs = backup.documents.map(d => ({id:d.id, kind:kindFor(d.id), draft_json:JSON.stringify(d.draft), published_json:d.published === null ? null : JSON.stringify(d.published), revision:d.revision, updated_at:d.updatedAt, published_at:d.publishedAt}));
+  const restoreRevisions = backup.history.map(r => ({id:r.id, revision:r.revision, content_json:JSON.stringify(r.value), recorded_at:r.recordedAt}));
+  const bytes = value => new TextEncoder().encode(JSON.stringify(value)).length;
+  if (bytes(backup) > 900000 || bytes({docs:restoreDocs, revisions:restoreRevisions}) > 900000) throw new Error('backup_too_large');
   return backup;
 }
 

@@ -134,7 +134,7 @@ export async function uploadImage(env, bytes, fetcher = fetch) {
   return {url: `https://raw.githubusercontent.com/${owner}/${repo}/${commit}/${path}`, mime, bytes: bytes.length};
 }
 
-// Test-only, authenticated caller. Do not log or return the key, JWT, token,
+// Authenticated caller only. Do not log or return the key, JWT, token,
 // GitHub response body, or settings. No repository writes are made here.
 export async function checkImageConnection(env, fetcher = fetch) {
   let config;
