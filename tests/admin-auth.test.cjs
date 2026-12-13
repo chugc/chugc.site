@@ -76,3 +76,21 @@ test('chosen password mode requires derived input and validates salt configurati
     assert.throws(()=>a.loginConfiguration({...env,ADMIN_PASSWORD_SALT:''}),/admin_not_configured/);
   } finally {db.db.close();}
 });
+
+test('successful login cleans bounded expired authentication records but keeps live ones', {skip: !DatabaseSync}, async () => {
+  const a=await auth, db=setup(), password='random-cleanup-test-password';
+  const env={CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex')};
+  try {
+    const insSession=db.db.prepare('INSERT INTO admin_sessions (token_hash,expires_at) VALUES (?,?)');
+    const insLimit=db.db.prepare('INSERT INTO admin_login_limits (ip_hash,window_start,attempts) VALUES (?,?,?)');
+    for(let i=0;i<110;i++){insSession.run('expired-'+i,10);insLimit.run('old-'+i,10,1);}
+    insSession.run('active',20000);insLimit.run('active',19900,1);
+    await assert.rejects(a.login(env,'bad','192.0.2.100',20000),/invalid_credentials/);
+    assert.equal(db.db.prepare("SELECT count(*) n FROM admin_sessions WHERE token_hash LIKE 'expired-%'").get().n,110);
+    await a.login(env,password,'192.0.2.100',20000);
+    assert.equal(db.db.prepare("SELECT count(*) n FROM admin_sessions WHERE token_hash LIKE 'expired-%'").get().n,10);
+    assert.equal(db.db.prepare("SELECT count(*) n FROM admin_login_limits WHERE ip_hash LIKE 'old-%'").get().n,10);
+    assert.ok(db.db.prepare("SELECT token_hash FROM admin_sessions WHERE token_hash='active'").get());
+    assert.ok(db.db.prepare("SELECT ip_hash FROM admin_login_limits WHERE ip_hash='active'").get());
+  } finally {db.db.close();}
+});

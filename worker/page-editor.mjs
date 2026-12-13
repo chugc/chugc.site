@@ -101,14 +101,35 @@ function extract(main) {
     return true;
   }).slice(0,1500).map((c,i)=>({id:i,type:c.type,original:c.value,start:c.start,end:c.end,extra:c.extra}));
 }
+export async function compilePage(html,path) {
+  if(!validPath(path)||typeof html!=='string'||html.length>500000)throw new Error('page_unavailable');
+  const {main}=mainRange(html), slots=extract(main);
+  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(main)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+  return {path,hash,main,slots};
+}
 export async function pageBaseline(env,url,path) {
   if (!validPath(path) || !(await pageList(env,url)).some(p=>p.path===path)) throw new Error('invalid_document');
   const response=await env.ASSETS.fetch(new Request(new URL(path,url)));
   if(!response.ok || !(response.headers.get('content-type')||'').includes('text/html'))throw new Error('page_unavailable');
-  const html=await response.text(); if(html.length>500000)throw new Error('page_unavailable');
-  const {main}=mainRange(html), slots=extract(main);
-  const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(main)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-  return {path,hash,main,slots};
+  return compilePage(await response.text(),path);
+}
+// Generated alongside the static HTML, so a full restore needs one asset fetch
+// rather than two per page. These snapshots contain only public source text.
+export async function pageRestoreBaselines(env,url) {
+  const response=await env.ASSETS.fetch(new Request(new URL('/assets/data/night-page-restore.json',url)));
+  if(!response.ok)throw new Error('invalid_backup');
+  const raw=await response.text(); if(raw.length>2000000)throw new Error('invalid_backup');
+  let values;try{values=JSON.parse(raw);}catch{throw new Error('invalid_backup');}
+  if(!Array.isArray(values)||values.length>100)throw new Error('invalid_backup');
+  const result=new Map();
+  for(const value of values){
+    if(!validPath(value?.path)||result.has(pageId(value.path))||!/^[a-f0-9]{64}$/.test(value.hash||'')||!Array.isArray(value.slots)||value.slots.length>1500)throw new Error('invalid_backup');
+    for(let i=0;i<value.slots.length;i++){
+      const s=value.slots[i];if(s?.id!==i||!['text','link','image'].includes(s.type)||typeof s.original!=='string'||s.original.length>4000)throw new Error('invalid_backup');
+    }
+    result.set(pageId(value.path),value);
+  }
+  return result;
 }
 export function validatePage(value,base) {
   if(!value || value.baseline!==base.hash || !Array.isArray(value.changes) || value.changes.length>200) throw new Error('invalid_document');

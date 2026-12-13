@@ -76,7 +76,7 @@ function outFile(routePath) {
   return path.join(PUBLIC, clean ? clean : '.', 'index.html');
 }
 
-function main() {
+async function main() {
   const check = process.argv.includes('--check');
   const list = routes();
   const seen = new Set();
@@ -107,6 +107,20 @@ function main() {
   } else {
     fs.mkdirSync(path.dirname(pageFile), {recursive:true}); fs.writeFileSync(pageFile, pageContent);
   }
+
+  // Compact public source snapshots make multi-page backup recovery use one
+  // asset fetch instead of exceeding Workers Free subrequest limits.
+  const {compilePage} = await import('../worker/page-editor.mjs');
+  const snapshotFile = path.join(PUBLIC, 'assets/data/night-page-restore.json');
+  const snapshots = [];
+  for (const r of list.filter(r => /^\/(?:[a-z0-9-]+\/)*$/.test(r.path))) {
+    const b = await compilePage(r.html.trimStart(), r.path);
+    snapshots.push({path:b.path,hash:b.hash,slots:b.slots.map(({id,type,original}) => ({id,type,original}))});
+  }
+  const snapshotContent = JSON.stringify(snapshots) + '\n';
+  if (check) {
+    if (!fs.existsSync(snapshotFile) || fs.readFileSync(snapshotFile,'utf8') !== snapshotContent) { console.error('STALE public/assets/data/night-page-restore.json'); stale++; }
+  } else fs.writeFileSync(snapshotFile,snapshotContent);
 
   // Static source used by the experimental editor; never contains private data.
   const routineFile = path.join(PUBLIC, 'assets/data/class-routine.json');
@@ -161,6 +175,6 @@ function main() {
   console.log(check ? `OK — ${list.length} pages up to date.` : `Built ${list.length} pages + assets.`);
 }
 
-main();
+main().catch(error => { console.error(error); process.exitCode = 1; });
 
 module.exports = { routes, outFile };

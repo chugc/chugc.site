@@ -7,7 +7,13 @@ function database(){const db=new DatabaseSync(':memory:');db.exec('PRAGMA foreig
   return {db,prepare,async batch(stmts){db.exec('BEGIN');try{const result=[];for(const s of stmts)result.push(await s.run());db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}}};}
 const HTML='<!doctype html><html><head></head><body><main id="main"><p>মূল তথ্য &amp; কথা</p><p><a href="https://example.org/old">ক্লাস লিংক</a></p><img src="/assets/pic.jpg" srcset="/assets/pic.jpg 1x, /assets/pic-2.jpg 2x" alt="ছবি"><p>সতর্কতা: <strong>যাচাই করুন</strong> <a href="https://board.example/">সূত্র</a></p><!-- teacher:a:card:start --><p>শিক্ষক অপরিবর্তিত</p><!-- teacher:a:card:end --><span data-routine-time="0">৯টা</span></main></body></html>';
 const image='https://raw.githubusercontent.com/example/repo/'+ 'a'.repeat(40)+'/public/assets/uploads/00000000-0000-4000-8000-000000000000.webp';
-function assets(getHTML){return {fetch:async req=>{const p=new URL(req.url).pathname;if(p==='/assets/data/night-pages.json')return Response.json([{path:'/about/',title:'পরিচিতি'}]);if(p==='/about/')return new Response(getHTML(),{headers:{'content-type':'text/html'}});return new Response('missing',{status:404});}};}
+function assets(getHTML){return {fetch:async req=>{const p=new URL(req.url).pathname;
+  if(p==='/assets/data/night-pages.json')return Response.json([{path:'/about/',title:'পরিচিতি'}]);
+  if(p==='/assets/data/night-page-restore.json'){
+    const {compilePage}=await import('../worker/page-editor.mjs'), base=await compilePage(getHTML(),'/about/');
+    return Response.json([{path:base.path,hash:base.hash,slots:base.slots.map(({id,type,original})=>({id,type,original}))}]);
+  }
+  if(p==='/about/')return new Response(getHTML(),{headers:{'content-type':'text/html'}});return new Response('missing',{status:404});}};}
 test('page extraction protects warnings, teacher and routine blocks and rejects unsafe changes',async()=>{
   const {pageBaseline,validatePage}=await import('../worker/page-editor.mjs');const base=await pageBaseline({ASSETS:assets(()=>HTML)},'https://example.test/','/about/');
   const slots=base.slots;assert.ok(slots.some(s=>s.original==='মূল তথ্য & কথা'));assert.ok(slots.some(s=>s.type==='link'));assert.ok(slots.some(s=>s.type==='image'));
@@ -107,4 +113,32 @@ test('generated institutional source and warning statements are not editable slo
     const base=await pageBaseline(env,'https://example.test/',url);
     for(const text of protectedWords){assert.ok(base.main.includes(text),url+' original warning exists');assert.ok(!base.slots.some(s=>s.original.includes(text)),url+' warning or source is not a slot');}
   }
+});
+
+test('multi-page backup restores with a single page snapshot fetch and no partial overwrite', {skip:!DatabaseSync},async()=>{
+  const {default:worker}=await import('../worker/index.mjs'),store=await import('../worker/content-store.mjs');
+  const {pageId}=await import('../worker/page-editor.mjs');const {routineBaseline}=await import('../worker/routine-editor.mjs');
+  const {noticeBaseline,staticNoticeId}=await import('../worker/static-notices.mjs');
+  const db=database(),fresh=database(),failed=database(),root=path.resolve(__dirname,'../public'),password='bulk-restore-test-password';let requested=[];
+  const assets={fetch:async req=>{const p=new URL(req.url).pathname;requested.push(p);const rel=p==='/'?'index.html':p.endsWith('/')?p.slice(1)+'index.html':p.slice(1),f=path.resolve(root,rel);if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory())return new Response('not found',{status:404});return new Response(fs.readFileSync(f),{headers:{'content-type':f.endsWith('.html')?'text/html':f.endsWith('.json')?'application/json':'text/plain'}});}};
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'),ASSETS:assets};
+  const post=(target,p,value,cookie='')=>worker.fetch(new Request('https://example.test'+p,{method:'POST',headers:{Origin:'https://example.test','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.140',Cookie:cookie},body:JSON.stringify(value)}),{...env,CONTENT_DB:target});
+  try{
+    const snapshots=JSON.parse(fs.readFileSync(path.join(root,'assets/data/night-page-restore.json'),'utf8'));
+    assert.ok(snapshots.length>=40);
+    for(const base of snapshots){await store.createDraft(db,pageId(base.path),'page',{baseline:base.hash,changes:[],blocks:[{title:'পরীক্ষা',body:'তথ্য',link:'',image:''}]});await store.publish(db,pageId(base.path),'page',0);}
+    const routine=await routineBaseline(env,'https://example.test/');await store.createDraft(db,'routine/weekly','routine',{baseline:routine.hash,values:routine.cells.map(x=>x.subject),times:routine.times});
+    const notice=(await noticeBaseline(env,'https://example.test/'))[0];await store.createDraft(db,staticNoticeId(notice.id),'site',{baseline:notice.hash,...notice.value});
+    await store.createDraft(db,'teacher/new-00000000-0000-4000-8000-000000000001','teacher',{type:'new-v1',department:'science',name:'পরীক্ষা',post:'শিক্ষক',phone:'',photo:''});
+    const login=await post(db,'/api/night/login',{password}), cookie=login.headers.get('set-cookie').split(';')[0];
+    const backup=await (await worker.fetch(new Request('https://example.test/api/night/backup',{headers:{Cookie:cookie}}),env)).json();assert.equal(backup.documents.length,snapshots.length+3);
+    for(const [target,bad] of [[fresh,false],[failed,true]]){
+      const login2=await post(target,'/api/night/login',{password}), cookie2=login2.headers.get('set-cookie').split(';')[0];
+      const content=structuredClone(backup);if(bad)content.documents.find(d=>d.id.startsWith('page/')).draft.baseline='a'.repeat(64);
+      requested=[];const result=await post(target,'/api/night/restore-backup',content,cookie2);
+      assert.equal(result.status,bad?400:200);assert.equal(requested.filter(p=>p==='/assets/data/night-page-restore.json').length,1);
+      assert.equal(requested.length,4,'all pages, routine, teacher and notice use only four asset fetches');
+      assert.equal(target.db.prepare('SELECT count(*) n FROM content_documents').get().n,bad?0:snapshots.length+3);
+    }
+  }finally{db.db.close();fresh.db.close();failed.db.close();}
 });

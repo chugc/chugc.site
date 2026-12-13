@@ -20,9 +20,9 @@ function changes(result) { return result && result.meta && result.meta.changes |
 
 export async function createDraft(db, id, kind, value, now = new Date().toISOString()) {
   const json = validate(id, kind, value);
-  // Bound published teacher rendering and backups even when admins create records concurrently.
-  const sql = kind === 'teacher'
-    ? "INSERT INTO content_documents (id, kind, draft_json, updated_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM content_documents WHERE kind = 'teacher') < 100 ON CONFLICT(id) DO NOTHING"
+  // Keep lists, renderers and backups bounded even under concurrent creation.
+  const sql = ['teacher','notice'].includes(kind)
+    ? `INSERT INTO content_documents (id, kind, draft_json, updated_at) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM content_documents WHERE kind = '${kind}') < 100 ON CONFLICT(id) DO NOTHING`
     : 'INSERT INTO content_documents (id, kind, draft_json, updated_at) VALUES (?, ?, ?, ?) ON CONFLICT(id) DO NOTHING';
   const result = await db.prepare(sql).bind(id, kind, json, now).run();
   if (changes(result) !== 1) throw new Error('conflict');
@@ -56,6 +56,17 @@ export async function unpublish(db, id, kind, revision, now = new Date().toISOSt
   ]);
   if (changes(results[1]) !== 1) throw new Error('conflict');
   return {id, revision: revision + 1};
+}
+// Permanent deletion is limited to an unpublished draft with the expected
+// revision. The foreign-key cascade intentionally removes its history as well.
+export async function deleteUnpublished(db, id, kind, revision) {
+  if (typeof id !== 'string' || !ID.test(id) || id.includes('..') || !['notice','teacher'].includes(kind)) throw new Error('invalid_document');
+  expectedRevision(revision);
+  // D1's meta.changes may include cascading history rows, so use the returned
+  // parent row instead of treating a multi-row cascade as a failed delete.
+  const row = await db.prepare('DELETE FROM content_documents WHERE id = ? AND kind = ? AND revision = ? AND published_json IS NULL RETURNING id').bind(id,kind,revision).first();
+  if (!row || row.id !== id) throw new Error('conflict');
+  return {id,deleted:true};
 }
 export async function readPublished(db, id) {
   if (typeof id !== 'string' || !ID.test(id) || id.includes('..')) throw new Error('invalid_document');

@@ -57,6 +57,13 @@ export async function login(env, password, ip, now = Math.floor(Date.now() / 100
   if (!passwordMatches || !usernameMatches) throw new Error('invalid_credentials');
   const token = hex(crypto.getRandomValues(new Uint8Array(32)));
   await db.prepare('INSERT INTO admin_sessions (token_hash, expires_at) VALUES (?, ?)').bind(await digest(sessionKey(env) + ':' + token), now + SESSION_SECONDS).run();
+  // Bounded best-effort cleanup only after successful authentication. Never
+  // expire an active login window or session; cleanup failure must not log out
+  // an otherwise valid user. Distributed abuse still requires edge controls.
+  try {
+    await db.prepare('DELETE FROM admin_sessions WHERE token_hash IN (SELECT token_hash FROM admin_sessions WHERE expires_at <= ? ORDER BY expires_at LIMIT 100)').bind(now).run();
+    await db.prepare('DELETE FROM admin_login_limits WHERE ip_hash IN (SELECT ip_hash FROM admin_login_limits WHERE window_start <= ? ORDER BY window_start LIMIT 100)').bind(now - WINDOW_SECONDS).run();
+  } catch (_) { /* Cleanup is optional, never log sensitive material. */ }
   return `${COOKIE}=${token}; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=${SESSION_SECONDS}`;
 }
 export async function authenticated(env, request, now = Math.floor(Date.now() / 1000)) {

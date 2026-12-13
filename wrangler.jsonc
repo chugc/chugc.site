@@ -17,6 +17,12 @@
       "database_id": "47f99ae1-0b2c-4894-b3ac-1cb8f4e4ce17"
     }
   ],
+  // Preserve the public repository settings when GitHub deploys this Worker.
+  // The branch and experimental enablement are intentionally not configured.
+  "vars": {
+    "GITHUB_IMAGE_OWNER": "chugc",
+    "GITHUB_IMAGE_REPO": "chugc.site"
+  },
   // Do not declare a D1 binding for previews. Keep Preview Base settings isolated too.
   "previews": {}
 }

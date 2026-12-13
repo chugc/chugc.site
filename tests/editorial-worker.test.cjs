@@ -315,3 +315,27 @@ test('routine time edits survive old clients, draft/publication and backup', {sk
     assert.doesNotMatch(await (await get('/routine/')).text(),/৯.২০–১০.১০/);
   } finally {db.db.close();}
 });
+
+test('delete requires authentication, origin, unpublished state and exact revision', {skip:!DatabaseSync},async()=>{
+  const {default:w}=await worker,db=setup(),password='delete-test-password';
+  const env={NIGHT_EXPERIMENTAL:'enabled',CONTENT_DB:db,ADMIN_PASSWORD_HASH:createHash('sha256').update(password).digest('hex'),ASSETS:{fetch:async()=>new Response('',{status:404})}};
+  const post=(p,value,cookie='',origin='https://example.test')=>w.fetch(new Request('https://example.test'+p,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.120',Cookie:cookie},body:JSON.stringify(value)}),env);
+  try {
+    assert.equal((await post('/api/night/delete',{})).status,401);
+    const cookie=(await post('/api/night/login',{password})).headers.get('set-cookie').split(';')[0];
+    const saved=await (await post('/api/night/save',{id:null,value:{title:'test',body:'test'}},cookie)).json();
+    assert.equal((await post('/api/night/delete',{id:saved.id,revision:0},cookie,'https://evil.test')).status,403);
+    assert.equal((await post('/api/night/publish',{id:saved.id,revision:0},cookie)).status,200);
+    assert.equal((await post('/api/night/delete',{id:saved.id,revision:1},cookie)).status,409);
+    assert.equal((await post('/api/night/unpublish',{id:saved.id,revision:1},cookie)).status,200);
+    assert.equal((await post('/api/night/delete',{id:saved.id,revision:1},cookie)).status,409);
+    assert.equal((await post('/api/night/delete',{id:saved.id,revision:2},cookie)).status,200);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM content_revisions WHERE document_id=?').get(saved.id).n,0);
+    assert.equal((await post('/api/night/teacher-delete',{id:'science-0',revision:0},cookie)).status,400);
+    const teacher=await (await post('/api/night/teacher-save',{id:null,revision:null,value:{type:'new-v1',department:'science',name:'পরীক্ষা',post:'শিক্ষক',phone:'',photo:''}},cookie)).json();
+    assert.equal((await post('/api/night/teacher-publish',{id:teacher.teacherId,revision:0},cookie)).status,200);
+    assert.equal((await post('/api/night/teacher-delete',{id:teacher.teacherId,revision:1},cookie)).status,409);
+    assert.equal((await post('/api/night/teacher-unpublish',{id:teacher.teacherId,revision:1},cookie)).status,200);
+    assert.equal((await post('/api/night/teacher-delete',{id:teacher.teacherId,revision:2},cookie)).status,200);
+  }finally{db.db.close();}
+});

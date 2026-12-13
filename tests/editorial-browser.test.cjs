@@ -132,6 +132,10 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.waitForFunction(() => document.querySelector('#teacher-name').value === 'পরীক্ষামূলক নতুন শিক্ষক');
     page.once('dialog', d => d.accept()); await page.locator('#teacher-unpublish').click();
     await page.getByText('শিক্ষকের পরিবর্তনের প্রকাশ বন্ধ হয়েছে।').waitFor();
+    page.once('dialog',d=>d.accept()); await page.locator('#teacher-delete').click();
+    await page.getByText('নতুন শিক্ষক ও ইতিহাস মুছে ফেলা হয়েছে।').waitFor();
+    await page.locator('#teacher-load').click(); await page.getByText('শিক্ষক তালিকা খোলা হয়েছে।').waitFor();
+    assert.equal(await page.locator('#teacher-list option').filter({hasText:'পরীক্ষামূলক নতুন শিক্ষক'}).count(),0);
     await page.locator('#routine-load').click();
     await page.locator('#routine-cell-0').waitFor({state:'visible'});
     await page.locator('#routine-cell-0').fill('পরীক্ষার বিষয় <script>');
@@ -197,7 +201,12 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     assert.equal(await page.locator('img[alt="Mahadin-এর ছবি"]').getAttribute('src'),fakeImage);
     assert.equal(await page.locator('img[alt="Mahadin-এর ছবি"]').getAttribute('srcset'),fakeImage);
     await page.goto('http://localhost:' + server.address().port + '/night/');
-    await page.locator('#editor').waitFor({state:'visible'}); await page.locator('#logout').click();
+    await page.locator('#editor').waitFor({state:'visible'});
+    await page.locator('#documents').selectOption(''); await page.locator('#title').fill('মুছে ফেলার পরীক্ষা'); await page.locator('#body').fill('কেবল খসড়া');
+    await page.locator('#document-form button[type=submit]').click(); await page.getByText('খসড়া সংরক্ষিত। প্রকাশ না করা পর্যন্ত পাঠকরা পরিবর্তন দেখবেন না।').waitFor();
+    page.once('dialog',d=>d.accept()); await page.locator('#delete-document').click(); await page.getByText('আপডেট ও তার ইতিহাস মুছে ফেলা হয়েছে।').waitFor();
+    assert.equal(await page.locator('#documents option').filter({hasText:'মুছে ফেলার পরীক্ষা'}).count(),0);
+    await page.locator('#logout').click();
     await page.locator('#login').waitFor({state:'visible'});
   } finally { await browser.close(); await new Promise(resolve => server.close(resolve)); db.close(); }
 });
