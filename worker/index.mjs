@@ -1,7 +1,7 @@
 import {handle as feedback} from './feedback.mjs';
 import {serveSite} from './site.mjs';
 import {handleAdmin} from './admin.mjs';
-import {addEditorial} from './editorial.mjs';
+import {addEditorial, publicLiveUpdates} from './editorial.mjs';
 import {addRoutine} from './routine-editor.mjs';
 import {addStaticNotices} from './static-notices.mjs';
 import {addTeachers} from './static-teachers.mjs';
@@ -43,6 +43,10 @@ export default {
     // The editor is incomplete. Production stays disabled unless explicitly
     // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/api/site-live-updates') {
+      if (!nightEnabled) return new Response('Not found', {status:404,headers:{'Cache-Control':'no-store'}});
+      return publicLiveUpdates(request,env);
+    }
     if (path === '/api/night/test-health') {
       if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store'}});
       if (request.method !== 'GET') return new Response(null, {status:405, headers:{'Cache-Control':'no-store'}});

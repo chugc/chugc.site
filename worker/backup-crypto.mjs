@@ -13,6 +13,7 @@ async function keyFromSecret(secret) {
   if (bytes.length !== 32 || canonical(bytes) !== secret) throw new Error('backup_key_not_configured');
   return crypto.subtle.importKey('raw', bytes, {name:'AES-GCM'}, false, ['encrypt','decrypt']);
 }
+export async function validateBackupSecret(secret) { await keyFromSecret(secret); }
 function toBytes(value) { return value instanceof Uint8Array ? value : value instanceof ArrayBuffer ? new Uint8Array(value) : null; }
 
 // Binary layout: magic (4), random 96-bit IV (12), authenticated ciphertext

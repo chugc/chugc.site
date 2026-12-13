@@ -7,7 +7,7 @@ const encoder = new TextEncoder();
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const compact = object => b64url(encoder.encode(JSON.stringify(object)));
 
-function configuration(env) {
+export function imageConfiguration(env) {
   const owner = env.GITHUB_IMAGE_OWNER, repo = env.GITHUB_IMAGE_REPO, branch = env.GITHUB_IMAGE_BRANCH;
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner || '') ||
       !/^[A-Za-z0-9_.-]{1,100}$/.test(repo || '') || repo === '.' || repo === '..' ||
@@ -86,7 +86,7 @@ function pkcs1ToPkcs8(pkcs1) {
   const octet = [0x04, ...derLength(pkcs1.length)];
   return new Uint8Array([0x30, ...derLength(prefix.length + octet.length + pkcs1.length), ...prefix, ...octet, ...pkcs1]);
 }
-async function appJwt(env) {
+export async function appJwt(env) {
   const pem = env.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n').trim();
   // GitHub downloads PKCS#1 RSA keys. Web Crypto imports PKCS#8, so wrap the
   // same bytes in a PKCS#8 envelope rather than requiring a key conversion.
@@ -112,7 +112,7 @@ async function responseJson(response) {
 // The generated opaque filename avoids trusting uploaded names or path input.
 // Returns an immutable commit-pinned public URL; GitHub repository must be public.
 export async function uploadImage(env, bytes, fetcher = fetch) {
-  const {owner, repo, branch} = configuration(env);
+  const {owner, repo, branch} = imageConfiguration(env);
   const {mime, ext} = identify(bytes);
   const jwt = await appJwt(env);
   const headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'chugc-image-manager'};
@@ -138,7 +138,7 @@ export async function uploadImage(env, bytes, fetcher = fetch) {
 // GitHub response body, or settings. No repository writes are made here.
 export async function checkImageConnection(env, fetcher = fetch) {
   let config;
-  try { config = configuration(env); } catch { return {ok:false, stage:'configuration'}; }
+  try { config = imageConfiguration(env); } catch { return {ok:false, stage:'configuration'}; }
   let jwt;
   try { jwt = await appJwt(env); } catch { return {ok:false, stage:'private-key'}; }
   const headers = {'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', 'User-Agent':'chugc-image-manager'};
