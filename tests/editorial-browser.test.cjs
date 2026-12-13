@@ -38,9 +38,9 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
   const browser = await chromium.launch({executablePath, args:['--no-sandbox','--disable-dev-shm-usage']});
   try {
     const page = await browser.newPage({viewport:{width:375,height:844}});
-    let uploaded, failUpload = false;
+    let uploaded, uploadCount = 0, failUpload = false;
     const fakeImage = 'https://raw.githubusercontent.com/example/example-repo/' + 'a'.repeat(40) + '/public/assets/uploads/00000000-0000-4000-8000-000000000000.webp';
-    await page.route('**/api/night/upload', async route => { uploaded = route.request().postDataBuffer(); await route.fulfill({status:failUpload ? 502 : 200, contentType:'application/json', body:JSON.stringify(failUpload ? {error:'github_upload_failed'} : {url:fakeImage})}); });
+    await page.route('**/api/night/upload', async route => { uploadCount++; uploaded = route.request().postDataBuffer(); await route.fulfill({status:failUpload ? 502 : 200, contentType:'application/json', body:JSON.stringify(failUpload ? {error:'github_upload_failed'} : {url:fakeImage})}); });
     await page.route('https://raw.githubusercontent.com/**', route => route.abort());
     await page.goto('http://localhost:' + server.address().port + '/night/setup/');
     await page.locator('#generate').click();
@@ -56,8 +56,43 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     await page.locator('#image-check-status').getByText('সেটিং অসম্পূর্ণ [configuration]').waitFor();
     await page.locator('#title').fill('নতুন তথ্য'); await page.locator('#body').fill('পরীক্ষামূলক আপডেট');
     await page.locator('#link').fill('/routine/');
+    await page.locator('#expires-on').fill('2099-12-31');
     await page.locator('#upload-button').click();
-    await page.locator('#upload-status').getByText('সর্বোচ্চ ৫১২ KB আকারের JPG, PNG বা WebP দিন।').waitFor();
+    const badImageMessage='সর্বোচ্চ ৭ MB-এর সঠিক JPG, PNG বা WebP ছবি দিন। ছবি প্রস্তুত করা না গেলে ছোট রেজোলিউশনের ছবি চেষ্টা করুন।';
+    await page.locator('#upload-status').getByText(badImageMessage).waitFor();
+    const source = fs.readFileSync(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
+    const padded = Buffer.concat([source,Buffer.alloc(7*1024*1024-source.length)]);
+    await page.locator('#upload').setInputFiles({name:'maximum.jpg',mimeType:'image/jpeg',buffer:padded});
+    await page.locator('#upload-button').click();
+    await page.locator('#upload-status').getByText('ছবি সংরক্ষিত। খসড়া সংরক্ষণ করে প্রকাশ করুন।').waitFor();
+    assert.ok(uploaded.length <= 512*1024, '7 MiB input is automatically compressed');
+    const beforeRejected=uploadCount;
+    await page.locator('#upload').setInputFiles({name:'too-large.jpg',mimeType:'image/jpeg',buffer:Buffer.concat([padded,Buffer.alloc(1)])});
+    await page.locator('#upload-button').click();
+    await page.locator('#upload-status').getByText(badImageMessage).waitFor();
+    assert.equal(uploadCount,beforeRejected,'oversized file never reaches the server');
+    const complex=await page.evaluate(async()=>{
+      const canvas=document.createElement('canvas'); canvas.width=1200; canvas.height=1200;
+      const ctx=canvas.getContext('2d'), pixels=ctx.createImageData(1200,1200); let state=123456789;
+      for(let i=0;i<pixels.data.length;i+=4){ state^=state<<13; state^=state>>>17; state^=state<<5; pixels.data[i]=state&255; pixels.data[i+1]=(state>>>8)&255; pixels.data[i+2]=(state>>>16)&255; pixels.data[i+3]=255; }
+      ctx.putImageData(pixels,0,0);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      const optimized=await window.NightImagePrep.prepare(new File([blob],'complex.png',{type:'image/png'}));
+      return {before:blob.size,after:optimized.size,type:optimized.type};
+    });
+    assert.ok(complex.before<7*1024*1024 && complex.before>512*1024);
+    assert.ok(complex.after<=512*1024 && ['image/webp','image/png'].includes(complex.type));
+    const guarded=await page.evaluate(async()=>{
+      const header=new Uint8Array(33), view=new DataView(header.buffer);
+      header.set([137,80,78,71,13,10,26,10]); view.setUint32(8,13);
+      header.set([73,72,68,82],12); view.setUint32(16,50000); view.setUint32(20,50000);
+      const original=window.createImageBitmap; let decoded=false, rejected=false;
+      window.createImageBitmap=async()=>{decoded=true; throw Error('unexpected decode');};
+      try { await window.NightImagePrep.prepare(new File([header],'huge.png',{type:'image/png'})); } catch { rejected=true; }
+      finally { window.createImageBitmap=original; }
+      return {decoded,rejected};
+    });
+    assert.equal(guarded.rejected,true);assert.equal(guarded.decoded,false,'unsafe dimensions are rejected before decoding');
     await page.locator('#upload').setInputFiles(path.join(__dirname, '../public/assets/teachers/principal.jpg'));
     failUpload = true; await page.locator('#upload-button').click();
     await page.locator('#upload-status').getByText('GitHub-এ ছবি পাঠানো যায়নি। App-এর অনুমতি ও সেটিং পরীক্ষা করতে হবে।').waitFor();
@@ -74,14 +109,15 @@ test('admin logs in, drafts, publishes and logs out in a mobile browser', {skip:
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export-backup').click()]);
     const bytes = fs.readFileSync(await download.path());
     assert.equal(JSON.parse(bytes.toString()).documents[0].published.title, 'নতুন তথ্য');
+    assert.equal(JSON.parse(bytes.toString()).documents[0].published.expiresOn, '2099-12-31');
     assert.equal(bytes.toString(), JSON.stringify(JSON.parse(bytes.toString())), 'downloaded backup is compact and fits the import limit');
     await page.locator('#backup-file').setInputFiles({name:'backup.json', mimeType:'application/json', buffer:bytes});
     page.once('dialog', d => d.accept()); await page.locator('#import-backup').click();
     await page.getByText('ব্যাকআপ ফিরিয়ে আনা যায়নি। ফাইল যাচাই করুন এবং ডেটাবেস সম্পূর্ণ খালি কি না দেখুন।').waitFor();
     // Older indented exports can exceed 1 MiB even though their compact body
     // fits the server limit. Confirm that such a file reaches the server.
-    const padded = Buffer.concat([bytes, Buffer.alloc(1024*1024, ' ')]);
-    await page.locator('#backup-file').setInputFiles({name:'older.json', mimeType:'application/json', buffer:padded});
+    const paddedBackup = Buffer.concat([bytes, Buffer.alloc(1024*1024, ' ')]);
+    await page.locator('#backup-file').setInputFiles({name:'older.json', mimeType:'application/json', buffer:paddedBackup});
     page.once('dialog', d => d.accept());
     const [restoreResponse] = await Promise.all([page.waitForResponse(r => r.url().endsWith('/api/night/restore-backup')), page.locator('#import-backup').click()]);
     assert.notEqual(restoreResponse.status(), 200, 'nonempty database must not be overwritten');

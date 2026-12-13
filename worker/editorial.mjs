@@ -1,15 +1,18 @@
 import {editorialLink} from './editorial-links.mjs';
 import {isEditorialImage} from './image-links.mjs';
+import {noticeHasExpired} from './notice-expiry.mjs';
 const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function render(rows) {
-  const items = [];
+  const items = [], now = Date.now();
   for (const row of rows) {
     let data; try { data = JSON.parse(row.published_json); } catch { continue; }
     if (!data || typeof data.title !== 'string' || typeof data.body !== 'string' || !data.title.trim() || !data.body.trim() || data.title.length > 160 || data.body.length > 4000) continue;
+    try { if (noticeHasExpired(data.expiresOn,now)) continue; } catch { continue; }
     const image = typeof data.image === 'string' && isEditorialImage(data.image) ? `<img src="${escape(data.image)}" alt="" loading="lazy" style="display:block;max-width:100%;height:auto;margin-top:12px">` : '';
     const safeLink = editorialLink(data.link);
     const link = safeLink ? `<p><a href="${escape(safeLink)}" rel="noopener noreferrer">বিস্তারিত দেখুন</a></p>` : '';
     items.push(`<article class="card"><h3 style="font-size:1.05rem">${escape(data.title)}</h3><p style="white-space:pre-wrap">${escape(data.body)}</p>${link}${image}</article>`);
+    if (items.length === 30) break;
   }
   return items.length ? `<section aria-label="সাইটের প্রকাশিত আপডেট" class="stack" style="--stack-gap:12px;margin:14px 0"><p class="small muted">সাইট টিমের প্রকাশিত আপডেট; কলেজের আনুষ্ঠানিক বিজ্ঞপ্তির বিকল্প নয়।</p>${items.join('')}</section>` : '';
 }
@@ -20,7 +23,7 @@ export async function addEditorial(response, env, request) {
   if (!html.includes('<!-- editorial-updates -->')) return new Response(html, response);
   let updates;
   try {
-    const result = await env.CONTENT_DB.prepare("SELECT published_json FROM content_documents WHERE kind = 'notice' AND published_json IS NOT NULL ORDER BY published_at DESC, id DESC LIMIT 30").all();
+    const result = await env.CONTENT_DB.prepare("SELECT published_json FROM content_documents WHERE kind = 'notice' AND published_json IS NOT NULL ORDER BY published_at DESC, id DESC LIMIT 100").all();
     updates = render(result.results || []);
   } catch (_) { updates = '<p class="small muted" role="status">নতুন অনলাইন আপডেট এই মুহূর্তে দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।</p>'; }
   const headers = new Headers(response.headers);
