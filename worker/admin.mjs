@@ -38,7 +38,12 @@ const ADMIN_HTML = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><
 export async function handleAdmin(request, env) {
   const url = new URL(request.url), path = url.pathname;
   if (url.protocol !== 'https:' && url.hostname !== 'localhost') return json(403, {error:'https_required'});
-  if (path === '/night/' && request.method === 'GET') return new Response(ADMIN_HTML.replace('<!-- image-connection-check -->', '<button id="image-check" type="button">GitHub সংযোগ পরীক্ষা</button><p id="image-check-status" role="status" aria-live="polite"></p>'), {headers:{...noStore, 'Content-Type':'text/html; charset=utf-8', 'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer'}});
+  if (path === '/night/' && request.method === 'GET') {
+    const imageNotice = env.NIGHT_D1_IMAGES === 'enabled'
+      ? '<p class="small muted">ছবি D1-এ সংরক্ষিত হবে। GitHub-এ ছবির স্বয়ংক্রিয় ব্যাকআপ এখনো চালু নয়; প্রকাশের আগেও ছবির লিংক জানা থাকলে দেখা যাবে।</p>'
+      : '<button id="image-check" type="button">GitHub সংযোগ পরীক্ষা</button><p id="image-check-status" role="status" aria-live="polite"></p>';
+    return new Response(ADMIN_HTML.replace('<!-- image-connection-check -->', imageNotice), {headers:{...noStore, 'Content-Type':'text/html; charset=utf-8', 'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'", 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer'}});
+  }
   if (!path.startsWith('/api/night/')) return json(404, {error:'not_found'});
   if (!env.CONTENT_DB || !/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || '')) return json(503, {error:'not_configured'});
   if (!['GET','POST'].includes(request.method)) return json(405, {error:'method'});

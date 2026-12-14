@@ -25,6 +25,7 @@
   // Never put passwords, GitHub keys, or tokens in this configuration.
   "vars": {
     "NIGHT_EXPERIMENTAL": "enabled",
+    "NIGHT_D1_IMAGES": "enabled",
     "NIGHT_PASSWORD_SETUP": "enabled",
     // Test uploads must stay on this session's branch, never main.
     "GITHUB_IMAGE_OWNER": "chugc",
