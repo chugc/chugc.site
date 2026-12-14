@@ -51,14 +51,19 @@ export default {
       if (!nightEnabled || env.NIGHT_PASSWORD_SETUP !== 'enabled') return new Response('Not found', {status:404, headers:{'Cache-Control':'no-store'}});
       if (request.method !== 'GET') return new Response(null, {status:405, headers:{'Cache-Control':'no-store'}});
       return (async () => {
-        let schemaReady = false;
+        let schemaReady = false, imageSchemaReady = false, liveIndexReady = false;
         if (env.CONTENT_DB) {
           try {
             const row = await env.CONTENT_DB.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('content_documents','content_revisions','admin_sessions','admin_login_limits')").first();
             schemaReady = row?.n === 4;
           } catch (_) { /* Report only a boolean, never DB errors or data. */ }
+          try {
+            const row = await env.CONTENT_DB.prepare("SELECT (SELECT count(*) FROM sqlite_master WHERE type='table' AND name='night_images') AS image_table, (SELECT count(*) FROM sqlite_master WHERE type='index' AND name='content_published_notices_order') AS live_index, (SELECT count(*) FROM d1_migrations WHERE name='0003_images.sql') AS image_migration, (SELECT count(*) FROM d1_migrations WHERE name='0004_live_notices_index.sql') AS index_migration").first();
+            imageSchemaReady = row?.image_table === 1 && row?.image_migration === 1;
+            liveIndexReady = row?.live_index === 1 && row?.index_migration === 1;
+          } catch (_) { /* Missing schema/ledger is not reported as ready. */ }
         }
-        return Response.json({databaseBound:!!env.CONTENT_DB, passwordConfigured:/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || ''), schemaReady}, {headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
+        return Response.json({databaseBound:!!env.CONTENT_DB, passwordConfigured:/^[a-f0-9]{64}$/.test(env.ADMIN_PASSWORD_HASH || ''), schemaReady, imageSchemaReady, liveIndexReady}, {headers:{'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow'}});
       })();
     }
     if (path === '/night/setup/' || path === '/night/setup-custom/') {
