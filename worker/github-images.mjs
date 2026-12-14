@@ -7,7 +7,7 @@ const encoder = new TextEncoder();
 const b64url = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 const compact = object => b64url(encoder.encode(JSON.stringify(object)));
 
-function configuration(env) {
+export function imageConfiguration(env) {
   const owner = env.GITHUB_IMAGE_OWNER, repo = env.GITHUB_IMAGE_REPO, branch = env.GITHUB_IMAGE_BRANCH;
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(owner || '') ||
       !/^[A-Za-z0-9_.-]{1,100}$/.test(repo || '') || repo === '.' || repo === '..' ||
@@ -16,7 +16,7 @@ function configuration(env) {
       typeof env.GITHUB_APP_PRIVATE_KEY !== 'string') throw new Error('image_storage_not_configured');
   return {owner, repo, branch};
 }
-function identify(bytes) {
+export function identify(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.length < 24 || bytes.length > MAX_IMAGE_BYTES) throw new Error('invalid_image');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const word = p => String.fromCharCode(...bytes.subarray(p, p + 4));
@@ -86,7 +86,7 @@ function pkcs1ToPkcs8(pkcs1) {
   const octet = [0x04, ...derLength(pkcs1.length)];
   return new Uint8Array([0x30, ...derLength(prefix.length + octet.length + pkcs1.length), ...prefix, ...octet, ...pkcs1]);
 }
-async function appJwt(env) {
+export async function appJwt(env) {
   const pem = env.GITHUB_APP_PRIVATE_KEY.replace(/\\n/g, '\n').trim();
   // GitHub downloads PKCS#1 RSA keys. Web Crypto imports PKCS#8, so wrap the
   // same bytes in a PKCS#8 envelope rather than requiring a key conversion.
@@ -102,6 +102,8 @@ async function appJwt(env) {
   const input = compact({alg: 'RS256', typ: 'JWT'}) + '.' + compact({iat: now - 60, exp: now + 540, iss: env.GITHUB_APP_ID});
   return input + '.' + b64url(new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, encoder.encode(input))));
 }
+// Workers does not support redirect:'error'. 'manual' prevents credentials from
+// following redirects; response.ok rejects all 3xx responses explicitly.
 async function responseJson(response) {
   if (!response.ok) throw new Error('github_request_failed');
   try { return await response.json(); } catch { throw new Error('github_request_failed'); }
@@ -110,12 +112,12 @@ async function responseJson(response) {
 // The generated opaque filename avoids trusting uploaded names or path input.
 // Returns an immutable commit-pinned public URL; GitHub repository must be public.
 export async function uploadImage(env, bytes, fetcher = fetch) {
-  const {owner, repo, branch} = configuration(env);
+  const {owner, repo, branch} = imageConfiguration(env);
   const {mime, ext} = identify(bytes);
   const jwt = await appJwt(env);
   const headers = {'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'chugc-image-manager'};
   const access = await responseJson(await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${jwt}`, 'Content-Type': 'application/json'},
+    method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${jwt}`, 'Content-Type': 'application/json'},
     body: JSON.stringify({repositories: [repo], permissions: {contents: 'write'}}),
   }));
   if (typeof access.token !== 'string' || !access.token) throw new Error('github_request_failed');
@@ -124,10 +126,43 @@ export async function uploadImage(env, bytes, fetcher = fetch) {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
   const result = await responseJson(await fetcher(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`, {
-    method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${access.token}`, 'Content-Type': 'application/json'},
+    method: 'PUT', redirect: 'manual', signal: AbortSignal.timeout(15000), headers: {...headers, 'Authorization': `Bearer ${access.token}`, 'Content-Type': 'application/json'},
     body: JSON.stringify({message: 'Add uploaded site image', content: btoa(binary), branch}),
   }));
   const commit = result && result.commit && result.commit.sha;
   if (!/^[a-f0-9]{40}$/.test(commit || '')) throw new Error('github_request_failed');
   return {url: `https://raw.githubusercontent.com/${owner}/${repo}/${commit}/${path}`, mime, bytes: bytes.length};
+}
+
+// Authenticated caller only. Do not log or return the key, JWT, token,
+// GitHub response body, or settings. No repository writes are made here.
+export async function checkImageConnection(env, fetcher = fetch) {
+  let config;
+  try { config = imageConfiguration(env); } catch { return {ok:false, stage:'configuration'}; }
+  let jwt;
+  try { jwt = await appJwt(env); } catch { return {ok:false, stage:'private-key'}; }
+  const headers = {'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', 'User-Agent':'chugc-image-manager'};
+  // Exception names are strictly allowlisted; messages, stack traces, response
+  // bodies, JWTs and tokens must never reach the caller or logs.
+  const errorName = e => ['TypeError','TimeoutError','AbortError','SyntaxError','Error'].includes(e?.name) ? e.name : 'Other';
+  let response;
+  try {
+    response = await fetcher(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, {
+      method:'POST', redirect:'manual', signal:AbortSignal.timeout(15000),
+      headers:{...headers, Authorization:`Bearer ${jwt}`, 'Content-Type':'application/json'},
+      body:JSON.stringify({repositories:[config.repo], permissions:{contents:'write'}})
+    });
+  } catch (e) {return {ok:false,stage:'installation-network',error:errorName(e)};}
+  if (!response.ok) return {ok:false,stage:'installation',status:response.status};
+  let data;
+  try {data = await response.json();} catch (e) {return {ok:false,stage:'installation-response',error:errorName(e)};}
+  if (typeof data.token !== 'string' || !data.token) return {ok:false,stage:'installation-response'};
+  let branch;
+  try {
+    branch = await fetcher(`https://api.github.com/repos/${config.owner}/${config.repo}/branches/${encodeURIComponent(config.branch)}`, {
+      method:'GET', redirect:'manual', signal:AbortSignal.timeout(15000), headers:{...headers, Authorization:`Bearer ${data.token}`}
+    });
+  } catch (e) {return {ok:false,stage:'branch-network',error:errorName(e)};}
+  if (!branch.ok) return {ok:false,stage:'branch',status:branch.status};
+  return {ok:true,stage:'ready'};
 }

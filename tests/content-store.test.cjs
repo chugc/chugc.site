@@ -41,3 +41,39 @@ test('draft changes are private, publishing records old content and rejects stal
     await assert.rejects(s.createDraft(db, 'a', 'notice', {large:'x'.repeat(131073)}), /invalid_document/);
   } finally { db.db.close(); }
 });
+
+test('teacher draft creation is capped atomically at 100 records', {skip: !DatabaseSync}, async () => {
+  const {createDraft}=await import('../worker/content-store.mjs');
+  const db=d1();
+  try {
+    for (let i=0;i<100;i++) await createDraft(db, 'teacher/test-'+i, 'teacher', {name:'test'});
+    await assert.rejects(createDraft(db,'teacher/overflow','teacher',{name:'test'}),/conflict/);
+    assert.equal(db.db.prepare("SELECT count(*) AS n FROM content_documents WHERE kind = 'teacher'").get().n,100);
+    await createDraft(db,'notice/test','notice',{title:'still works'});
+  } finally {db.db.close();}
+});
+
+test('notices are bounded and only unpublished current revisions can be deleted', {skip: !DatabaseSync}, async () => {
+  const {createDraft,saveDraft,publish,unpublish,deleteUnpublished}=await store, db=d1();
+  try {
+    for(let i=0;i<100;i++)await createDraft(db,'notice/test-'+i,'notice',{title:'test'});
+    await assert.rejects(createDraft(db,'notice/overflow','notice',{title:'test'}),/conflict/);
+    await publish(db,'notice/test-0','notice',0);
+    await assert.rejects(deleteUnpublished(db,'notice/test-0','notice',1),/conflict/);
+    await saveDraft(db,'notice/test-0','notice',{title:'edited'},1);
+    await publish(db,'notice/test-0','notice',2);
+    await unpublish(db,'notice/test-0','notice',3);
+    await assert.rejects(deleteUnpublished(db,'notice/test-0','notice',3),/conflict/);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM content_revisions WHERE document_id=?').get('notice/test-0').n,2);
+    await deleteUnpublished(db,'notice/test-0','notice',4);
+    assert.equal(db.db.prepare('SELECT count(*) n FROM content_revisions WHERE document_id=?').get('notice/test-0').n,0);
+    await createDraft(db,'notice/overflow','notice',{title:'test'});
+    await assert.rejects(deleteUnpublished(db,'notice/overflow','routine',0),/invalid_document/);
+  } finally {db.db.close();}
+});
+
+test('D1 deletion uses RETURNING because cascade changes can exceed one', async () => {
+  const {deleteUnpublished}=await store; let usedReturning=false;
+  const db={prepare(sql){return {bind(...args){return {async first(){assert.match(sql,/RETURNING id/);usedReturning=true;return {id:args[0]};},async run(){throw new Error('meta changes include cascades');}};}};}};
+  assert.deepEqual(await deleteUnpublished(db,'notice/test','notice',2),{id:'notice/test',deleted:true});assert.equal(usedReturning,true);
+});

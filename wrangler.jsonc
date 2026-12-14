@@ -9,7 +9,7 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/*", "!/assets/*", "!/sw.js", "!/manifest.webmanifest"]
   },
-  // Production binding only; no migrations or editor activation are implied.
+  // Shared production D1. Image and notice-index migrations were verified.
   "d1_databases": [
     {
       "binding": "CONTENT_DB",
@@ -17,6 +17,15 @@
       "database_id": "47f99ae1-0b2c-4894-b3ac-1cb8f4e4ce17"
     }
   ],
+  // Limited Night launch: setup pages and automatic archival/deletion stay off.
+  // Username, salt and password verifier are separately configured secrets.
+  "vars": {
+    "NIGHT_EXPERIMENTAL": "enabled",
+    "NIGHT_D1_IMAGES": "enabled",
+    "NIGHT_REQUIRE_CHOSEN_LOGIN": "enabled",
+    "GITHUB_IMAGE_OWNER": "chugc",
+    "GITHUB_IMAGE_REPO": "chugc.site"
+  },
   // Do not declare a D1 binding for previews. Keep Preview Base settings isolated too.
   "previews": {}
 }

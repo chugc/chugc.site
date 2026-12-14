@@ -7,7 +7,7 @@
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { ROOT, PUBLIC } = require('./lib/core.cjs');
+const { ROOT, PUBLIC, data } = require('./lib/core.cjs');
 const S = require('./lib/structure.cjs');
 const { buildSearchIndex } = require('./lib/search.cjs');
 
@@ -76,7 +76,7 @@ function outFile(routePath) {
   return path.join(PUBLIC, clean ? clean : '.', 'index.html');
 }
 
-function main() {
+async function main() {
   const check = process.argv.includes('--check');
   const list = routes();
   const seen = new Set();
@@ -97,6 +97,58 @@ function main() {
       fs.writeFileSync(file, html);
       written.push(path.relative(ROOT, file));
     }
+  }
+
+  // Explicit route allowlist for the experimental per-page editor.
+  const pageFile = path.join(PUBLIC, 'assets/data/night-pages.json');
+  const pageContent = JSON.stringify(list.filter(r => /^\/(?:[a-z0-9-]+\/)*$/.test(r.path)).map(r => ({path:r.path,title:((r.html.match(/<title>([^<]+)<\/title>/) || [])[1] || r.path)}))) + '\n';
+  if (check) {
+    if (!fs.existsSync(pageFile) || fs.readFileSync(pageFile, 'utf8') !== pageContent) { console.error('STALE public/assets/data/night-pages.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(pageFile), {recursive:true}); fs.writeFileSync(pageFile, pageContent);
+  }
+
+  // Compact public source snapshots make multi-page backup recovery use one
+  // asset fetch instead of exceeding Workers Free subrequest limits.
+  const {compilePage} = await import('../worker/page-editor.mjs');
+  const snapshotFile = path.join(PUBLIC, 'assets/data/night-page-restore.json');
+  const snapshots = [];
+  for (const r of list.filter(r => /^\/(?:[a-z0-9-]+\/)*$/.test(r.path))) {
+    const b = await compilePage(r.html.trimStart(), r.path);
+    snapshots.push({path:b.path,hash:b.hash,slots:b.slots.map(({id,type,original}) => ({id,type,original}))});
+  }
+  const snapshotContent = JSON.stringify(snapshots) + '\n';
+  if (check) {
+    if (!fs.existsSync(snapshotFile) || fs.readFileSync(snapshotFile,'utf8') !== snapshotContent) { console.error('STALE public/assets/data/night-page-restore.json'); stale++; }
+  } else fs.writeFileSync(snapshotFile,snapshotContent);
+
+  // Static source used by the experimental editor; never contains private data.
+  const routineFile = path.join(PUBLIC, 'assets/data/class-routine.json');
+  const routineContent = JSON.stringify(data.classRoutine) + '\n';
+  if (check) {
+    if (!fs.existsSync(routineFile) || fs.readFileSync(routineFile, 'utf8') !== routineContent) { console.error('STALE public/assets/data/class-routine.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(routineFile), {recursive: true});
+    fs.writeFileSync(routineFile, routineContent);
+  }
+
+  const noticeFile = path.join(PUBLIC, 'assets/data/site-notices.json');
+  const noticeContent = JSON.stringify(data.notices.notices) + '\n';
+  if (check) {
+    if (!fs.existsSync(noticeFile) || fs.readFileSync(noticeFile, 'utf8') !== noticeContent) { console.error('STALE public/assets/data/site-notices.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(noticeFile), {recursive: true});
+    fs.writeFileSync(noticeFile, noticeContent);
+  }
+
+  const teacherFile = path.join(PUBLIC, 'assets/data/site-teachers.json');
+  const teacherData = [{id:'principal', teacher:data.teachers.principal}, ...data.teachers.departments.flatMap(d => d.teachers.map((teacher,i) => ({id:d.id + '-' + i, department:d.name, teacher})))];
+  const teacherContent = JSON.stringify(teacherData) + '\n';
+  if (check) {
+    if (!fs.existsSync(teacherFile) || fs.readFileSync(teacherFile, 'utf8') !== teacherContent) { console.error('STALE public/assets/data/site-teachers.json'); stale++; }
+  } else {
+    fs.mkdirSync(path.dirname(teacherFile), {recursive: true});
+    fs.writeFileSync(teacherFile, teacherContent);
   }
 
   // assets generated from data
@@ -123,6 +175,6 @@ function main() {
   console.log(check ? `OK — ${list.length} pages up to date.` : `Built ${list.length} pages + assets.`);
 }
 
-main();
+main().catch(error => { console.error(error); process.exitCode = 1; });
 
 module.exports = { routes, outFile };

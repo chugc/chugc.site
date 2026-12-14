@@ -36,7 +36,8 @@ ${items.map((s) => `    <div class="stat"><b class="bn-num">${s.value}</b><span>
 /* ---------- notices ---------- */
 function noticeRow(n) {
   const [day, monthYear] = n.dateBn.split(' ');
-  return `      <a class="notice" href="${escapeAttr(n.href)}">
+  if (!/^[a-z0-9-]+$/.test(n.id)) throw new Error('Invalid notice ID');
+  return `<!-- static-notice:${n.id}:start -->      <a class="notice" href="${escapeAttr(n.href)}">
         <span class="notice__date"><b class="bn-num">${escape(day)}</b>${escape(n.dateBn.split(' ').slice(1).join(' '))}</span>
         <span>
           <span class="tag tag--${escapeAttr(n.tagTone || 'info')}">${escape(n.tag)}</span>
@@ -44,7 +45,7 @@ function noticeRow(n) {
           <p>${escape(n.bodyBn)}</p>
         </span>
         <span class="notice__go" aria-hidden="true">${icon('arrow')}</span>
-      </a>`;
+      </a><!-- static-notice:${n.id}:end -->`;
 }
 const noticeList = (items) => `    <div class="notice-list">\n${items.map(noticeRow).join('\n')}\n    </div>`;
 
@@ -57,7 +58,7 @@ function chapterCountNote() {
 
 /* ---------- department cards ---------- */
 function departmentCards() {
-  return `    <div class="dept-grid">
+  return `    <!-- teacher-editorial-status --><div class="dept-grid">
 ${deptOrder.map((d, i) => {
   const dept = data.teachers.departments.find((x) => x.id === d.id);
   const subs = data.subjects.subjects.filter((s) => s.group === d.group);
@@ -68,7 +69,7 @@ ${deptOrder.map((d, i) => {
           <span class="dept__count">${bn(subs.length)} বিষয় · ${bn(count)} তালিকা-এন্ট্রি</span>
         </div>
         <h3>${escape(d.nameBn)} বিভাগ</h3>
-        <p>${dept ? escape(dept.teachers.length + ' জন শিক্ষক') : ''} · বিষয়, অধ্যায় ও রুটিন দেখুন।</p>
+        <p>${dept ? teacherCount(dept.id, dept.teachers.length) + ' জন শিক্ষক' : ''} · বিষয়, অধ্যায় ও রুটিন দেখুন।</p>
         <div class="subj-chips">${subs.map((s) => `<span class="chip">${escape(s.nameBn)}</span>`).join('')}</div>
         <div class="card__foot"><span>বিভাগ দেখুন</span>${icon('arrow')}</div>
       </a>`;
@@ -110,29 +111,54 @@ function domainStatus() {
   return `<p class="small muted domain-status">${escape(status.reportSourceBn)}, ডোমেইনের স্ট্যাটাস “${escape(status.statusAsReported)}” এবং মেয়াদ ছিল ${escape(status.validTillDisplayed)} পর্যন্ত। দেখানো তথ্য অনুযায়ী ডোমেইনটি নিষ্ক্রিয় এবং মেয়াদ শেষ। অবস্থা পরিবর্তিত হতে পারে। <a href="/domain-renewal/">নবায়নের দাবি ও বিস্তারিত</a>।</p>`;
 }
 
+// Stable hooks for adding published Night teachers without replacing static sources.
+function teacherCount(id, n) {
+  if (!/^(?:total|bangla|english|science|humanities|commerce)$/.test(id) || !Number.isInteger(n) || n < 0) throw new Error('Invalid teacher count');
+  return `<span data-teacher-count="${id}" data-base-count="${n}">${bn(n)}</span>`;
+}
+function newTeacherSlot(id, type) {
+  if (!/^(?:bangla|english|science|humanities|commerce)$/.test(id) || !/^(?:card|summary)$/.test(type)) throw new Error('Invalid teacher slot');
+  return `<!-- new-teachers:${id}:${type} -->`;
+}
+
 /* ---------- teacher card ---------- */
+function teacherKey(t, principal = false) {
+  if (principal || t.name === data.teachers.principal.name) return 'principal';
+  const matches = data.teachers.departments.flatMap(d => d.teachers.map((x,i) => ({key:d.id + '-' + i, name:x.name}))).filter(x => x.name === t.name);
+  if (matches.length !== 1) throw new Error('Teacher must have a unique stable source key');
+  return matches[0].key;
+}
+function teacherSummary(t) {
+  const key = teacherKey(t);
+  return `<!-- teacher-editorial-status --><!-- teacher:${key}:summary:start --><p class="tiny" style="margin-top:8px"><strong>${escape(t.name)}</strong><br>${escape(t.post)}</p><!-- teacher:${key}:summary:end -->`;
+}
 function teacherCard(t, { principal = false } = {}) {
-  return `      <div class="teacher${principal ? ' teacher--principal' : ''}">
+  const key = teacherKey(t, principal);
+  return `<!-- teacher-editorial-status --><!-- teacher:${key}:card:start -->      <div class="teacher${principal ? ' teacher--principal' : ''}">
         ${t.photo ? `<img src="${escapeAttr(t.photo)}" alt="${escapeAttr(t.name)}" width="${principal ? 92 : 62}" height="${principal ? 92 : 62}" loading="lazy">` : ''}
         <div>
           <div class="teacher__name">${escape(t.name)}</div>
           <div class="teacher__post">${escape(t.post)}</div>
           ${t.tel ? `<a class="teacher__tel" href="tel:${escapeAttr(t.tel)}">${icon('phone')}<span dir="ltr">${escape(t.phone)}</span></a>` : ''}
         </div>
-      </div>`;
+      </div><!-- teacher:${key}:card:end -->`;
 }
 
 /* ---------- class routine table ---------- */
-const PERIODS = ['৯.১০–১০.০০', '১০.০০–১০.৫০', '১০.৫০–১১.৪০', '১১.৪০–১২.৩০', '১২.৩০–১.২০', '১.৫০–২.৪০', '২.৪০–৩.৩০'];
+const PERIODS = data.classRoutine.periods.slice(0,7).map(p => bn(p.replaceAll(':','.').replace('-', '–')));
+function routineTime(value, index) {return `<span data-routine-time="${index}">${escape(value)}</span>`;}
 // Repeat row headers and shared subjects: every filtered row remains a complete,
 // accessible timetable even when the other departments are hidden.
+function routineCell(period, day, grade, department, slot) {
+  return `<span data-routine-cell="${day}-${grade}-${department}-${slot}">${escape(period)}</span>`;
+}
 function classRoutineTable() {
-  const rows = data.classRoutine.days.flatMap(day => day.classes.flatMap(cls => cls.departments.map(dep => {
-    const cells = dep.periods.map((period, i) => `${i === 5 ? '<td class="rt-break">বিরতি</td>' : ''}<td>${escape(period)}</td>`).join('');
+  const rows = data.classRoutine.days.flatMap((day, di) => day.classes.flatMap((cls, ci) => cls.departments.map((dep, pi) => {
+    const cells = dep.periods.map((period, i) => `${i === 5 ? '<td class="rt-break">বিরতি</td>' : ''}<td>${routineCell(period, di, ci, pi, i)}</td>`).join('');
     return `<tr data-dept="${escapeAttr(dep.name)}"><th scope="row">${escape(day.day)}</th><td>${escape(cls.grade)}</td><td>${escape(dep.name)}</td>${cells}</tr>`;
   }))).join('\n');
-  const head = `<tr><th scope="col">বার</th><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${PERIODS.slice(0, 5).map(p => `<th scope="col">${p}</th>`).join('')}<th scope="col">বিরতি</th>${PERIODS.slice(5).map(p => `<th scope="col">${p}</th>`).join('')}</tr>`;
-  return `<div class="tablewrap" tabindex="0" role="region" aria-label="সাপ্তাহিক ক্লাস রুটিন"><table class="data rt"><caption>একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস রুটিন</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="table-note">ছোট পর্দায় টেবিলটি ডানে-বাঁয়ে সরানো যায়।</p>`;
+  const head = `<tr><th scope="col">বার</th><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${PERIODS.slice(0, 5).map((p,i) => `<th scope="col">${routineTime(p,i)}</th>`).join('')}<th scope="col">বিরতি</th>${PERIODS.slice(5).map((p,i) => `<th scope="col">${routineTime(p,i+5)}</th>`).join('')}</tr>`;
+  return `<!-- routine-editorial-status --><div class="tablewrap" tabindex="0" role="region" aria-label="সাপ্তাহিক ক্লাস রুটিন"><table class="data rt"><caption>একাদশ ও দ্বাদশ শ্রেণির সাপ্তাহিক ক্লাস রুটিন</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div><p class="table-note">ছোট পর্দায় টেবিলটি ডানে-বাঁয়ে সরানো যায়।</p>`;
 }
 
 /* ---------- exam 2027 table ---------- */
@@ -178,5 +204,5 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 
 module.exports = {
   sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
-  quickFacts, callout, domainStatus, teacherCard, classRoutineTable, examTable, examCard, studentCommunity, subjectClassUrl, C,
+  quickFacts, callout, domainStatus, teacherCard, teacherSummary, teacherCount, newTeacherSlot, classRoutineTable, routineCell, routineTime, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };

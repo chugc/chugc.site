@@ -36,7 +36,7 @@ function page() {
           <h3>দিনভিত্তিক সময়সূচি</h3>
           <p class="small muted" style="margin-top:6px">প্রতিটি দিনে কোন বিষয় কোন পিরিয়ডে — সংক্ষিপ্ত রূপ।</p>
           <div class="stack" style="--stack-gap:10px;margin-top:14px">
-${R.days.slice(0, 2).map((d) => `            <details class="panel"><summary>${escape(d.day)}</summary><div class="panel__body"><ul style="margin:0;padding-left:1.1em;font-size:.87rem">${d.classes[0].departments.map((dep) => `<li><strong>${escape(dep.name)}:</strong> ${dep.periods.map(escape).join(' · ')}</li>`).join('')}</ul></div></details>`).join('\n')}
+${R.days.slice(0, 2).map((d, di) => `            <details class="panel"><summary>${escape(d.day)}</summary><div class="panel__body"><ul style="margin:0;padding-left:1.1em;font-size:.87rem">${d.classes[0].departments.map((dep, pi) => `<li><strong>${escape(dep.name)}:</strong> ${dep.periods.map((v, i) => K.routineCell(v, di, 0, pi, i)).join(' · ')}</li>`).join('')}</ul></div></details>`).join('\n')}
           </div>
         </div>
         <div class="stack" style="--stack-gap:14px">
@@ -47,12 +47,12 @@ ${R.days.slice(0, 2).map((d) => `            <details class="panel"><summary>${e
       </div>
 
       <div class="section-head" style="margin-top:48px"><p class="kicker">সাপ্তাহিক বিবরণ</p><h2>দিনভিত্তিক রুটিন</h2></div>
-${R.days.map((d) => `      <details class="panel"><summary><span>${escape(d.day)}</span></summary><div class="panel__body">
+${R.days.map((d, di) => `      <details class="panel"><summary><span>${escape(d.day)}</span></summary><div class="panel__body">
         <div class="tablewrap" tabindex="0" role="region" aria-label="${escape(d.day)} রুটিন">
           <table class="data" style="min-width:720px">
-            <thead><tr><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${['৯.১০–১০.০০', '১০.০০–১০.৫০', '১০.৫০–১১.৪০', '১১.৪০–১২.৩০', '১২.৩০–১.২০', '১.৫০–২.৪০', '২.৪০–৩.৩০'].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead>
+            <thead><tr><th scope="col">শ্রেণি</th><th scope="col">বিভাগ</th>${R.periods.slice(0,7).map((x,i) => `<th scope="col">${K.routineTime(bn(x.replaceAll(':','.').replace('-', '–')),i)}</th>`).join('')}</tr></thead>
             <tbody>
-${d.classes.map((cls) => cls.departments.map((dep) => `              <tr><th scope="row" style="white-space:nowrap">${escape(cls.grade)}</th><th scope="row" style="white-space:nowrap">${escape(dep.name)}</th>${dep.periods.map((x) => `<td>${escape(x)}</td>`).join('')}</tr>`).join('')).join('\n')}
+${d.classes.map((cls, ci) => cls.departments.map((dep, pi) => `              <tr><th scope="row" style="white-space:nowrap">${escape(cls.grade)}</th><th scope="row" style="white-space:nowrap">${escape(dep.name)}</th>${dep.periods.map((x, i) => `<td>${K.routineCell(x, di, ci, pi, i)}</td>`).join('')}</tr>`).join('')).join('\n')}
             </tbody>
           </table>
         </div>

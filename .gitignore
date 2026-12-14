@@ -4,6 +4,11 @@ dist/
 *.log
 .arena/
 .wrangler/
+# Local Worker secrets must not enter Git.
+.env
+.env.*
+.dev.vars
+.dev.vars.*
 # Android signing material must never be committed.
 *.jks
 *.keystore
