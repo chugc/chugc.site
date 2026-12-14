@@ -94,3 +94,11 @@ test('successful login cleans bounded expired authentication records but keeps l
     assert.ok(db.db.prepare("SELECT ip_hash FROM admin_login_limits WHERE ip_hash='active'").get());
   } finally {db.db.close();}
 });
+test('production chosen-login requirement fails closed on missing username or salt', async () => {
+  const a=await auth, base={CONTENT_DB:{},ADMIN_PASSWORD_HASH:'a'.repeat(64),NIGHT_REQUIRE_CHOSEN_LOGIN:'enabled'};
+  for(const extra of [{},{ADMIN_USERNAME:'owner'},{ADMIN_PASSWORD_SALT:'1'.repeat(32)},{ADMIN_USERNAME:'',ADMIN_PASSWORD_SALT:'1'.repeat(32)}]) {
+    assert.throws(()=>a.loginConfiguration({...base,...extra}),/admin_not_configured/);
+  }
+  assert.deepEqual(a.loginConfiguration({...base,ADMIN_USERNAME:'owner',ADMIN_PASSWORD_SALT:'1'.repeat(32)}),{scheme:'pbkdf2-sha256-v1',salt:'1'.repeat(32)});
+  assert.deepEqual(a.loginConfiguration({...base,NIGHT_REQUIRE_CHOSEN_LOGIN:undefined}),{scheme:'generated-v1'});
+});

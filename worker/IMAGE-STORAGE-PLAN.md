@@ -1,6 +1,6 @@
 # Night: ছবি ও ব্যাকআপের পূর্ণ তালিকা (কাজ চলছে)
 
-এটি সম্মত উদ্দেশ্য ও বাস্তব অবস্থার তালিকা, সম্পূর্ণ চালু ব্যবস্থা নয়। বর্তমানে সব D1 লেখা ও নতুন ছবি GitHub-এ স্বয়ংক্রিয়ভাবে ব্যাকআপ হয় না। মালিক আসল D1-এ image migration `0003_images.sql` ও live index `0004_live_notices_index.sql` প্রয়োগ করেছেন; test health উভয় schema ও migration ledger যাচাই করেছে। পরীক্ষামূলক Worker-এ নতুন ছবি D1-এ যাবে; production-এ Night ও D1 upload এখনো চালু নয়।
+এটি সম্মত উদ্দেশ্য ও বাস্তব অবস্থার তালিকা, সম্পূর্ণ চালু ব্যবস্থা নয়। বর্তমানে সব D1 লেখা ও নতুন ছবি GitHub-এ স্বয়ংক্রিয়ভাবে ব্যাকআপ হয় না। মালিক আসল D1-এ image migration `0003_images.sql` ও live index `0004_live_notices_index.sql` প্রয়োগ করেছেন; test health উভয় schema ও migration ledger যাচাই করেছে। পরীক্ষামূলক Worker-এ নতুন ছবি D1-এ যাবে; সীমিত production launch-এর প্রস্তাবিত configuration-এও D1 upload চালু, তবে deploy ও login আলাদাভাবে যাচাই দরকার।
 
 ## ভবিষ্যতে কোন ছবির কী হবে
 
@@ -38,7 +38,7 @@
 - GitHub backup branch একই GitHub account-এর ওপর নির্ভরশীল। GitHub suspend হলে সেখানকার backup সাময়িক বা স্থায়ীভাবে অপ্রাপ্য হতে পারে, কিন্তু আলাদা D1 চালু থাকলে সাইটের নতুন ছবির serving GitHub-নির্ভর হবে না। Cloudflare account হারালে সম্পূর্ণ আলাদা নিরাপদ backup দরকার।
 - GitHub App-এর Contents write পুরো repository-তে প্রযোজ্য, একটি branch বা folder-এ সীমাবদ্ধ নয়। ব্রাঞ্চ বা App-এর উপস্থিতি backup সফল হওয়ার প্রমাণ নয়; সাফল্য, error, পুনরায় চেষ্টা ও পরীক্ষিত restore প্রয়োজন। Backup থেকে ছবি ও document উভয়ই ফিরিয়ে আনার পরিকল্পনা; secret/session কখনো backup নয়।
 - পরীক্ষামূলক D1 সীমা ৫০০ ছবি, মোট ১০০ MiB, ছবি সর্বোচ্চ ৫১২ KiB; এগুলো app-এর সীমা, Cloudflare free quota-এর নিশ্চয়তা নয়। ছবিসহ ব্যাকআপ UI, backup health/restore ও বাস্তব D1 পরীক্ষা অসম্পূর্ণ। এনক্রিপ্টেড GitHub transport ও ছবিসহ মেয়াদোত্তীর্ণ নোটিশের archive শুধু স্থানীয় mock পরীক্ষায় আছে; কোনো API বা scheduler-এ সংযুক্ত নয়।
-- refresh ছাড়া update-এর জন্য active page polling এবং quota লাগে। অফলাইন fallback, form input, interactive widget ও accessibility নষ্ট না করে পরীক্ষা ছাড়া automatic page reload বা পুরো DOM replace করবেন না। পরীক্ষামূলক Night চালু থাকলে শুধু home ও notice পৃষ্ঠায় নতুন প্রকাশিত আপডেটের অংশ দৃশ্যমান ও online অবস্থায় প্রতি দুই মিনিটে পরীক্ষা হয়। শিক্ষক, রুটিন ও অন্য সম্পাদিত অংশ live-update হয় না; production-এ Night বন্ধ।
+- refresh ছাড়া update-এর জন্য active page polling এবং quota লাগে। অফলাইন fallback, form input, interactive widget ও accessibility নষ্ট না করে পরীক্ষা ছাড়া automatic page reload বা পুরো DOM replace করবেন না। পরীক্ষামূলক Night চালু থাকলে শুধু home ও notice পৃষ্ঠায় নতুন প্রকাশিত আপডেটের অংশ দৃশ্যমান ও online অবস্থায় প্রতি দুই মিনিটে পরীক্ষা হয়। শিক্ষক, রুটিন ও অন্য সম্পাদিত অংশ live-update হয় না। production-এ এটি কেবল নতুন configuration deploy হলে কার্যকর হবে।
 
 ## ৭ MB ছবি ও মেয়াদভিত্তিক নোটিশ — নতুন কাজ
 

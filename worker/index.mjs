@@ -40,8 +40,8 @@ export default {
     }
     if (path === '/api/feedback') return feedback(request, env);
     if (path === '/api/site-version') return siteVersion(request, env);
-    // The editor is incomplete. Production stays disabled unless explicitly
-    // enabled in a future, reviewed deployment; a D1 binding alone is not enough.
+    // Editor activation is explicit. Password-setup routes have a separate
+    // flag and are not enabled in the limited production configuration.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
     if (path === '/api/site-live-updates') {
       if (!nightEnabled) return new Response('Not found', {status:404,headers:{'Cache-Control':'no-store'}});

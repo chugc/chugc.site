@@ -11,6 +11,7 @@ function config(env) {
   // Legacy raw passwords must be generated with 192 bits of randomness.
   // Human passwords must first be stretched client-side using the configured salt.
   if (!env.CONTENT_DB || !/^[0-9a-f]{64}$/.test(env.ADMIN_PASSWORD_HASH || '') ||
+      (env.NIGHT_REQUIRE_CHOSEN_LOGIN === 'enabled' && (env.ADMIN_USERNAME === undefined || env.ADMIN_PASSWORD_SALT === undefined)) ||
       (env.ADMIN_USERNAME !== undefined && (typeof env.ADMIN_USERNAME !== 'string' || !/^[A-Za-z0-9_.-]{3,64}$/.test(env.ADMIN_USERNAME))) ||
       (env.ADMIN_PASSWORD_SALT !== undefined && (typeof env.ADMIN_PASSWORD_SALT !== 'string' || !/^[a-f0-9]{32}$/.test(env.ADMIN_PASSWORD_SALT)))) throw new Error('admin_not_configured');
 }
