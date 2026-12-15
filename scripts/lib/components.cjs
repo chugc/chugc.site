@@ -49,6 +49,33 @@ function noticeRow(n) {
 }
 const noticeList = (items) => `    <div class="notice-list">\n${items.map(noticeRow).join('\n')}\n    </div>`;
 
+// The full scanned notice keeps the same marker as the editable Night notice.
+// A published override (including hide) replaces this whole block, not just a
+// duplicate summary elsewhere on the page. Dates remain visible without JS.
+function boardNotice(item) {
+  if (!item || item.id !== 'sylhet-hsc-2027-selection') throw new Error('Missing board notice');
+  return `<!-- static-notice:${item.id}:start -->
+        <section class="board-notice" id="sylhet-hsc-2027" aria-labelledby="board-notice-title">
+          <div class="board-notice__heading">
+            <div><p class="kicker">${escape(item.tag)} · ${escape(item.dateBn)}</p><h2 id="board-notice-title">${escape(item.titleBn)}</h2></div>
+            <a class="board-notice__source" href="${escapeAttr(item.href)}" target="_blank" rel="noopener noreferrer">মূল নোটিশ দেখুন ${icon('external')}</a>
+          </div>
+          <p class="board-notice__lead">মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, <strong>সিলেট</strong>-এর অধীনস্থ উচ্চমাধ্যমিক পর্যায়ের প্রতিষ্ঠানপ্রধান ও সংশ্লিষ্টদের জন্য: এইচএসসি ২০২৭ পরীক্ষায় অংশগ্রহণে ইচ্ছুক শিক্ষার্থীদের <strong>নির্বাচনী পরীক্ষা</strong> নিয়ে ফলাফল <strong>২৮ জানুয়ারি ২০২৭</strong>-এর মধ্যে প্রকাশ করতে হবে।</p>
+          <div class="board-notice__grid">
+            <div class="board-notice__info">
+              <div class="board-notice__deadline">
+                <div class="board-notice__date"><b>২৮</b><span>জানুয়ারি</span><small>২০২৭</small></div>
+                <div><strong>নির্বাচনী পরীক্ষার ফল প্রকাশের শেষ সময়</strong><p>১০ ডিসেম্বর ২০২৬ – ২৮ জানুয়ারি ২০২৭</p><p class="small muted">প্রতিষ্ঠান: মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, সিলেট</p><p class="board-notice__status" data-board-notice-status aria-live="polite"></p></div>
+              </div>
+              <p>এইচএসসি ২০২৭ পরীক্ষার <strong>ফরম পূরণ ১ ফেব্রুয়ারি ২০২৭ থেকে</strong> শুরু হবে। ফরম পূরণের বিস্তারিত বিজ্ঞপ্তি বোর্ডের ওয়েবসাইটে প্রকাশ করা হবে।</p>
+              <p class="small muted">পরবর্তী পরিবর্তন ও বিস্তারিত তথ্যের জন্য বোর্ডের সর্বশেষ নির্দেশনা যাচাই করুন। এটি পরীক্ষার চূড়ান্ত রুটিন নয়।</p>
+            </div>
+            <figure class="board-notice__figure"><a href="/assets/photos/sylhet-board-hsc-2027-notice.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/sylhet-board-hsc-2027-notice.jpg" width="1000" height="1050" loading="lazy" decoding="async" alt="সিলেট শিক্ষা বোর্ডের ১০ ডিসেম্বর ২০২৬-এর এইচএসসি ২০২৭ নির্বাচনী পরীক্ষা ও ফরম পূরণের বিজ্ঞপ্তি"></a><figcaption>বোর্ডের বিজ্ঞপ্তির ছবি · <a href="${escapeAttr(item.href)}" target="_blank" rel="noopener noreferrer">মূল PDF দেখুন</a></figcaption></figure>
+          </div>
+        </section>
+<!-- static-notice:${item.id}:end -->`;
+}
+
 /* List entries include subject-group items and common subjects; they are not
    each student's prescribed syllabus or necessarily textbook chapters. */
 function chapterCountNote() {
@@ -203,6 +230,6 @@ ${first.map((d) => `          <div><dt>${escape(d.dateBn)}</dt><dd>${escape(d.pa
 }
 
 module.exports = {
-  sectionHead, linkMore, statBand, noticeList, chapterCountNote, departmentCards, subjectDirectory,
+  sectionHead, linkMore, statBand, noticeList, boardNotice, chapterCountNote, departmentCards, subjectDirectory,
   quickFacts, callout, domainStatus, teacherCard, teacherSummary, teacherCount, newTeacherSlot, classRoutineTable, routineCell, routineTime, examTable, examCard, studentCommunity, subjectClassUrl, C,
 };

@@ -181,7 +181,11 @@ test('existing generated notices can be drafted, published, hidden, and backed u
     } finally { fresh.db.close(); }
     assert.equal((await post('/api/night/existing-save',{id,revision:1,value:{...value,hidden:true}},cookie)).status,200);
     assert.equal((await post('/api/night/existing-publish',{id,revision:2},cookie)).status,200);
-    assert.doesNotMatch(await (await get('/notices/')).text(),/পরিবর্তিত &lt;script/);
+    for (const route of ['/','/notices/']) {
+      const hidden=await (await get(route)).text();
+      assert.doesNotMatch(hidden,/পরিবর্তিত &lt;script/);
+      assert.doesNotMatch(hidden,/id="sylhet-hsc-2027"/,'hiding removes the entire board notice panel');
+    }
     assert.equal((await post('/api/night/existing-unpublish',{id,revision:3},cookie)).status,200);
     assert.match(await (await get('/notices/')).text(),new RegExp(initial.value.title));
     const changed=JSON.parse(raw); changed[0].titleBn='উৎস নতুন'; raw=JSON.stringify(changed);
