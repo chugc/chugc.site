@@ -262,6 +262,7 @@ function notices() {
   <section class="section">
     <div class="wrap grid grid-sidebar">
       <div>
+        ${K.boardNotice(data.notices.notices.find(n => n.id === 'sylhet-hsc-2027-selection'))}
         <section class="card meeting-notice" id="college-notice" aria-labelledby="college-notice-title">
           <p class="kicker">কলেজের বিজ্ঞপ্তি · নং ২০২৬/৭৭ · ৩০ নভেম্বর ২০২৬</p>
           <h2 id="college-notice-title" style="margin:10px 0 12px">শ্রেণি ও পাঠদান বন্ধ</h2>
@@ -274,7 +275,7 @@ function notices() {
         <details class="panel" id="parents-meeting" style="margin-top:16px"><summary>আগের বিজ্ঞপ্তি: অভিভাবক সমাবেশ–২০২৬</summary><div class="panel__body"><p>বিজ্ঞপ্তি নং ২০২৬/৬৫, ১৭ নভেম্বর ২০২৬: বিজ্ঞান ও ব্যবসায় শিক্ষা ২৯ নভেম্বর; মানবিক ৩০ নভেম্বর ২০২৬, সকাল ১১টা, ০২ নং হলরুম। এটি পূর্বের সময়সূচি।</p><a href="/assets/photos/parents-meeting-notice-2026.jpg">পুরোনো বিজ্ঞপ্তির ছবি</a></div></details>
         <h2 style="margin:38px 0 16px">সাইটের আপডেট</h2>
         <!-- editorial-updates -->
-${K.noticeList(data.notices.notices)}
+${K.noticeList(data.notices.notices.filter(n => n.id !== 'sylhet-hsc-2027-selection'))}
         <h2 id="recent-sources" style="margin:44px 0 12px">সাম্প্রতিক তথ্য ও সূত্র</h2>
         <p class="small muted">অনুসন্ধানের তারিখ: ${escape(data.recentSources.checkedDateBn)}। ${escape(data.recentSources.caveatBn)}</p>
         <div class="stack" style="--stack-gap:12px">

@@ -37,11 +37,11 @@ ${noindex ? '<meta name="robots" content="noindex, follow">\n' : ''}<link rel="c
 <link rel="preload" href="/assets/fonts/hind-siliguri-regular.woff2" as="font" type="font/woff2" crossorigin>
 ${css('base.css')}
 ${css('pages.css')}
-${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}&amp;scene=2">` : ''}
+${page && (page.id === 'home' || page.id === 'notices') ? '<link rel="stylesheet" href="/assets/css/board-notice-v1.css">\n' : ''}${page && page.id.startsWith('subject-') ? `<link rel="stylesheet" href="/assets/vendor/subject-scenes/subject-scene.css?${ASSET_V}">\n<link rel="stylesheet" href="/assets/css/subject-scenes-adapter.css?${ASSET_V}&amp;scene=2">` : ''}
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n` : ''}<script src="/assets/js/search-index.js?${ASSET_V}" defer></script>
 <script src="/assets/js/site.js?${ASSET_V}&amp;study=2" defer></script>
 <script src="/assets/js/app.js?${ASSET_V}" defer></script>
-${page && page.id === 'gallery' ? `<script src="/assets/js/archive-gallery.js?${ASSET_V}" defer></script>` : ''}
+${page && (page.id === 'home' || page.id === 'notices') ? '<script src="/assets/js/board-notice-v1.js" defer></script>\n' : ''}${page && page.id === 'gallery' ? `<script src="/assets/js/archive-gallery.js?${ASSET_V}" defer></script>` : ''}
 ${page && page.id === 'feedback' ? `<script src="/assets/js/feedback-v2.js?${ASSET_V}" defer></script>\n` : ''}${page && page.id.startsWith('subject-') ? `<script src="/assets/vendor/subject-scenes/subject-scene.js?${ASSET_V}" defer></script>` : ''}
 </head>
 <body class="page-${page ? page.id.replace(/[^a-z0-9]+/gi, '-') : 'home'}">
