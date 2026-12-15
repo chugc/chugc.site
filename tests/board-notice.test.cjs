@@ -1,0 +1,21 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+test('HSC selection notice is source-dated, links to the board PDF and appears in both notice lists',()=>{
+  const notices=JSON.parse(read('data/notices.json')).notices;
+  const item=notices.find(n=>n.id==='sylhet-hsc-2027-selection');
+  assert.equal(notices[0],item);
+  assert.equal(item.dateIso,'2026-12-10');
+  assert.equal(item.href,'https://sylhetboard.gov.bd/public/attachment/2026/12/CamScanner%2010-12-2026%2016.27.pdf');
+  assert.match(item.bodyBn,/২৮ জানুয়ারি ২০২৭/);
+  assert.match(item.bodyBn,/১ ফেব্রুয়ারি ২০২৭/);
+  assert.match(item.bodyBn,/বিস্তারিত বিজ্ঞপ্তি বোর্ডের ওয়েবসাইটে প্রকাশ করা হবে/);
+  for(const file of ['public/index.html','public/notices/index.html']){
+    const html=read(file);
+    assert.match(html,/static-notice:sylhet-hsc-2027-selection:start/);
+    assert.ok(html.includes(item.href),file);
+    assert.ok(html.includes(item.bodyBn),file);
+    assert.ok(html.includes('এটি চূড়ান্ত রুটিন নয়'),file+' retains uncertainty about the separate exam timetable');
+  }
+  assert.ok(JSON.parse(read('public/assets/data/site-notices.json')).some(n=>n.id===item.id),'available to the Night existing notice editor');
+});

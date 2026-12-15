@@ -154,7 +154,7 @@ test('existing generated notices can be drafted, published, hidden, and backed u
   try {
     assert.equal((await get('/api/night/existing-notices')).status,401);
     const login=await post('/api/night/login',{password}); const cookie=login.headers.get('set-cookie').split(';')[0];
-    const list=await (await get('/api/night/existing-notices',cookie)).json(); assert.equal(list.notices.length,4);
+    const list=await (await get('/api/night/existing-notices',cookie)).json(); assert.equal(list.notices.length,5);
     const id=list.notices[0].id;
     const initial=await (await get('/api/night/existing-notices?id='+id,cookie)).json();
     const value={...initial.value,title:'পরিবর্তিত <script>alert(1)</script>',link:'https://example.com/?a=1&b=2'};
