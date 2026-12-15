@@ -19,8 +19,14 @@ test('HSC selection notice is source-dated, links to the board PDF and appears i
     assert.match(html,/ফরম পূরণ ১ ফেব্রুয়ারি ২০২৭ থেকে/);
     assert.match(html,/sylhet-board-hsc-2027-notice\.jpg/);
     assert.equal((html.match(/static-notice:sylhet-hsc-2027-selection:start/g)||[]).length,1, 'one editable card per page');
-    const oldNotice = file === 'public/index.html' ? 'কলেজ বিজ্ঞপ্তি · ৩০ নভেম্বর ২০২৬' : 'কলেজের বিজ্ঞপ্তি · নং ২০২৬/৭৭';
-    assert.ok(html.indexOf('static-notice:sylhet-hsc-2027-selection:start') < html.indexOf(oldNotice),'board notice precedes the old college notice');
+    if(file === 'public/index.html') {
+      assert.doesNotMatch(html,/১–৮ ডিসেম্বর শ্রেণি ও পাঠদান বন্ধ/,'expired class closure is not promoted on the homepage');
+      assert.doesNotMatch(html,/কলেজ বিজ্ঞপ্তি · ৩০ নভেম্বর ২০২৬/);
+    } else {
+      assert.match(html,/পুরোনো কলেজ বিজ্ঞপ্তি · নং ২০২৬\/৭৭/);
+      assert.match(html,/এটি অতীতের বিজ্ঞপ্তি, বর্তমান বন্ধের ঘোষণা নয়/);
+      assert.ok(html.indexOf('static-notice:sylhet-hsc-2027-selection:start') < html.indexOf('পুরোনো কলেজ বিজ্ঞপ্তি · নং ২০২৬/৭৭'));
+    }
     assert.ok(html.includes('এটি চূড়ান্ত রুটিন নয়'),file+' retains uncertainty about the separate exam timetable');
   }
   assert.ok(JSON.parse(read('public/assets/data/site-notices.json')).some(n=>n.id===item.id),'available to the Night existing notice editor');

@@ -290,7 +290,7 @@ test('archive galleries and college notice retain sources and dates', () => {
   assert.ok(notice.includes('/assets/photos/class-suspended-notice-2026.jpg'));
   assert.ok(fs.existsSync(path.join(PUBLIC, 'assets/photos/class-suspended-notice-2026.jpg')));
   assert.ok(notice.includes('id="parents-meeting"'), 'old link remains an archive');
-  assert.ok(read(fileFor('/')).includes('/notices/#college-notice'));
+  assert.ok(!read(fileFor('/')).includes('১–৮ ডিসেম্বর শ্রেণি ও পাঠদান বন্ধ'), 'old closure is not promoted on the homepage');
   assert.ok(read(fileFor('/routine/')).includes('/notices/#college-notice'));
   assert.ok(read(fileFor('/gallery/')).includes('/notices/#college-notice'));
 });
