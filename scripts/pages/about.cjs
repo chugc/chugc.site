@@ -229,7 +229,7 @@ function gallery() {
   })}
   <section class="section">
     <div class="wrap">
-      <div class="pill-row"><a class="chip" href="#photos">ফটো গ্যালারি</a><a class="chip" href="#videos">ভিডিও গ্যালারি</a><a class="chip" href="/notices/#college-notice">কলেজের বিজ্ঞপ্তি</a></div>
+      <div class="pill-row"><a class="chip" href="#photos">ফটো গ্যালারি</a><a class="chip" href="#videos">ভিডিও গ্যালারি</a><a class="chip" href="/notices/#college-notice">পুরোনো কলেজ বিজ্ঞপ্তি</a></div>
       <h2 id="photos" style="margin:36px 0 12px">ফটো গ্যালারি</h2>
       <p class="lead">ক্যাম্পাসের ছবির পাশাপাশি ১৪ এপ্রিল ২০২৬-এ সংরক্ষিত পুরোনো অফিসিয়াল মূল পৃষ্ঠার ছবিগুলোর লিংক। পুরোনো ছবিগুলো আর্কাইভে থাকলে আপনার অনুরোধে লোড হবে; না খুললে মূল পৃষ্ঠাটি দেখুন। ফাইলের নাম থেকে কোনো অনুষ্ঠান বা তারিখ অনুমান করা হয়নি।</p>
       <div class="archive-grid" style="margin-top:20px">
@@ -264,10 +264,10 @@ function notices() {
       <div>
         ${K.boardNotice(data.notices.notices.find(n => n.id === 'sylhet-hsc-2027-selection'))}
         <section class="card meeting-notice" id="college-notice" aria-labelledby="college-notice-title">
-          <p class="kicker">কলেজের বিজ্ঞপ্তি · নং ২০২৬/৭৭ · ৩০ নভেম্বর ২০২৬</p>
-          <h2 id="college-notice-title" style="margin:10px 0 12px">শ্রেণি ও পাঠদান বন্ধ</h2>
-          <p>উৎসে প্রকাশিত বিজ্ঞপ্তি অনুযায়ী ২০২৬ সালের উচ্চ মাধ্যমিক সার্টিফিকেট (সাপ্লিমেন্টারি) পরীক্ষার কারণে <strong>১ ডিসেম্বর থেকে ৮ ডিসেম্বর ২০২৬ পর্যন্ত</strong> কলেজের পাঠদান ও শ্রেণি কার্যক্রম বন্ধ থাকবে।</p>
-          <p>সরকারি ছুটির দিন ব্যতীত অফিসের সকল কার্যক্রম যথারীতি চালু থাকবে।</p>
+          <p class="kicker">পুরোনো কলেজ বিজ্ঞপ্তি · নং ২০২৬/৭৭ · ৩০ নভেম্বর ২০২৬</p>
+          <h2 id="college-notice-title" style="margin:10px 0 12px">১–৮ ডিসেম্বর ২০২৬: শ্রেণি ও পাঠদান বন্ধের পুরোনো বিজ্ঞপ্তি</h2>
+          <p>উৎসে প্রকাশিত বিজ্ঞপ্তি অনুযায়ী ২০২৬ সালের উচ্চ মাধ্যমিক সার্টিফিকেট (সাপ্লিমেন্টারি) পরীক্ষার কারণে <strong>১ ডিসেম্বর থেকে ৮ ডিসেম্বর ২০২৬ পর্যন্ত</strong> কলেজের পাঠদান ও শ্রেণি কার্যক্রম বন্ধ রাখার নির্দেশ ছিল। এটি অতীতের বিজ্ঞপ্তি, বর্তমান বন্ধের ঘোষণা নয়।</p>
+          <p>সে সময় সরকারি ছুটির দিন ব্যতীত অফিসের সকল কার্যক্রম যথারীতি চালু রাখার কথা ছিল।</p>
           <p class="small muted">বিজ্ঞপ্তির অনুলিপি উৎস সাইট থেকে নেওয়া। পরবর্তী পরিবর্তন বা নির্দেশনা কলেজ অফিসে নিশ্চিত করুন।</p>
           <figure style="margin:16px 0"><a href="/assets/photos/class-suspended-notice-2026.jpg" target="_blank" rel="noopener noreferrer"><img src="/assets/photos/class-suspended-notice-2026.jpg" width="1996" height="2844" loading="lazy" style="display:block;max-width:100%;height:auto" alt="বিজ্ঞপ্তি নং ২০২৬/৭৭: ১–৮ ডিসেম্বর ২০২৬ শ্রেণি ও পাঠদান বন্ধ"></a><figcaption class="small muted">বিজ্ঞপ্তির ছবি — বড় করে দেখতে চাপুন</figcaption></figure>
           <p class="small" style="margin-top:12px"><a href="https://chugc.bond/#college-notice" target="_blank" rel="noopener noreferrer">উৎস রিপোজিটরি দেখুন ${icon('external')}</a></p>
