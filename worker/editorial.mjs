@@ -43,15 +43,14 @@ export async function addEditorial(response, env, request) {
   if (!env.CONTENT_DB || request.method !== 'GET' || !['/', '/notices/'].includes(path) || response.status !== 200 || !(response.headers.get('Content-Type') || '').includes('text/html')) return response;
   const html = await response.text();
   if (!html.includes('<!-- editorial-updates -->')) return new Response(html, response);
-  let updates;
+  let updates, failed=false;
   try { updates = render(await loadUpdates(env.CONTENT_DB)); }
-  catch (_) { updates = '<p class="small muted" role="status">নতুন অনলাইন আপডেট এই মুহূর্তে দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।</p>'; }
+  catch (_) { failed=true; updates = '<p class="small muted" role="status">নতুন অনলাইন আপডেট এই মুহূর্তে দেখানো যাচ্ছে না। পরে আবার চেষ্টা করুন।</p>'; }
   const headers = new Headers(response.headers);
   for (const name of ['ETag','Last-Modified','Content-Length','Content-Encoding','Content-Range']) headers.delete(name);
   headers.set('Cache-Control', 'no-store');
+  if (failed) headers.set('X-Night-Live-Error','1');
   const body=html.replace('<!-- editorial-updates -->', `<div data-night-live-updates>${updates}</div>`);
-  // This small module touches only the dedicated non-interactive update region;
-  // other widgets, input, focus, offline HTML and page scripts are not replaced.
-  const out=body.includes('</body>') ? body.replace('</body>','<script src="/assets/js/night-live-v1.js" defer></script></body>') : body;
-  return new Response(out, {status:response.status, statusText:response.statusText, headers});
+  // The live-page module refreshes this region alongside other selected data.
+  return new Response(body, {status:response.status, statusText:response.statusText, headers});
 }

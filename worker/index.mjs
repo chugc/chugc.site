@@ -9,6 +9,7 @@ import {addPageEdits} from './page-editor.mjs';
 import {passwordSetup} from './night-password-setup.mjs';
 import {customPasswordSetup} from './night-custom-setup.mjs';
 import {getNightImage, isNightImageUrl} from './night-images.mjs';
+import {livePage, addLivePageScript} from './live-page.mjs';
 
 // A public, content-only revision for in-app update notices. It uses the
 // generator's existing site hash, not the native application version.
@@ -43,6 +44,10 @@ export default {
     // Editor activation is explicit. Password-setup routes have a separate
     // flag and are not enabled in the limited production configuration.
     const nightEnabled = env.NIGHT_EXPERIMENTAL === 'enabled';
+    if (path === '/api/site-live-page') {
+      if (!nightEnabled) return new Response('Not found', {status:404,headers:{'Cache-Control':'no-store'}});
+      return livePage(request,env);
+    }
     if (path === '/api/site-live-updates') {
       if (!nightEnabled) return new Response('Not found', {status:404,headers:{'Cache-Control':'no-store'}});
       return publicLiveUpdates(request,env);
@@ -75,6 +80,6 @@ export default {
       return handleAdmin(request, env);
     }
     const response = serveSite(request, env);
-    return nightEnabled ? response.then(result => addPageEdits(result, env, request)).then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)) : response;
+    return nightEnabled ? response.then(result => addPageEdits(result, env, request)).then(result => addStaticNotices(result, env, request)).then(result => addEditorial(result, env, request)).then(result => addRoutine(result, env, request)).then(result => addTeachers(result, env, request)).then(result => addLivePageScript(result,env,request)) : response;
   },
 };
