@@ -15,7 +15,10 @@ test('public live updates expose only valid published, unexpired content and fai
   assert.match(sql,/published_json IS NOT NULL/);assert.doesNotMatch(sql,/draft_json|admin_sessions/);
   assert.deepEqual((await res.json()).updates,[{title:'Public',body:'<script>text</script>',image:'',link:''}]);
   const html=await addEditorial(new Response('<body><main><!-- editorial-updates --></main></body>',{headers:{'content-type':'text/html'}}),env,new Request('https://example.test/notices/'));
-  const text=await html.text();assert.match(text,/data-night-live-updates/);assert.match(text,/&lt;script&gt;text&lt;\/script&gt;/);assert.match(text,/night-live-v1\.js/);
+  const text=await html.text();assert.match(text,/data-night-live-updates/);assert.match(text,/&lt;script&gt;text&lt;\/script&gt;/);
+  const {addLivePageScript}=await import('../worker/live-page.mjs');
+  const withLive=await addLivePageScript(new Response(text,{headers:{'content-type':'text/html'}}),env,new Request('https://example.test/notices/'));
+  assert.match(await withLive.text(),/night-live-page-v1\.js/);
   const bad={CONTENT_DB:{prepare:()=>({all:async()=>{throw Error('secret data');}})}};
   const failure=await publicLiveUpdates(new Request('https://example.test/api/site-live-updates'),bad);
   assert.equal(failure.status,503);assert.doesNotMatch(await failure.text(),/secret data/);

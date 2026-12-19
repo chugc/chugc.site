@@ -14,6 +14,7 @@
     document.querySelectorAll('[data-board-notice-status]').forEach(function (el) { if (el.textContent !== status) el.textContent = status; });
   }
   update();
+  document.addEventListener('night:content-updated', update);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) update(); });
   window.setInterval(update, 60 * 60 * 1000);
 }());

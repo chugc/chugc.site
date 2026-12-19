@@ -42,7 +42,8 @@ export async function addRoutine(response, env, request) {
   const path = new URL(request.url).pathname;
   const page = path.endsWith('/index.html') ? path.slice(0, -'index.html'.length) : path;
   if (!env.CONTENT_DB || request.method !== 'GET' || !['/routine/', '/departments/science/', '/departments/humanities/', '/departments/commerce/'].includes(page) || response.status !== 200 || !(response.headers.get('content-type') || '').includes('text/html')) return response;
-  const html = await response.text();
+  const sourceHtml = await response.text();
+  const html = sourceHtml.replace('<!-- routine-editorial-status -->','<!-- routine-status:start --><!-- routine-editorial-status --><!-- routine-status:end -->');
   const headers = new Headers(response.headers);
   for (const name of ['ETag','Last-Modified','Content-Length','Content-Encoding','Content-Range']) headers.delete(name);
   headers.set('Cache-Control','no-store');
@@ -69,6 +70,7 @@ export async function addRoutine(response, env, request) {
       result = result.replace('<!-- routine-editorial-status -->','<p class="small muted" role="status">সাইট টিমের সম্পাদিত ক্লাসের বিষয় ও সময় দেখানো হচ্ছে। মূল ছবির তথ্য পুরোনো হতে পারে; কলেজের সর্বশেষ নির্দেশনা যাচাই করুন।</p>');
     }
   } catch (_) {
+    headers.set('X-Night-Live-Error','1');
     result = html.replace('<!-- routine-editorial-status -->','<p class="small muted" role="status">হালনাগাদ রুটিন এখন দেখানো যাচ্ছে না; নিচে পুরোনো উৎসের রুটিন রয়েছে। কলেজে যাচাই করুন।</p>');
   }
   return new Response(result, {status:response.status, statusText:response.statusText, headers});

@@ -71,7 +71,8 @@ function render(value,id,type) {
 export async function addTeachers(response,env,request) {
   const path=new URL(request.url).pathname;
   if (!env.CONTENT_DB || request.method!=='GET' || !(path === '/' || path === '/index.html' || path.startsWith('/academics/') || path.startsWith('/teachers/') || path.startsWith('/departments/') || path.startsWith('/subjects/') || path.startsWith('/about/governance/')) || response.status!==200 || !(response.headers.get('content-type')||'').includes('text/html')) return response;
-  const html=await response.text();
+  const originalHtml=await response.text();
+  const html=originalHtml.replace(/<!-- new-teachers:([a-z]+):(card|summary) -->/g, (marker, dept, type) => `<!-- new-teachers:${dept}:${type}:start -->${marker}<!-- new-teachers:${dept}:${type}:end -->`).replaceAll('<!-- teacher-editorial-status -->','<!-- teacher-status:start --><!-- teacher-editorial-status --><!-- teacher-status:end -->');
   if (!html.includes('<!-- teacher:') && !html.includes('<!-- new-teachers:') && !html.includes('data-teacher-count=')) return new Response(html,response);
   const headers=new Headers(response.headers); for (const name of ['ETag','Last-Modified','Content-Length','Content-Encoding','Content-Range']) headers.delete(name);
   headers.set('Cache-Control','no-store');
@@ -116,10 +117,12 @@ export async function addTeachers(response,env,request) {
       out=out.replace(/(<span data-teacher-count="(total|bangla|english|science|humanities|commerce)" data-base-count="(\d+)">)[^<]*(<\/span>)/g,
         (whole,start,id,base,end)=>start+bn(Number(base)+(id==='total'?total:counts[id]))+end);
     }
+    if (stale) headers.set('X-Night-Live-Error','1');
     const status=stale ? 'কিছু সম্পাদিত শিক্ষক তথ্য দেখানো যাচ্ছে না; উৎসের পুরোনো তথ্য থাকতে পারে।' : changed ? 'শিক্ষক পরিচিতিতে সাইট টিমের পরিবর্তন দেখানো হচ্ছে; পরিষদের পুরোনো তালিকা আলাদা। কলেজে তথ্য যাচাই করুন।' : '';
     if (status) out=out.replace('<!-- teacher-editorial-status -->',`<p class="small muted" role="status">${status}</p>`);
     return new Response(out,{status:response.status,headers});
   } catch {
+    headers.set('X-Night-Live-Error','1');
     const out=html.replace('<!-- teacher-editorial-status -->','<p class="small muted" role="status">সম্পাদিত শিক্ষক তথ্য দেখানো যাচ্ছে না; পুরোনো উৎসের তথ্য থাকতে পারে।</p>');
     return new Response(out,{status:response.status,headers});
   }

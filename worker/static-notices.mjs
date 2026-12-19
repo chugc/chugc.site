@@ -61,9 +61,11 @@ export async function addStaticNotices(response,env,request) {
       if (from===-1 || to===-1) continue; // Some pages intentionally show a subset.
       out=out.slice(0,from)+start+render(value)+end+out.slice(to+end.length);
     }
+    if (stale) headers.set('X-Night-Live-Error','1');
     if (stale) out=out.replace('<!-- editorial-updates -->','<p role="status" class="small muted">কিছু সম্পাদিত তথ্য দেখানো যাচ্ছে না; পুরোনো উৎসের তথ্য থাকতে পারে।</p><!-- editorial-updates -->');
     return new Response(out,{status:response.status,headers});
   } catch {
+    headers.set('X-Night-Live-Error','1');
     const fallback=html.replace('<!-- editorial-updates -->','<p role="status" class="small muted">সম্পাদিত তথ্য এখন দেখানো যাচ্ছে না; পুরোনো উৎসের তথ্য থাকতে পারে।</p><!-- editorial-updates -->');
     return new Response(fallback,{status:response.status,headers});
   }
